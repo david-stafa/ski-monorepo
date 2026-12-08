@@ -9,6 +9,7 @@
 		"check-types": "tsc -b"
 	},
 	"dependencies": {
+		"@sentry/react": "^11.23.0",
 		"@ski-blazek/api": "workspace:*",
 		"@ski-blazek/auth": "workspace:*",
 		"@ski-blazek/db": "workspace:*",
@@ -30,6 +31,7 @@
 		"zod": "catalog:"
 	},
 	"devDependencies": {
+		"@sentry/vite-plugin": "^11.23.0",
 		"@ski-blazek/typescript-config": "workspace:*",
 		"@tanstack/devtools-vite": "^0.8.5",
 		"@tanstack/react-devtools": "^0.10.12",

@@ -22,7 +22,10 @@
 				"WEB_URL",
 				"VITE_API_URL",
 				"FITTING_API_URL",
-				"FITTING_API_KEY"
+				"FITTING_API_KEY",
+				"VITE_SENTRY_DSN",
+				"SENTRY_AUTH_TOKEN",
+				"RAILWAY_GIT_COMMIT_SHA"
 			]
 		},
 		"dev": {
@@ -36,7 +39,8 @@
 				"API_URL",
 				"WEB_URL",
 				"FITTING_API_URL",
-				"FITTING_API_KEY"
+				"FITTING_API_KEY",
+				"SENTRY_DSN"
 			]
 		},
 		"check-types": {

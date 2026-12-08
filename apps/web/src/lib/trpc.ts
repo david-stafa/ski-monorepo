@@ -4,10 +4,10 @@ import { createTRPCClient, httpBatchLink } from '@trpc/client'
 import type { inferRouterOutputs } from '@trpc/server'
 import { createTRPCOptionsProxy } from '@trpc/tanstack-react-query'
 import superjson from 'superjson'
+import { apiOrigin } from './apiOrigin'
 
 export const queryClient = new QueryClient()
 
-const apiOrigin = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3001'
 const trpcUrl = `${apiOrigin.replace(/\/$/, '')}/api/trpc`
 
 const trpcClient = createTRPCClient<AppRouter>({

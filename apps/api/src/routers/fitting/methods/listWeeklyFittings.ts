@@ -23,7 +23,7 @@ export const listWeeklyFittings = async ({ week }: GetFittingsInput) => {
 		if (!IS_PRODUCTION) return mockFittingWeek(week)
 
 		throw new TRPCError({
-			code: 'PRECONDITION_FAILED',
+			code: 'INTERNAL_SERVER_ERROR',
 			message: 'FITTING_API_KEY is not configured.',
 		})
 	}
@@ -56,8 +56,9 @@ export const listWeeklyFittings = async ({ week }: GetFittingsInput) => {
 		// rather than forwarded to the client.
 		console.error(`Fitting feed responded ${response.status}`, await response.text())
 
+		// A 401 means our API key is wrong, not that the staff member is.
 		throw new TRPCError({
-			code: response.status === 401 ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR',
+			code: 'INTERNAL_SERVER_ERROR',
 			message: 'Rezervace se nepodařilo načíst.',
 		})
 	}

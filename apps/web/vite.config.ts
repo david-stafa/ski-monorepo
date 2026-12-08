@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { sentryVitePlugin } from '@sentry/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import { devtools } from '@tanstack/devtools-vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
@@ -29,6 +30,17 @@ export default defineConfig(({ mode }) => {
 			}),
 			react(),
 			tailwindcss(),
+			// Last, so it sees the final bundle. Without SENTRY_AUTH_TOKEN the upload
+			// is skipped with a warning and the build still succeeds.
+			sentryVitePlugin({
+				org: 'david-stafa',
+				project: 'ski-blazek-web',
+				authToken: env.SENTRY_AUTH_TOKEN,
+				release: { name: env.RAILWAY_GIT_COMMIT_SHA },
+				// Never written to dist, even when the upload is skipped or fails
+				sourcemaps: { delete: true },
+				telemetry: false,
+			}),
 		],
 		// need to resolve for ~ defined in tsconfig.app.json
 		resolve: {
