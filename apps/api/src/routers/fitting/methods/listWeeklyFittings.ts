@@ -8,8 +8,10 @@ import {
 import { mockFittingWeek } from './mockFittingWeek'
 
 /** The ski-reservation app is a separate deployment, so a slow or hung response
- * must not hold an Express worker open indefinitely. */
-const TIMEOUT_MS = 5_000
+ * must not hold an Express worker open indefinitely. Its first request after
+ * idling takes ~6 s while it reconnects to its database (MY-114), so 5 s was
+ * too tight. */
+const TIMEOUT_MS = 10_000
 
 /** Admins page back and forth through the weeks, so the same few weeks get asked
  * for repeatedly. Short enough that a booking made in the other app shows up
