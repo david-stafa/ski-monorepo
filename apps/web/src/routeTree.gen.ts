@@ -15,7 +15,6 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedSentryTestRouteImport } from './routes/_authenticated/sentry-test'
 import { Route as AuthenticatedEquipmentIndexRouteImport } from './routes/_authenticated/equipment/index'
 import { Route as AuthenticatedEquipmentHelmetRouteImport } from './routes/_authenticated/equipment/helmet'
 import { Route as AuthenticatedEquipmentSkiRouteImport } from './routes/_authenticated/equipment/ski'
@@ -58,11 +57,6 @@ const RegisterRoute = RegisterRouteImport.update({
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedSentryTestRoute = AuthenticatedSentryTestRouteImport.update({
-  id: '/sentry-test',
-  path: '/sentry-test',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedEquipmentIndexRoute =
@@ -156,7 +150,6 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/sentry-test': typeof AuthenticatedSentryTestRoute
   '/equipment/helmet': typeof AuthenticatedEquipmentHelmetRoute
   '/equipment/ski': typeof AuthenticatedEquipmentSkiRoute
   '/equipment/ski-boot': typeof AuthenticatedEquipmentSkiBootRoute
@@ -178,7 +171,6 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/sentry-test': typeof AuthenticatedSentryTestRoute
   '/equipment/helmet': typeof AuthenticatedEquipmentHelmetRoute
   '/equipment/ski': typeof AuthenticatedEquipmentSkiRoute
   '/equipment/ski-boot': typeof AuthenticatedEquipmentSkiBootRoute
@@ -202,7 +194,6 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/sentry-test': typeof AuthenticatedSentryTestRoute
   '/_authenticated/equipment/helmet': typeof AuthenticatedEquipmentHelmetRoute
   '/_authenticated/equipment/ski': typeof AuthenticatedEquipmentSkiRoute
   '/_authenticated/equipment/ski-boot': typeof AuthenticatedEquipmentSkiBootRoute
@@ -226,7 +217,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/dashboard'
-    | '/sentry-test'
     | '/equipment/helmet'
     | '/equipment/ski'
     | '/equipment/ski-boot'
@@ -248,7 +238,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/dashboard'
-    | '/sentry-test'
     | '/equipment/helmet'
     | '/equipment/ski'
     | '/equipment/ski-boot'
@@ -271,7 +260,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/_authenticated/dashboard'
-    | '/_authenticated/sentry-test'
     | '/_authenticated/equipment/helmet'
     | '/_authenticated/equipment/ski'
     | '/_authenticated/equipment/ski-boot'
@@ -338,13 +326,6 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/sentry-test': {
-      id: '/_authenticated/sentry-test'
-      path: '/sentry-test'
-      fullPath: '/sentry-test'
-      preLoaderRoute: typeof AuthenticatedSentryTestRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/equipment/': {
@@ -450,7 +431,6 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedSentryTestRoute: typeof AuthenticatedSentryTestRoute
   AuthenticatedEquipmentHelmetRoute: typeof AuthenticatedEquipmentHelmetRoute
   AuthenticatedEquipmentSkiRoute: typeof AuthenticatedEquipmentSkiRoute
   AuthenticatedEquipmentSkiBootRoute: typeof AuthenticatedEquipmentSkiBootRoute
@@ -469,7 +449,6 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedSentryTestRoute: AuthenticatedSentryTestRoute,
   AuthenticatedEquipmentHelmetRoute: AuthenticatedEquipmentHelmetRoute,
   AuthenticatedEquipmentSkiRoute: AuthenticatedEquipmentSkiRoute,
   AuthenticatedEquipmentSkiBootRoute: AuthenticatedEquipmentSkiBootRoute,

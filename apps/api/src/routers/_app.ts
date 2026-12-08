@@ -1,4 +1,4 @@
-import { protectedProcedure, router } from './_context'
+import { router } from './_context'
 import { equipmentRouter } from './equipment/equipment'
 import { fittingRouter } from './fitting/fitting'
 import { personRouter } from './person/person'
@@ -11,10 +11,6 @@ export const appRouter = router({
 	person: personRouter,
 	reservationItem: reservationItemRouter,
 	fitting: fittingRouter,
-	// TEMPORARY: production check for Sentry (MY-31), reverted right after
-	sentryTest: protectedProcedure.query(() => {
-		throw new Error(`Sentry test error API ${Date.now()}`)
-	}),
 })
 
 // Export only the type of a router!
