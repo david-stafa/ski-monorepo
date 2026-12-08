@@ -78,7 +78,7 @@ routers/equipment/<type>/
 
 `AppRouter` type is exported from `apps/api/src/routers/_app.ts` and imported by the web app via the workspace alias `@ski-blazek/api/trpc`. This gives end-to-end type safety without shipping server code to the client.
 
-The tRPC context (`_context.ts`) currently passes an empty object — session/auth is not yet wired into tRPC context, so all procedures are `publicProcedure`. A `loggedProcedure` middleware exists in `_middleware.ts` for timing.
+The tRPC context (`_context.ts`) loads the better-auth session per request and exposes `ctx.user` (or `null`). `protectedProcedure` rejects requests without a user (`UNAUTHORIZED`); `publicProcedure` carries Sentry's tRPC middleware, so every procedure is covered. A `loggedProcedure` middleware exists in `_middleware.ts` for timing.
 
 ### Auth — better-auth
 
@@ -120,6 +120,16 @@ Uses Tailwind v4 (configured via `@tailwindcss/vite` plugin, not PostCSS config 
 ### Tests — Vitest in `apps/api`
 
 Integration tests only, no mocks: `appRouter.createCaller` with a fake logged-in user, against the real test database. Test files sit next to the router they cover (`routers/<domain>/<domain>.test.ts`); shared setup lives in `apps/api/test/` — `helpers.ts` has the `caller` and `createTestReservation(people)`. Files run one at a time because they share one database.
+
+### Monitoring — Sentry
+
+Production only: the API starts Sentry only when `SENTRY_DSN` is set and the web only when `VITE_SENTRY_DSN` is set, and both are set only in Railway production. Dev and tests send nothing, without mocks or special code paths. Projects `ski-blazek-api` and `ski-blazek-web` live in the `david-stafa` org (EU region).
+
+- What may be sent is set by `docs/adr/0002-no-customer-data-or-credentials-in-sentry.md`: no customer data or credentials, staff id and name only.
+- API: `src/instrument.ts` is a separate tsup entry loaded with `node --import` (see the `start` script). The report rule is `shouldReportToSentry` in `src/lib/` (a tRPC error only for `INTERNAL_SERVER_ERROR`, any other error always).
+- Web: `src/lib/sentry.ts`, called from `main.tsx`. It drops `TRPCClientError`, because the API reports those failures itself. Replay records only sessions with an error, with everything masked.
+- Source maps are uploaded at build time by the Sentry esbuild/Vite plugins when `SENTRY_AUTH_TOKEN` is set, then deleted from `dist`. Without the token the build only warns. The release is `RAILWAY_GIT_COMMIT_SHA`.
+- The env vars are declared in `turbo.json` (`build`: `VITE_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `RAILWAY_GIT_COMMIT_SHA`; `dev`: `SENTRY_DSN`).
 
 ### Build pipeline
 

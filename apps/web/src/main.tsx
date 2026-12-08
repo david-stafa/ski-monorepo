@@ -1,5 +1,6 @@
 import '@ski-blazek/ui/globals.css'
 
+import { reactErrorHandler } from '@sentry/react'
 // Import the generated route tree
 import { Button } from '@ski-blazek/ui/components/button'
 import { TypographyP } from '@ski-blazek/ui/components/typography'
@@ -14,6 +15,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ErrorScreen } from './components/ui/ErrorScreen'
 import { stringifySearch } from './lib/listSearchParams'
+import { initSentry } from './lib/sentry'
 import { queryClient } from './lib/trpc'
 import { routeTree } from './routeTree.gen'
 
@@ -39,6 +41,9 @@ const router = createRouter({
 	),
 })
 
+// Right after the router exists: the tracing integration needs the instance
+initSentry(router)
+
 // Register the router instance for type safety
 declare module '@tanstack/react-router' {
 	interface Register {
@@ -47,7 +52,11 @@ declare module '@tanstack/react-router' {
 }
 
 // biome-ignore lint/style/noNonNullAssertion: <.>
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')!, {
+	onUncaughtError: reactErrorHandler(),
+	onCaughtError: reactErrorHandler(),
+	onRecoverableError: reactErrorHandler(),
+}).render(
 	<StrictMode>
 		<QueryClientProvider client={queryClient}>
 			<RouterProvider router={router} />

@@ -3,11 +3,13 @@ import { Toaster } from '@ski-blazek/ui/components/toast'
 import { TooltipProvider } from '@ski-blazek/ui/components/tooltip'
 import { createRootRoute, HeadContent, Outlet } from '@tanstack/react-router'
 import { authClient } from '~/lib/auth'
+import { setSentryUser } from '~/lib/sentry'
 import { queryClient, trpc } from '~/lib/trpc'
 
 export const Route = createRootRoute({
 	beforeLoad: async () => {
 		const { data } = await authClient.getSession()
+		setSentryUser(data?.user ?? null)
 
 		return {
 			queryClient: queryClient,
