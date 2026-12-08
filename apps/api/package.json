@@ -4,7 +4,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "NODE_ENV=development tsup --watch --onSuccess \"node dist/index.js\" & tsc --noEmit --watch --preserveWatchOutput",
-		"build": "tsup",
+		"build": "tsup && ./scripts/upload-sourcemaps.sh",
 		"start": "node --import ./dist/instrument.js dist/index.js",
 		"check-types": "tsc --noEmit",
 		"test": "vitest run"
@@ -30,6 +30,7 @@
 		"zod": "catalog:"
 	},
 	"devDependencies": {
+		"@sentry/cli": "^4.6.0",
 		"@ski-blazek/typescript-config": "workspace:*",
 		"@types/cors": "^2.8.19",
 		"@types/express": "^5.0.6",
