@@ -12,6 +12,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { Loader2Icon } from 'lucide-react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { ErrorScreen } from './components/ui/ErrorScreen'
 import { stringifySearch } from './lib/listSearchParams'
 import { queryClient } from './lib/trpc'
 import { routeTree } from './routeTree.gen'
@@ -27,14 +28,7 @@ const router = createRouter({
 			<Loader2Icon className="size-10 animate-spin text-primary" />
 		</div>
 	),
-	/* TODO: Add error component for production */
-	defaultErrorComponent: ({ error }) => (
-		<div className="flex min-h-dvh flex-col justify-center bg-background p-4 text-foreground">
-			<p className="text-destructive">{error.name}</p>
-			<p className="text-destructive">{error.message}</p>
-			<p className="text-muted-foreground text-sm">{error.stack}</p>
-		</div>
-	),
+	defaultErrorComponent: ErrorScreen,
 	defaultNotFoundComponent: () => (
 		<div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background text-foreground">
 			<TypographyP>Stránka nebyla nalezena...</TypographyP>
