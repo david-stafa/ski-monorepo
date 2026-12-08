@@ -1,8 +1,7 @@
 import { createAuth } from '@ski-blazek/auth/client'
+import { apiOrigin } from './apiOrigin'
 
-const apiBaseUrl = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3001'
-
-export const authClient = createAuth({ apiBaseUrl })
+export const authClient = createAuth({ apiBaseUrl: apiOrigin })
 
 export type AuthResult = { success: true } | { success: false; error: { message: string } }
 

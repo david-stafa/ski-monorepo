@@ -127,8 +127,8 @@ Production only: the API starts Sentry only when `SENTRY_DSN` is set and the web
 
 - What may be sent is set by `docs/adr/0002-no-customer-data-or-credentials-in-sentry.md`: no customer data or credentials, staff id and name only.
 - API: `src/instrument.ts` is a separate tsup entry loaded with `node --import` (see the `start` script). The report rule is `shouldReportToSentry` in `src/lib/` (a tRPC error only for `INTERNAL_SERVER_ERROR`, any other error always).
-- Web: `src/lib/sentry.ts`, called from `main.tsx`. It drops `TRPCClientError`, because the API reports those failures itself. Replay records only sessions with an error, with everything masked.
-- Source maps are uploaded at build time by the Sentry esbuild/Vite plugins when `SENTRY_AUTH_TOKEN` is set, then deleted from `dist`. Without the token the build only warns. The release is `RAILWAY_GIT_COMMIT_SHA`.
+- Web: `src/lib/sentry.ts`, called from `main.tsx`. It drops `TRPCClientError`, because the API reports those failures itself, and network blips (`ignoreErrors`). Replay records only sessions with an error, with everything masked.
+- Source maps are uploaded at build time by the Sentry esbuild/Vite plugins when `SENTRY_AUTH_TOKEN` is set, and never left in `dist` (`sourcemaps.delete`), even without the token, when the build only warns. The release is `RAILWAY_GIT_COMMIT_SHA`.
 - The env vars are declared in `turbo.json` (`build`: `VITE_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `RAILWAY_GIT_COMMIT_SHA`; `dev`: `SENTRY_DSN`).
 
 ### Build pipeline

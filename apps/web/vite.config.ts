@@ -37,14 +37,11 @@ export default defineConfig(({ mode }) => {
 				project: 'ski-blazek-web',
 				authToken: env.SENTRY_AUTH_TOKEN,
 				release: { name: env.RAILWAY_GIT_COMMIT_SHA },
-				// Uploaded, then deleted, so the source is never served
-				sourcemaps: { filesToDeleteAfterUpload: ['dist/**/*.map'] },
+				// Never written to dist, even when the upload is skipped or fails
+				sourcemaps: { delete: true },
 				telemetry: false,
 			}),
 		],
-		build: {
-			sourcemap: 'hidden',
-		},
 		// need to resolve for ~ defined in tsconfig.app.json
 		resolve: {
 			alias: {

@@ -19,7 +19,9 @@ export default defineConfig({
 			project: 'ski-blazek-api',
 			authToken: process.env.SENTRY_AUTH_TOKEN,
 			release: { name: process.env.RAILWAY_GIT_COMMIT_SHA },
-			sourcemaps: { filesToDeleteAfterUpload: ['dist/**/*.map'] },
+			sourcemaps: { delete: true },
+			// express and @trpc/server stay outside the bundle; the --import hook instruments them
+			buildTimeInstrumentation: false,
 			telemetry: false,
 		}),
 	],
