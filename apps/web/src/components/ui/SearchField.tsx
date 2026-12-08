@@ -1,7 +1,6 @@
 import { Input } from '@ski-blazek/ui/components/input'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { useEffect, useRef, useState } from 'react'
-import { useDebounce } from '~/hooks/useDebounce'
 
 type SearchFieldProps = {
 	placeholder?: string
@@ -17,17 +16,29 @@ export const SearchField = ({
 	className,
 }: SearchFieldProps) => {
 	const [value, setValue] = useState(searchValue ?? '')
-	const debouncedValue = useDebounce(value, 300)
-
-	// Track the value we last propagated so we only call onSearch when the
-	// debounced input actually changes — never on mount or unrelated re-renders.
+	const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 	const lastSearched = useRef(searchValue ?? '')
 
+	const handleChange = (next: string) => {
+		setValue(next)
+		clearTimeout(timer.current)
+		timer.current = setTimeout(() => {
+			lastSearched.current = next
+			onSearch(next)
+		}, 300)
+	}
+
+	// Skipping our own searches keeps text typed while the URL catches up.
 	useEffect(() => {
-		if (debouncedValue === lastSearched.current) return
-		lastSearched.current = debouncedValue
-		onSearch(debouncedValue)
-	}, [debouncedValue, onSearch])
+		const next = searchValue ?? ''
+		if (next === lastSearched.current) return
+		clearTimeout(timer.current)
+		lastSearched.current = next
+		setValue(next)
+	}, [searchValue])
+
+	// Unmount only: in the effect above it would also cancel typing when our own search lands.
+	useEffect(() => () => clearTimeout(timer.current), [])
 
 	return (
 		<Input
@@ -35,7 +46,7 @@ export const SearchField = ({
 			type="text"
 			placeholder={placeholder}
 			value={value}
-			onChange={(e) => setValue(e.target.value)}
+			onChange={(e) => handleChange(e.target.value)}
 		/>
 	)
 }
