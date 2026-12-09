@@ -20,8 +20,12 @@ const t = initTRPC.context<Context>().create({
 })
 
 export const router = t.router
-// attachRpcInput stays off: procedure input holds customer data (ADR-0002)
-export const publicProcedure = t.procedure.use(t.middleware(Sentry.trpcMiddleware()))
+// attachRpcInput stays off: procedure input holds customer data (ADR-0002).
+// forceTransaction gives each procedure its own `trpc/<path>` row in Sentry's
+// performance views; otherwise they all share the Express mount "GET /api/trpc".
+export const publicProcedure = t.procedure.use(
+	t.middleware(Sentry.trpcMiddleware({ forceTransaction: true }))
+)
 export const protectedProcedure = publicProcedure.use(async (opts) => {
 	const { ctx } = opts
 
