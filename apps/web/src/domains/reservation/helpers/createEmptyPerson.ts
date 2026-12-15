@@ -7,11 +7,23 @@ export type PrefillPerson = Pick<
 	'name' | 'age' | 'weight' | 'height' | 'gender' | 'level'
 >
 
-export const createEmptyPerson = (): ReservationInput['people'][number] => ({
+// age, weight and height start empty so staff don't have to delete a 0 first.
+// The API still requires numbers; the form parses with `reservationInputSchema`
+// on submit, which narrows these back.
+export type PersonFormValues = Omit<
+	ReservationInput['people'][number],
+	'age' | 'weight' | 'height'
+> & {
+	age: number | null
+	weight: number | null
+	height: number | null
+}
+
+export const createEmptyPerson = (): PersonFormValues => ({
 	name: '',
-	age: 0,
-	weight: 0,
-	height: 0,
+	age: null,
+	weight: null,
+	height: null,
 	gender: 'MALE',
 	backProtection: false,
 	bootCover: false,
@@ -23,7 +35,7 @@ export const createEmptyPerson = (): ReservationInput['people'][number] => ({
 	note: null,
 })
 
-export const createPrefilledPeople = (people: PrefillPerson[]): ReservationInput['people'] => {
+export const createPrefilledPeople = (people: PrefillPerson[]): PersonFormValues[] => {
 	return people.map((person) => {
 		return {
 			...createEmptyPerson(),
