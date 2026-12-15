@@ -8,7 +8,7 @@ import { stockCheckFilterSchema } from './stockCheck'
 export const createSnowboardInputSchema = z.object({
 	brand: z.string().min(2),
 	model: z.string().min(2).nullable(),
-	length: z.number().int().min(50),
+	length: z.number({ error: 'Vyberte délku' }).int().min(50),
 	gender: z.enum(Gender).nullable(),
 }) satisfies z.ZodType<Omit<Snowboard, 'id' | 'createdAt' | 'updatedAt' | 'equipmentItemId'>>
 export type CreateSnowboardInput = z.infer<typeof createSnowboardInputSchema>
