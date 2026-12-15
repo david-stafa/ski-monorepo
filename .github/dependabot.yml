@@ -15,6 +15,13 @@ updates:
       - '/'
     schedule:
       interval: 'weekly'
+    ignore:
+      # vite 8.4.2 folds the shared chunks into the entry chunk: index.js goes from
+      # 361 kB to 828 kB (gzip 116 → 263 kB). 8.3 is untested, so held from there
+      # until code splitting is tuned (build.rolldownOptions.output.codeSplitting).
+      # 8.2.x patches still flow.
+      - dependency-name: 'vite'
+        versions: ['>=8.3.0']
     # Tooling that has to move in lockstep across workspace packages is grouped
     # into one PR — per-package bumps of biome or prisma produce PRs that
     # cannot be merged on their own.
