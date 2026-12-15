@@ -5,7 +5,9 @@ import type { SkiListItem } from '../ski.types'
 import { skiBrandOptions, skiLengthOptions } from '../skiOptions'
 import { useCreateSki, useUpdateSki } from '../skiQueries'
 
-type FormType = CreateSkiInput
+// `length` starts empty: a pre-filled `0` would be read by the combobox as a
+// search query and hide every size without a 0 in it.
+type FormType = Omit<CreateSkiInput, 'length'> & { length: number | null }
 type FormMeta = { submitAction: 'close' | 'addAnother' | null }
 
 type SkiFormProps = {
@@ -18,7 +20,7 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 	const initialValues: FormType = {
 		brand: defaultValues?.brand ?? '',
 		model: defaultValues?.model ?? null,
-		length: defaultValues?.length ?? 0,
+		length: defaultValues?.length ?? null,
 		isOld: defaultValues?.isOld ?? false,
 		isVIP: defaultValues?.isVIP ?? false,
 		isKids: defaultValues?.isKids ?? false,
@@ -42,10 +44,11 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 		},
 		onSubmitMeta: defaultMeta,
 		onSubmit: async ({ value, meta }) => {
+			const input = createSkiInputSchema.parse(value)
 			if (isEdit) {
-				await updateSki.mutateAsync({ id: defaultValues.id, ...value })
+				await updateSki.mutateAsync({ id: defaultValues.id, ...input })
 			} else {
-				await createSki.mutateAsync(value)
+				await createSki.mutateAsync(input)
 			}
 
 			if (meta.submitAction === 'close') {

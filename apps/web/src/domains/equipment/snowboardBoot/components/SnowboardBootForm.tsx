@@ -8,7 +8,9 @@ import type { SnowboardBootListItem } from '../snowboardBoot.types'
 import { snowboardBootBrandOptions, snowboardBootLengthOptions } from '../snowboardBootOptions'
 import { useCreateSnowboardBoot, useUpdateSnowboardBoot } from '../snowboardBootQueries'
 
-type FormType = CreateSnowboardBootInput
+// `length` starts empty: a pre-filled `0` would be read by the combobox as a
+// search query and hide every size without a 0 in it.
+type FormType = Omit<CreateSnowboardBootInput, 'length'> & { length: number | null }
 type FormMeta = { submitAction: 'close' | 'addAnother' | null }
 
 type SnowboardBootFormProps = {
@@ -21,7 +23,7 @@ export const SnowboardBootForm = ({ close, defaultValues }: SnowboardBootFormPro
 	const initialValues: FormType = {
 		brand: defaultValues?.brand ?? '',
 		model: defaultValues?.model ?? null,
-		length: defaultValues?.length ?? 0,
+		length: defaultValues?.length ?? null,
 		isBoa: defaultValues?.isBoa ?? false,
 		isKids: defaultValues?.isKids ?? false,
 		gender: defaultValues?.gender ?? null,
@@ -44,13 +46,14 @@ export const SnowboardBootForm = ({ close, defaultValues }: SnowboardBootFormPro
 		},
 		onSubmitMeta: defaultMeta,
 		onSubmit: async ({ value, meta }) => {
+			const input = createSnowboardBootInputSchema.parse(value)
 			if (isEdit) {
 				await updateSnowboardBoot.mutateAsync({
 					id: defaultValues.id,
-					...value,
+					...input,
 				})
 			} else {
-				await createSnowboardBoot.mutateAsync(value)
+				await createSnowboardBoot.mutateAsync(input)
 			}
 
 			if (meta.submitAction === 'close') {

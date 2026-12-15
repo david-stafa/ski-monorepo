@@ -12,7 +12,7 @@ export const createSkiBootInputSchema = z.object({
 	 * Mondopoint. Half sizes are real boots, thirds are not — `multipleOf(0.5)`
 	 * is what keeps a stray 26.3 from reaching the column now that it is a Float.
 	 */
-	length: z.number().multipleOf(0.5).min(10),
+	length: z.number({ error: 'Vyberte délku' }).multipleOf(0.5).min(10),
 	/** Stored as an English key, shown in Czech — see `colorOptions` on the web side. */
 	color: z.string().nullable(),
 	isKids: z.boolean(),

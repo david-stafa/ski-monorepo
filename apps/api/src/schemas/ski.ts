@@ -13,7 +13,7 @@ import { stockCheckFilterSchema } from './stockCheck'
 export const createSkiInputSchema = z.object({
 	brand: z.string().min(2),
 	model: z.string().min(2).nullable(),
-	length: z.number().int().min(50),
+	length: z.number({ error: 'Vyberte délku' }).int().min(50),
 	isOld: z.boolean(),
 	isVIP: z.boolean(),
 	isKids: z.boolean(),

@@ -9,7 +9,7 @@ export const createSnowboardBootInputSchema = z.object({
 	brand: z.string().min(2),
 	model: z.string().min(2).nullable(),
 	/** Mondopoint in half-size steps. See `createSkiBootInputSchema`. */
-	length: z.number().multipleOf(0.5).min(10),
+	length: z.number({ error: 'Vyberte délku' }).multipleOf(0.5).min(10),
 	isBoa: z.boolean(),
 	isKids: z.boolean(),
 	gender: z.enum(Gender).nullable(),
