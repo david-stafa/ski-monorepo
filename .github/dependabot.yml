@@ -42,3 +42,19 @@ updates:
         patterns:
           - 'tailwindcss'
           - '@tailwindcss/*'
+      # Catch-alls, kept after the named groups because Dependabot puts a
+      # dependency in the first group that matches. Every bump rewrites
+      # pnpm-lock.yaml, so separate PRs conflict as soon as one merges and each
+      # needs a rebase + CI + re-verify cycle; one PR per kind avoids the chain.
+      # Major bumps stay as their own PRs.
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+      minor-and-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
