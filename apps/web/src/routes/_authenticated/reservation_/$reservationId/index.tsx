@@ -165,7 +165,7 @@ function RouteComponent() {
 			{/*  People — the whole record, cancelled ones included  */}
 			<div className="space-y-3">
 				{reservation.people.length === 0 ? (
-					<p className="text-muted-foreground text-sm">
+					<p className="text-sm text-muted-foreground">
 						K této rezervaci nejsou přiřazeny žádné osoby.
 					</p>
 				) : (

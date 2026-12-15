@@ -59,7 +59,7 @@ export const EquipmentItemDetails = ({
 				<div className="shrink-0">{aside}</div>
 			</div>
 			<div className={cn('flex flex-wrap items-center gap-2', muted && 'opacity-60')}>
-				<span className="text-muted-foreground text-sm">{EQUIPMENT_TYPE_LABELS[item.type]}</span>
+				<span className="text-sm text-muted-foreground">{EQUIPMENT_TYPE_LABELS[item.type]}</span>
 				<EquipmentItemBadges item={item} />
 			</div>
 		</div>

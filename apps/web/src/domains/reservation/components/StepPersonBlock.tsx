@@ -131,7 +131,7 @@ export const StepPersonBlock = ({ person, step }: StepPersonBlockProps) => {
 							)}
 						</span>
 					</span>
-					<span className="text-muted-foreground text-sm">
+					<span className="text-sm text-muted-foreground">
 						{person.age} let · {person.height} cm · {person.weight} kg
 						{person.level && ` · ${LEVEL_LABELS[person.level]}`}
 					</span>
@@ -153,14 +153,14 @@ export const StepPersonBlock = ({ person, step }: StepPersonBlockProps) => {
 			    no checkbox — indented to line up with the item text above */}
 			{accessories.length > 0 && (
 				<div className="flex flex-col gap-2 border-t py-3 pr-3 pl-11">
-					<p className="flex items-baseline gap-2 font-semibold text-muted-foreground text-xs tracking-wide">
+					<p className="flex items-baseline gap-2 text-xs font-semibold tracking-wide text-muted-foreground">
 						DOPLŇKY
 					</p>
 					<ul className="flex flex-wrap gap-2">
 						{accessories.map((accessory) => (
 							<li
 								key={accessory}
-								className="flex items-center gap-1.5 rounded-md border bg-muted px-2.5 py-1.5 font-medium text-[13px] leading-none"
+								className="flex items-center gap-1.5 rounded-md border bg-muted px-2.5 py-1.5 text-[13px] leading-none font-medium"
 							>
 								{accessory}
 							</li>

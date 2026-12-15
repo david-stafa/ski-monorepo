@@ -6,7 +6,7 @@ export function FieldInfo({ field }: { field: { state: { meta: AnyFieldMeta } } 
 	return (
 		<>
 			{field.state.meta.isTouched && !field.state.meta.isValid ? (
-				<em className="text-destructive text-sm">
+				<em className="text-sm text-destructive">
 					{field.state.meta.errors.map((error) => error.message).join(' ')}
 				</em>
 			) : null}

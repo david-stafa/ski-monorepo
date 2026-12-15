@@ -51,7 +51,7 @@ function RouteComponent() {
 			{/*  Title with total count  */}
 			<TypographyH1>
 				Vrácení
-				<span className="ml-1 align-super text-gray-500 text-sm">({data.totalCount})</span>
+				<span className="ml-1 align-super text-sm text-gray-500">({data.totalCount})</span>
 			</TypographyH1>
 
 			<ReservationListToolbar

@@ -50,7 +50,7 @@ export const EquipmentHeader = ({
 			<div className="flex flex-wrap items-start justify-between gap-2">
 				<TypographyH1>
 					{label}
-					<span className="ml-1 align-super text-gray-500 text-sm">({totalCount})</span>
+					<span className="ml-1 align-super text-sm text-gray-500">({totalCount})</span>
 				</TypographyH1>
 				<div className="flex items-center gap-2">
 					<EquipmentDropdown

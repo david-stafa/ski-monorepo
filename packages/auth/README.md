@@ -12,20 +12,20 @@ Shared authentication package for the Habit Tracker monorepo using Better Auth.
 ### Server-side (Express API)
 
 ```typescript
-import { auth } from "@ski-blazek/auth";
-import { toNodeHandler } from "better-auth/node";
+import { auth } from '@ski-blazek/auth'
+import { toNodeHandler } from 'better-auth/node'
 
-app.all("/api/auth/*", toNodeHandler(auth));
+app.all('/api/auth/*', toNodeHandler(auth))
 ```
 
 ### Client-side (React)
 
 ```typescript
-import { createAuthClient } from "better-auth/react";
+import { createAuthClient } from 'better-auth/react'
 
 export const authClient = createAuthClient({
-  baseURL: "http://localhost:3005", // Your API URL
-});
+	baseURL: 'http://localhost:3005', // Your API URL
+})
 ```
 
 ## Environment Variables

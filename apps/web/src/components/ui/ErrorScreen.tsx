@@ -21,7 +21,7 @@ export const ErrorScreen = ({ error }: ErrorComponentProps) => {
 				<div className="max-w-full">
 					<p className="text-destructive">{error.name}</p>
 					<p className="text-destructive">{error.message}</p>
-					<p className="whitespace-pre-wrap text-muted-foreground text-sm">{error.stack}</p>
+					<p className="text-sm whitespace-pre-wrap text-muted-foreground">{error.stack}</p>
 				</div>
 			)}
 		</div>

@@ -20,12 +20,12 @@ pnpm --filter @ski-blazek/web dev
 
 Dev server runs on **5174** (override with `APP_PORT`). `envDir` points at the repo root, so the shared root `.env` is what gets loaded — there is no `.env` in this package. The API origin comes from `VITE_API_URL` and defaults to `http://localhost:3001`.
 
-| script | what it does |
-| --- | --- |
-| `dev` | Vite dev server with HMR |
-| `build` | `tsc -b` then `vite build` |
-| `start` | serve the built `dist/` |
-| `check-types` | `tsc -b`, no emit |
+| script        | what it does               |
+| ------------- | -------------------------- |
+| `dev`         | Vite dev server with HMR   |
+| `build`       | `tsc -b` then `vite build` |
+| `start`       | serve the built `dist/`    |
+| `check-types` | `tsc -b`, no emit          |
 
 Formatting and linting are handled by Biome at the repo root (`pnpm format` / `pnpm check`) — this package has no lint config of its own.
 
@@ -127,10 +127,10 @@ TanStack Form via `createFormHook` in [src/components/form/SharedFormFields.tsx]
 Each field pulls its own state from `useFieldContext`, so a form body only names the field and the label:
 
 ```tsx
-<form.AppField name="brand" children={(field) => <field.TextField label="Značka" />} />
+;<form.AppField name="brand" children={(field) => <field.TextField label="Značka" />} />
 ```
 
-Both `children={…}` and JSX children work — the codebase uses the prop form for one-liners and JSX children for multi-line render bodies. Biome's `noChildrenProp` is turned off for this app in the root `biome.json` because that prop *is* the TanStack Form API.
+Both `children={…}` and JSX children work — the codebase uses the prop form for one-liners and JSX children for multi-line render bodies. Biome's `noChildrenProp` is turned off for this app in the root `biome.json` because that prop _is_ the TanStack Form API.
 
 Repeated sub-forms use `withForm` — see [PersonFormCard.tsx](src/domains/reservation/components/PersonFormCard.tsx), which renders one card per person in a `mode="array"` field.
 

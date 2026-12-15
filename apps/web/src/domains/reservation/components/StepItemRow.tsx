@@ -51,7 +51,7 @@ export const StepItemRow = ({ item, step }: StepItemRowProps) => {
 								flags={item}
 								direction="row"
 								status={
-									<span className="text-muted-foreground text-sm">
+									<span className="text-sm text-muted-foreground">
 										{WAITING_LABELS[item.status]}
 									</span>
 								}

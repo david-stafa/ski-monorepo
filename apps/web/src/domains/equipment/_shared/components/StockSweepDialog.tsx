@@ -58,7 +58,7 @@ export const StockSweepDialog = ({ open, onOpenChange, type }: StockSweepDialogP
 				</DialogHeader>
 
 				{isPending ? (
-					<p className="text-muted-foreground text-sm">Načítání…</p>
+					<p className="text-sm text-muted-foreground">Načítání…</p>
 				) : items.length === 0 ? (
 					<p className="text-sm">Všechny kusy jsou zkontrolované — není co archivovat.</p>
 				) : (

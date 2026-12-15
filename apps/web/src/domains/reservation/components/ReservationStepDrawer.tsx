@@ -153,7 +153,7 @@ const DrawerBody = ({ reservationId, step }: { reservationId: string; step: Shee
 					<Note note={reservation.note} className="rounded-2xl bg-input/50 px-3 py-2" />
 				)}
 				{people.length === 0 ? (
-					<p className="text-muted-foreground text-sm">
+					<p className="text-sm text-muted-foreground">
 						K této rezervaci nejsou přiřazeny žádné osoby.
 					</p>
 				) : (
@@ -161,9 +161,9 @@ const DrawerBody = ({ reservationId, step }: { reservationId: string; step: Shee
 				)}
 			</div>
 
-			<SheetFooter className="sticky bottom-0 z-10 bg-linear-to-t from-60% from-popover to-transparent py-4 md:py-6">
+			<SheetFooter className="sticky bottom-0 z-10 bg-linear-to-t from-popover from-60% to-transparent py-4 md:py-6">
 				{waiting.length > 0 && (
-					<p className="text-center text-muted-foreground text-sm">
+					<p className="text-center text-sm text-muted-foreground">
 						Na předchozí krok čeká: {waiting.length} {itemsWord(waiting.length)}
 					</p>
 				)}

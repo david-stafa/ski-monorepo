@@ -18,7 +18,7 @@ export const HelmetOption = ({ article, helmet }: { article: string; helmet: Hel
 			<OptionName brand={helmet.brand} model={helmet.model} />
 			<span className="text-muted-foreground">{colorLabel(helmet.color)}</span>
 			{hasCircumference && (
-				<span className="text-muted-foreground text-xs tabular-nums">
+				<span className="text-xs text-muted-foreground tabular-nums">
 					{formatCircumference(helmet.circumferenceMin, helmet.circumferenceMax)}
 				</span>
 			)}

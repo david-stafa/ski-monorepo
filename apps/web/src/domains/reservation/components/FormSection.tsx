@@ -14,7 +14,7 @@ export const FormSection = ({
 	children: React.ReactNode
 }) => (
 	<section className={cn('flex flex-col gap-3 px-3 py-4 md:px-4', className)}>
-		<h3 className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">{title}</h3>
+		<h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</h3>
 		{children}
 	</section>
 )

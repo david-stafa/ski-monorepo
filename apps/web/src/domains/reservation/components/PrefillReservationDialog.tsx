@@ -90,7 +90,7 @@ export const PrefillReservationDialog = ({
 				{reservation.people.length > 0 && (
 					<div className="space-y-2">
 						<div className="flex items-center justify-between">
-							<span className="font-medium text-sm">
+							<span className="text-sm font-medium">
 								Osoby ({selected.size}/{reservation.people.length})
 							</span>
 							<Button
@@ -129,7 +129,7 @@ export const PrefillReservationDialog = ({
 											>
 												{person.name}
 											</span>
-											<span className="text-muted-foreground text-xs tabular-nums">
+											<span className="text-xs text-muted-foreground tabular-nums">
 												{person.age} let · {person.height} cm · {person.weight} kg
 											</span>
 										</Label>

@@ -57,12 +57,12 @@ export const PersonFormCard = withForm({
 								selector={(state) => state.values.people[index]?.name}
 								children={(name) => (
 									<div className="flex min-w-0 flex-col">
-										<span className="truncate font-medium text-lg leading-tight">
+										<span className="truncate text-lg leading-tight font-medium">
 											{name || `Osoba ${index + 1}`}
 										</span>
 										{/* once named, the number moves down here */}
 										{name && (
-											<span className="text-muted-foreground text-xs">Osoba {index + 1}</span>
+											<span className="text-xs text-muted-foreground">Osoba {index + 1}</span>
 										)}
 									</div>
 								)}
@@ -93,13 +93,13 @@ export const PersonFormCard = withForm({
 							<FormSection title="Osobní údaje">
 								{/* phones: name / three numbers / two selects, one row each; wide: all on one row */}
 								<div className="grid grid-cols-6 gap-3">
-									<div className="@4xl:col-span-1 col-span-6">
+									<div className="col-span-6 @4xl:col-span-1">
 										<form.AppField name={`people[${index}].name`}>
 											{(subField) => <subField.TextField label="Jméno" placeholder="Jméno" />}
 										</form.AppField>
 									</div>
 
-									<div className="@4xl:col-span-1 col-span-2">
+									<div className="col-span-2 @4xl:col-span-1">
 										<form.AppField name={`people[${index}].age`}>
 											{(subField) => (
 												<subField.NumberField label="Věk" placeholder="Věk" inputMode="numeric" />
@@ -107,7 +107,7 @@ export const PersonFormCard = withForm({
 										</form.AppField>
 									</div>
 
-									<div className="@4xl:col-span-1 col-span-2">
+									<div className="col-span-2 @4xl:col-span-1">
 										<form.AppField name={`people[${index}].weight`}>
 											{(subField) => (
 												<subField.NumberField
@@ -119,7 +119,7 @@ export const PersonFormCard = withForm({
 										</form.AppField>
 									</div>
 
-									<div className="@4xl:col-span-1 col-span-2">
+									<div className="col-span-2 @4xl:col-span-1">
 										<form.AppField name={`people[${index}].height`}>
 											{(subField) => (
 												<subField.NumberField
@@ -131,7 +131,7 @@ export const PersonFormCard = withForm({
 										</form.AppField>
 									</div>
 
-									<div className="@4xl:col-span-1 col-span-3">
+									<div className="col-span-3 @4xl:col-span-1">
 										<form.AppField name={`people[${index}].gender`}>
 											{(subField) => (
 												<subField.SelectField
@@ -148,7 +148,7 @@ export const PersonFormCard = withForm({
 										</form.AppField>
 									</div>
 
-									<div className="@4xl:col-span-1 col-span-3">
+									<div className="col-span-3 @4xl:col-span-1">
 										<form.AppField name={`people[${index}].level`}>
 											{(subField) => (
 												<subField.SelectField
@@ -164,7 +164,7 @@ export const PersonFormCard = withForm({
 							</FormSection>
 
 							<FormSection title="Lyže">
-								<div className="grid @xl:grid-cols-[1fr_1fr_10rem] gap-3">
+								<div className="grid gap-3 @xl:grid-cols-[1fr_1fr_10rem]">
 									<form.AppField name={`people[${index}].equipment.SKI`}>
 										{() => (
 											<EquipmentComboboxField
@@ -205,7 +205,7 @@ export const PersonFormCard = withForm({
 							</FormSection>
 
 							<FormSection title="Snowboard">
-								<div className="grid @xl:grid-cols-2 gap-3">
+								<div className="grid gap-3 @xl:grid-cols-2">
 									<form.AppField name={`people[${index}].equipment.SNOWBOARD`}>
 										{() => (
 											<EquipmentComboboxField
@@ -236,7 +236,7 @@ export const PersonFormCard = withForm({
 							</FormSection>
 
 							<FormSection title="Helma a brýle">
-								<div className="grid @xl:grid-cols-[1fr_10rem] gap-3">
+								<div className="grid gap-3 @xl:grid-cols-[1fr_10rem]">
 									<form.AppField name={`people[${index}].equipment.HELMET`}>
 										{() => (
 											<EquipmentComboboxField
