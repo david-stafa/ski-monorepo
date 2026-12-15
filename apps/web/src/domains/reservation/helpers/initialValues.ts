@@ -4,7 +4,16 @@ import {
 	seasonReturnDeadline,
 } from '@ski-blazek/api/schemas'
 import { addDays, endOfDay, startOfDay } from 'date-fns'
-import { createEmptyPerson, createPrefilledPeople, type PrefillPerson } from './createEmptyPerson'
+import {
+	createEmptyPerson,
+	createPrefilledPeople,
+	type PersonFormValues,
+	type PrefillPerson,
+} from './createEmptyPerson'
+
+export type ReservationFormValues = Omit<ReservationInput, 'people'> & {
+	people: PersonFormValues[]
+}
 
 export type InitialValuesProps = {
 	name?: string
@@ -18,7 +27,7 @@ export const initialValues = ({
 	phoneNumber,
 	seasonal = false,
 	people,
-}: InitialValuesProps = {}): ReservationInput => {
+}: InitialValuesProps = {}): ReservationFormValues => {
 	const today = startOfDay(new Date())
 	const tomorrow = endOfDay(addDays(today, 1))
 

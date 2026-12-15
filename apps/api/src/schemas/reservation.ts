@@ -6,9 +6,9 @@ import { paginationSchema } from './pagination'
 // DB-aligned person fields (keep the satisfies check on these)
 const personFieldsSchema = z.object({
 	name: z.string().min(2, 'Jméno musí mít alespoň dva znaky'),
-	weight: z.number().int().min(10, 'Zadejte váhu větší než 10'),
-	height: z.number().int().min(80, 'zadejte výšku větší než 80'),
-	age: z.number().int().min(1, 'Zadejte věk').max(120, 'Zadejte věk'),
+	weight: z.number({ error: 'Zadejte váhu' }).int().min(10, 'Zadejte váhu větší než 10'),
+	height: z.number({ error: 'Zadejte výšku' }).int().min(80, 'zadejte výšku větší než 80'),
+	age: z.number({ error: 'Zadejte věk' }).int().min(1, 'Zadejte věk').max(120, 'Zadejte věk'),
 	gender: z.enum(Gender),
 	poles: z
 		.number()

@@ -1,7 +1,6 @@
 import {
 	createEmptyEquipment,
 	type ReservationDetail,
-	type ReservationInput,
 	reservationInputSchema,
 	seasonPickupDate,
 	seasonReturnDeadline,
@@ -15,7 +14,11 @@ import { DateRangeField } from '~/components/form/DateRangeField'
 import { useAppForm, withForm } from '~/components/form/SharedFormFields'
 import { createEmptyPerson } from '../helpers/createEmptyPerson'
 import { getPersonEditLocks } from '../helpers/getPersonEditLocks'
-import { type InitialValuesProps, initialValues } from '../helpers/initialValues'
+import {
+	type InitialValuesProps,
+	initialValues,
+	type ReservationFormValues,
+} from '../helpers/initialValues'
 import { useCreateReservation, useUpdateReservation } from '../reservationQueries'
 import { FormSection } from './FormSection'
 import { PersonFormCard } from './PersonFormCard'
@@ -31,7 +34,7 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 	const createReservation = useCreateReservation()
 	const updateReservation = useUpdateReservation()
 
-	const defaultValues: ReservationInput = reservation ?? initialValues(searchParams)
+	const defaultValues: ReservationFormValues = reservation ?? initialValues(searchParams)
 
 	// TanStack Form's array API has no row ids, and the array index is not a
 	// stable React key — once a row can be removed, index keys hand a row's
@@ -92,14 +95,15 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 		onSubmit: async ({ value }) => {
 			// An edit writes back to the row it was loaded from and leaves the
 			// edit screen, so there is nothing to reset.
+			const input = reservationInputSchema.parse(value)
 			if (reservation) {
-				await updateReservation.mutateAsync({ ...value, id: reservation.id })
+				await updateReservation.mutateAsync({ ...input, id: reservation.id })
 				await navigate({
 					to: '/reservation/$reservationId',
 					params: { reservationId: reservation.id },
 				})
 			} else {
-				const created = await createReservation.mutateAsync(value)
+				const created = await createReservation.mutateAsync(input)
 
 				await navigate({
 					to: '/reservation/$reservationId',
