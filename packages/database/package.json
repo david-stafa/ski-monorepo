@@ -15,14 +15,14 @@
 		"@ski-blazek/typescript-config": "workspace:*",
 		"@types/pg": "^8.23.1",
 		"prisma": "^7.10.0",
-		"tsx": "^4.20.6",
+		"tsx": "^4.23.15",
 		"typescript": "catalog:"
 	},
 	"dependencies": {
 		"@prisma/adapter-pg": "catalog:",
 		"@prisma/client": "catalog:",
 		"dotenv": "^17.2.3",
-		"pg": "^8.23.0"
+		"pg": "^8.23.1"
 	},
 	"exports": {
 		".": "./src/index.ts",

@@ -16,7 +16,7 @@
 	"dependencies": {
 		"@prisma/adapter-pg": "catalog:",
 		"@prisma/client": "catalog:",
-		"@sentry/node": "^11.23.0",
+		"@sentry/node": "^11.27.0",
 		"@ski-blazek/auth": "workspace:*",
 		"@ski-blazek/db": "workspace:*",
 		"@trpc/server": "catalog:",
@@ -24,20 +24,20 @@
 		"cors": "^2.8.6",
 		"date-fns": "^4.4.0",
 		"dotenv": "^17.2.3",
-		"express": "^5.2.1",
-		"pg": "^8.23.0",
+		"express": "^5.3.0",
+		"pg": "^8.23.1",
 		"superjson": "catalog:",
 		"zod": "catalog:"
 	},
 	"devDependencies": {
-		"@sentry/cli": "^4.6.0",
+		"@sentry/cli": "^4.8.0",
 		"@ski-blazek/typescript-config": "workspace:*",
 		"@types/cors": "^2.8.19",
 		"@types/express": "^5.0.6",
-		"@types/node": "^26.3.0",
+		"@types/node": "^26.6.12",
 		"tsup": "^8.5.1",
 		"typescript": "catalog:",
-		"vitest": "^5.0.2"
+		"vitest": "^5.1.2"
 	},
 	"exports": {
 		"./trpc": "./src/routers/_app.ts",
