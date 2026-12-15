@@ -132,7 +132,7 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 								className="rounded-full bg-primary p-1.5 text-primary-foreground"
 								size={30}
 							/>
-							<span className="font-medium text-lg">Základní údaje</span>
+							<span className="text-lg font-medium">Základní údaje</span>
 						</div>
 						<div className="divide-y">
 							<FormSection title="Termín">
@@ -157,7 +157,7 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 								</div>
 							</FormSection>
 							<FormSection title="Kontakt">
-								<div className="grid @sm:grid-cols-2 gap-3">
+								<div className="grid gap-3 @sm:grid-cols-2">
 									<form.AppField
 										name="name"
 										children={(field) => (
@@ -274,7 +274,7 @@ const ReservationSummary = withForm({
 			>
 				{({ people, gear }) =>
 					compact ? (
-						<p className="truncate text-muted-foreground text-sm">
+						<p className="truncate text-sm text-muted-foreground">
 							Osob: <b className="text-foreground">{people}</b> · Vybavení:{' '}
 							<b className="text-foreground">{gear}</b>
 						</p>
@@ -282,11 +282,11 @@ const ReservationSummary = withForm({
 						<dl className="grid grid-cols-2 gap-3 text-sm">
 							<div className="rounded-lg border bg-background p-3">
 								<dt className="text-muted-foreground">Osob</dt>
-								<dd className="font-semibold text-2xl">{people}</dd>
+								<dd className="text-2xl font-semibold">{people}</dd>
 							</div>
 							<div className="rounded-lg border bg-background p-3">
 								<dt className="text-muted-foreground">Vybavení</dt>
-								<dd className="font-semibold text-2xl">{gear}</dd>
+								<dd className="text-2xl font-semibold">{gear}</dd>
 							</div>
 						</dl>
 					)

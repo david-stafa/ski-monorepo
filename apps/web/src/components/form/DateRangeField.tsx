@@ -38,7 +38,7 @@ export const DateRangeField = withFieldGroup({
 											<span className="flex flex-col gap-1">{label}</span>
 										</Label>
 										{disabled && (
-											<span className="text-muted-foreground text-sm italic">
+											<span className="text-sm text-muted-foreground italic">
 												(změna termínu zatím není možná)
 											</span>
 										)}

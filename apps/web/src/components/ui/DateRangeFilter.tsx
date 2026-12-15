@@ -115,7 +115,7 @@ export const DateRangeFilter = ({ from, to, onRangeChange, className }: DateRang
 			</ToggleGroup>
 
 			{pressed === CUSTOM && (
-				<p className="ml-1 w-full text-muted-foreground text-sm">
+				<p className="ml-1 w-full text-sm text-muted-foreground">
 					{formatDate(parseISO(from))} – {formatDate(parseISO(to))}
 				</p>
 			)}

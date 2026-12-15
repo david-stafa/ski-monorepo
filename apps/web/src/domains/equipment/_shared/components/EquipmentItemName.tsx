@@ -9,7 +9,7 @@ export const EquipmentItemName = ({ item }: { item: AvailableItem }) => {
 
 	return (
 		<span className="truncate">
-			<span className="font-medium text-base">{detail.brand}</span>
+			<span className="text-base font-medium">{detail.brand}</span>
 			{detail.model && <span className="ml-2 text-muted-foreground">{detail.model}</span>}
 		</span>
 	)

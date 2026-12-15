@@ -51,7 +51,7 @@ export function UserMenu() {
 				render={<Button variant="secondary" size="icon" className="rounded-full" />}
 			>
 				{initials ? (
-					<span className="font-medium text-xs">{initials}</span>
+					<span className="text-xs font-medium">{initials}</span>
 				) : (
 					<UserRound className="size-4" />
 				)}

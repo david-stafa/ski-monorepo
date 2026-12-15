@@ -69,6 +69,7 @@ appRouter
 ```
 
 Each equipment domain follows a consistent layout:
+
 ```
 routers/equipment/<type>/
   <type>.ts          # tRPC router (procedures)
@@ -93,6 +94,7 @@ Session is fetched globally in the root route's `beforeLoad` via `authClient.get
 ### Database — Prisma with multi-file schema
 
 Schema files live in `packages/database/prisma/`:
+
 - `schema.prisma` — generator + datasource config only
 - `auth.prisma` — User, Session, Account, Verification (managed by better-auth)
 - `equipment.prisma` — Ski, Snowboard, Helmet, SkiBoot, SnowboardBoot
@@ -110,6 +112,7 @@ Routes are in `apps/web/src/routes/`. **`routeTree.gen.ts` is auto-generated —
 ### UI components
 
 `@ski-blazek/ui` exports components via named export paths:
+
 ```ts
 import { Button } from '@ski-blazek/ui/components/button'
 import { cn } from '@ski-blazek/ui/lib/utils'

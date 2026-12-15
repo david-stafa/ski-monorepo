@@ -21,23 +21,23 @@ The router already namespaces the domain — **don't repeat it**.
 ✅ reservation.get             ❌ reservation.getReservation
 ```
 
-| Procedure | Meaning |
-| --- | --- |
-| `list` | many (paginated) |
-| `get` | exactly one |
-| `create` / `update` / `delete` | the obvious |
-| domain verbs | `retire`, `unretire`, `findAvailable` |
+| Procedure                      | Meaning                               |
+| ------------------------------ | ------------------------------------- |
+| `list`                         | many (paginated)                      |
+| `get`                          | exactly one                           |
+| `create` / `update` / `delete` | the obvious                           |
+| domain verbs                   | `retire`, `unretire`, `findAvailable` |
 
 Method functions mirror the procedure but keep the noun, since they're imported by name:
 `listSkis()`, `getReservation()`, `createSki()`.
 
 ## Return contracts
 
-| Procedure | Returns |
-| --- | --- |
-| `list` | `{ <plural>, totalCount }` — e.g. `{ skis, totalCount }` |
-| `get` | the record (throw `NOT_FOUND` if missing) |
-| `create` / `update` / `delete` / `retire` / … | **the affected record** |
+| Procedure                                     | Returns                                                  |
+| --------------------------------------------- | -------------------------------------------------------- |
+| `list`                                        | `{ <plural>, totalCount }` — e.g. `{ skis, totalCount }` |
+| `get`                                         | the record (throw `NOT_FOUND` if missing)                |
+| `create` / `update` / `delete` / `retire` / … | **the affected record**                                  |
 
 Never return `{ success: true }`. In tRPC success means "didn't throw", so the flag
 carries no information and throws away data the client needs (ids, `articleNumber`,
@@ -73,13 +73,13 @@ Build `where` **once** and pass it to both queries, or the count drifts from the
 
 ```ts
 const where: Prisma.ReservationWhereInput = {
-  ...(search && { OR: [{ name: { contains: search, mode: 'insensitive' } }] }),
-  ...(statuses && statuses.length > 0 && { status: { in: statuses } }),
+	...(search && { OR: [{ name: { contains: search, mode: 'insensitive' } }] }),
+	...(statuses && statuses.length > 0 && { status: { in: statuses } }),
 }
 
 const [reservations, totalCount] = await prisma.$transaction([
-  prisma.reservation.findMany({ where, skip: (page - 1) * itemsPerPage, take: itemsPerPage }),
-  prisma.reservation.count({ where }),
+	prisma.reservation.findMany({ where, skip: (page - 1) * itemsPerPage, take: itemsPerPage }),
+	prisma.reservation.count({ where }),
 ])
 ```
 
@@ -98,7 +98,7 @@ children when a row needs a flag worked out from them (`canCancel` in
 
 - **Dates in schemas: `z.date()`.** superjson is configured as the tRPC transformer on
   both server (`_context.ts`) and client (`web/src/lib/trpc.ts`), so `Date` survives the
-  wire as a real `Date`. Don't use `z.coerce.date()` — its Zod *input* type is `unknown`,
+  wire as a real `Date`. Don't use `z.coerce.date()` — its Zod _input_ type is `unknown`,
   which breaks schemas shared with TanStack Form validators.
 - **Intervals are half-open `[start, end)`** — strict `lt`/`gt`, so back-to-back is allowed.
   Matches the Postgres `tsrange` used by the exclusion constraint.
@@ -116,11 +116,11 @@ children when a row needs a flag worked out from them (`canCancel` in
 ```ts
 // routers/<domain>/<domain>.ts
 export const thingRouter = router({
-  list: publicProcedure
-    .input(listThingsInputSchema)
-    .query(async ({ input }) => await listThings(input)),
-  create: publicProcedure
-    .input(createThingInputSchema)
-    .mutation(async ({ input }) => await createThing(input)),
+	list: publicProcedure
+		.input(listThingsInputSchema)
+		.query(async ({ input }) => await listThings(input)),
+	create: publicProcedure
+		.input(createThingInputSchema)
+		.mutation(async ({ input }) => await createThing(input)),
 })
 ```

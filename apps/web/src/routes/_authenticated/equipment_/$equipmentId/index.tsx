@@ -61,7 +61,7 @@ function RouteComponent() {
 			{/*  Type, sticker number and name, then what it is in badges  */}
 			<section className="mb-6">
 				<div className="mb-2 flex flex-wrap items-center gap-2">
-					<span className="text-muted-foreground text-sm">
+					<span className="text-sm text-muted-foreground">
 						{EQUIPMENT_TYPE_LABELS[equipmentItem.type]}
 					</span>
 					{equipmentItem.retiredAt && (
@@ -108,7 +108,7 @@ function RouteComponent() {
 				/>
 			</dl>
 
-			<h2 className="mb-3 font-semibold text-xl tracking-tight">Historie rezervací</h2>
+			<h2 className="mb-3 text-xl font-semibold tracking-tight">Historie rezervací</h2>
 			<div className="overflow-hidden rounded-xl border">
 				<Table>
 					<TableHeader>
@@ -165,8 +165,8 @@ type FactProps = {
 
 const Fact = ({ label, value, hint }: FactProps) => (
 	<div className="rounded-xl border px-4 py-3">
-		<dt className="text-muted-foreground text-xs">{label}</dt>
-		<dd className="mt-1 truncate font-semibold text-lg">{value}</dd>
-		{hint && <dd className="truncate text-muted-foreground text-sm">{hint}</dd>}
+		<dt className="text-xs text-muted-foreground">{label}</dt>
+		<dd className="mt-1 truncate text-lg font-semibold">{value}</dd>
+		{hint && <dd className="truncate text-sm text-muted-foreground">{hint}</dd>}
 	</div>
 )

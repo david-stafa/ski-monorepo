@@ -12,15 +12,15 @@ inserts, it does not reconcile. Reset first if you mean to re-seed.
 
 ## Where each column went
 
-| Sheet | Rows | Becomes |
-| --- | --- | --- |
-| `Lyže dospělé` | 102 | `Ski` |
-| `Lyže dětské` | 264 | `Ski`, `isKids` |
-| `Lyže VIP` 2–41 | 40 | `Ski`, `isVIP` |
-| `Lyže VIP` 42–67 | 26 | `Snowboard` |
-| `Lyže VIP` 68–99 | 32 | `SnowboardBoot` |
-| `Boty` | 451 | `SkiBoot` |
-| `Helmy` | 138 | `Helmet` |
+| Sheet            | Rows | Becomes         |
+| ---------------- | ---- | --------------- |
+| `Lyže dospělé`   | 102  | `Ski`           |
+| `Lyže dětské`    | 264  | `Ski`, `isKids` |
+| `Lyže VIP` 2–41  | 40   | `Ski`, `isVIP`  |
+| `Lyže VIP` 42–67 | 26   | `Snowboard`     |
+| `Lyže VIP` 68–99 | 32   | `SnowboardBoot` |
+| `Boty`           | 451  | `SkiBoot`       |
+| `Helmy`          | 138  | `Helmet`        |
 
 `Lyže VIP` is three datasets stacked in one sheet with no separator row; the
 split above is by length and brand (144–172 cm skis, then boards, then
@@ -63,18 +63,18 @@ Snowboard boots had no numbers either and were numbered per size pool.
 
 Seven stickers appeared twice in `Boty`. The second row of each pair is a
 retired boot still listed on the form, so it is not imported — which leaves
-every boot that *is* imported sitting on the number printed on it, with no
+every boot that _is_ imported sitting on the number printed on it, with no
 re-stickering. That is why `skiBoot.json` holds 444 rows and the sheet has 451.
 
-| Sticker | Kept | Dropped |
-| --- | --- | --- |
-| 19.17 | Tecnica | Alpina |
-| 20.3 | Lange, modrá | Lange, dámské |
-| 21.22 | Lange, dámské, bílá | Lange, modré |
-| 22.11 | Nordica | Tecnica |
-| 22.29 | Atomic, dámské, bílá | Rossignol |
-| 24.10 | Lange, dámské, bílá | Nordica |
-| 24.21 | Nordica, dámské, černá | Roxa |
+| Sticker | Kept                   | Dropped       |
+| ------- | ---------------------- | ------------- |
+| 19.17   | Tecnica                | Alpina        |
+| 20.3    | Lange, modrá           | Lange, dámské |
+| 21.22   | Lange, dámské, bílá    | Lange, modré  |
+| 22.11   | Nordica                | Tecnica       |
+| 22.29   | Atomic, dámské, bílá   | Rossignol     |
+| 24.10   | Lange, dámské, bílá    | Nordica       |
+| 24.21   | Nordica, dámské, černá | Roxa          |
 
 ## Known gaps in the data
 

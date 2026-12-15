@@ -196,7 +196,7 @@ export function SelectField<TValue extends string | number = string>({
 				<SelectTrigger
 					id={field.name}
 					onBlur={field.handleBlur}
-					className={className ?? 'w-fit min-w-40 max-w-52'}
+					className={className ?? 'w-fit max-w-52 min-w-40'}
 				>
 					<SelectValue
 						placeholder={isLoading ? 'Načítání…' : (placeholder ?? `Vyberte ${label}`)}
@@ -436,7 +436,7 @@ export function ComboboxField({
 				<ComboboxInput
 					placeholder={placeholder || 'Vyberte'}
 					id={field.name}
-					className={className ?? '[&_input]:field-sizing-content w-auto min-w-50 self-start'}
+					className={className ?? 'w-auto min-w-50 self-start [&_input]:field-sizing-content'}
 					showClear
 					disabled={disabled}
 					onBlur={field.handleBlur}

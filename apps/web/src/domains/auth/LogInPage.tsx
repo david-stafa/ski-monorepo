@@ -36,20 +36,20 @@ export const LogInPage = () => {
 				{/*  Wordmark  */}
 				<div className="relative flex items-center gap-2.5">
 					<MountainSnowIcon className="size-7" />
-					<span className="font-semibold text-xl tracking-tight">Ski Blažek</span>
+					<span className="text-xl font-semibold tracking-tight">Ski Blažek</span>
 				</div>
 
 				{/*  Claim  */}
 				<div className="relative max-w-md">
-					<p className="text-balance font-semibold text-3xl leading-snug tracking-tight">
+					<p className="text-3xl leading-snug font-semibold tracking-tight text-balance">
 						Půjčovna, která má přehled.
 					</p>
-					<p className="mt-4 text-primary-foreground/70 leading-7">
+					<p className="mt-4 leading-7 text-primary-foreground/70">
 						Rezervace, výdej a evidence vybavení na jednom místě.
 					</p>
 				</div>
 
-				<p className="relative text-primary-foreground/60 text-sm">
+				<p className="relative text-sm text-primary-foreground/60">
 					© {new Date().getFullYear()} Ski Blazek
 				</p>
 			</div>
@@ -60,7 +60,7 @@ export const LogInPage = () => {
 					{/*  Stands in for the brand panel below `md`, where it is hidden  */}
 					<div className="mb-10 flex items-center gap-2.5 text-primary md:hidden">
 						<MountainSnowIcon className="size-6" />
-						<span className="font-semibold text-lg tracking-tight">Ski Blažek</span>
+						<span className="text-lg font-semibold tracking-tight">Ski Blažek</span>
 					</div>
 
 					<TypographyH2>Přihlášení</TypographyH2>
