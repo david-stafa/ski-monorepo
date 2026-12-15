@@ -4,6 +4,7 @@ import { lockReservation, recomputeRolledUpStatus } from '../../../lib/recompute
 import { canCancel, canRemoveItem } from '../../../lib/statusFlow'
 import { isItemAvailable } from '../../../routers/equipment/_shared/methods/findAvailable'
 import type { UpdateReservationInput } from '../../../schemas/reservation'
+import { assertNoDuplicateItems } from './assertNoDuplicateItems'
 import { personColumns } from './personColumns'
 
 /**
@@ -20,6 +21,8 @@ const CANCELLED = ReservationStatus.CANCELLED
 const NOT_CANCELLED = { not: CANCELLED }
 
 export const updateReservation = async (data: UpdateReservationInput) => {
+	assertNoDuplicateItems(data.people)
+
 	return await prisma.$transaction(async (tx) => {
 		// Before reading, so a status step can't change an item between this
 		// read and the edit below.
