@@ -2,9 +2,12 @@ import { prisma } from '@ski-blazek/db'
 import { TRPCError } from '@trpc/server'
 import { isItemAvailable } from '../../../routers/equipment/_shared/methods/findAvailable'
 import type { ReservationInput } from '../../../schemas/reservation'
+import { assertNoDuplicateItems } from './assertNoDuplicateItems'
 import { personColumns } from './personColumns'
 
 export const createReservation = async (data: ReservationInput) => {
+	assertNoDuplicateItems(data.people)
+
 	return await prisma.$transaction(async (tx) => {
 		for (const { equipment } of data.people) {
 			for (const equipmentItemId of Object.values(equipment)) {

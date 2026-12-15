@@ -42,9 +42,14 @@ export const PersonFormCard = withForm({
 				selector={(s) => ({
 					startDate: s.values.startDate,
 					endDate: s.values.endDate,
+					// gear held by the other people, which this person can't also pick
+					takenIds: s.values.people
+						.filter((_, i) => i !== index)
+						.flatMap((person) => Object.values(person.equipment))
+						.filter((id) => id !== null),
 				})}
 			>
-				{({ startDate, endDate }) => (
+				{({ startDate, endDate, takenIds }) => (
 					// @container: the grids below reflow on the card's own width, which
 					// shrinks next to the sticky sidebar on wide screens
 					<div className="@container overflow-clip rounded-2xl border bg-background">
@@ -175,6 +180,7 @@ export const PersonFormCard = withForm({
 												startDate={startDate}
 												endDate={endDate}
 												excludeReservationId={excludeReservationId}
+												takenIds={takenIds}
 											/>
 										)}
 									</form.AppField>
@@ -188,6 +194,7 @@ export const PersonFormCard = withForm({
 												startDate={startDate}
 												endDate={endDate}
 												excludeReservationId={excludeReservationId}
+												takenIds={takenIds}
 											/>
 										)}
 									</form.AppField>
@@ -216,6 +223,7 @@ export const PersonFormCard = withForm({
 												startDate={startDate}
 												endDate={endDate}
 												excludeReservationId={excludeReservationId}
+												takenIds={takenIds}
 											/>
 										)}
 									</form.AppField>
@@ -229,6 +237,7 @@ export const PersonFormCard = withForm({
 												startDate={startDate}
 												endDate={endDate}
 												excludeReservationId={excludeReservationId}
+												takenIds={takenIds}
 											/>
 										)}
 									</form.AppField>
@@ -247,6 +256,7 @@ export const PersonFormCard = withForm({
 												startDate={startDate}
 												endDate={endDate}
 												excludeReservationId={excludeReservationId}
+												takenIds={takenIds}
 											/>
 										)}
 									</form.AppField>

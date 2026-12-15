@@ -104,6 +104,33 @@ describe('reservation', () => {
 		expect(reservation.people.map((person) => person.status)).toEqual(['BOOKED', 'BOOKED'])
 		expect(reservation.people[0]?.reservationItems.map((item) => item.status)).toEqual(['BOOKED'])
 	})
+
+	it('rejects the same item given to two people', async () => {
+		const skiId = await createTestSki()
+
+		await expect(createTestReservation([{ SKI: skiId }, { SKI: skiId }])).rejects.toMatchObject({
+			code: 'BAD_REQUEST',
+		})
+		expect(await isSkiAvailable(skiId, '2027-01-10', '2027-01-15')).toBe(true)
+	})
+
+	it('rejects the same item given to two people on update', async () => {
+		const skiId = await createTestSki()
+		const otherSkiId = await createTestSki()
+		const id = await createTestReservation([{ SKI: skiId }, { SKI: otherSkiId }])
+
+		const form = await caller.reservation.getForEdit({ id })
+
+		await expect(
+			caller.reservation.update({
+				...form,
+				people: form.people.map((person) => ({
+					...person,
+					equipment: { ...person.equipment, SKI: skiId },
+				})),
+			})
+		).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+	})
 })
 
 describe('availability', () => {
