@@ -13,10 +13,13 @@ import { cn } from '@ski-blazek/ui/lib/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { startOfDay } from 'date-fns'
-import { ArticleNumberBadge } from '~/domains/equipment/_shared/components/badges/ArticleNumberBadge'
-import { EquipmentItemBadges } from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
+import {
+	EquipmentFlagBadges,
+	equipmentSize,
+} from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
 import { EditEquipmentButton } from '~/domains/equipment/_shared/components/EditEquipmentButton'
 import { EQUIPMENT_TYPE_LABELS } from '~/domains/equipment/_shared/helpers/equipmentLabels'
+import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import { ReservationStatusBadge } from '~/domains/reservation/components/ReservationStatusBadge'
 import { formatDate, formatPhone, formatWeekdayRange } from '~/lib/format'
 import { trpc } from '~/lib/trpc'
@@ -54,41 +57,41 @@ function RouteComponent() {
 	const upcoming = reservations.filter((item) => item.endDate >= today)
 	const nextReservation = upcoming.at(-1)
 
-	// Back to the list it was opened from, filters and all. From a pasted link
-	// there is nothing to go back to, so fall back to the equipment overview.
+	const size = equipmentSize(equipmentItem)
 
 	return (
 		<div>
-			{/*  Type, sticker number and name, then what it is in badges  */}
-			<section className="mb-6">
-				<div className="mb-2 flex flex-wrap items-center gap-2">
-					<span className="text-sm text-muted-foreground">
-						{EQUIPMENT_TYPE_LABELS[equipmentItem.type]}
-					</span>
-					{equipmentItem.retiredAt && (
-						<Badge variant="outline">Vyřazeno {formatDate(equipmentItem.retiredAt)}</Badge>
-					)}
-				</div>
-
-				{/*  The edit button sits on the title row, like "Přidat" on the list pages  */}
-				<div className="mb-3 flex items-start justify-between gap-3 sm:items-center">
-					<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-						<ArticleNumberBadge
-							articleGroup={equipmentItem.articleGroup}
-							articleNumber={equipmentItem.articleNumber}
-							className="px-3 text-2xl tabular-nums"
-						/>
-						<TypographyH1 className={cn(equipmentItem.retiredAt && 'text-muted-foreground')}>
-							{detail?.brand}
-							{detail?.model && (
-								<span className="ml-3 font-semibold text-muted-foreground">{detail.model}</span>
-							)}
-						</TypographyH1>
+			{/*  Type and actions, the name across the full width, then what it is  */}
+			<section className="mb-6 flex flex-col gap-3">
+				<div className="flex items-center justify-between gap-3">
+					<div className="flex flex-wrap items-center gap-2">
+						<span className="text-sm font-medium tracking-wider text-muted-foreground uppercase">
+							{EQUIPMENT_TYPE_LABELS[equipmentItem.type]}
+						</span>
+						{equipmentItem.retiredAt && (
+							<Badge variant="outline">Vyřazeno {formatDate(equipmentItem.retiredAt)}</Badge>
+						)}
 					</div>
 					<EditEquipmentButton equipmentItem={equipmentItem} />
 				</div>
 
-				<EquipmentItemBadges item={equipmentItem} />
+				<TypographyH1 className={cn(equipmentItem.retiredAt && 'text-muted-foreground')}>
+					{detail?.brand}
+					{detail?.model && (
+						<span className="ml-3 font-semibold text-muted-foreground">{detail.model}</span>
+					)}
+				</TypographyH1>
+
+				{/*  Number and size are what staff look for, so they get tiles; the rest
+				     stacks two to a column, each as wide as the widest beside it  */}
+				<div className="mt-1 flex flex-wrap items-center gap-2">
+					<HeaderTile label="Číslo" value={formatArticleNumber(equipmentItem)} />
+					{size && <HeaderTile label={size.label} value={size.value} />}
+					<EquipmentFlagBadges
+						item={equipmentItem}
+						className="ml-1 grid grid-flow-col grid-rows-[auto_auto] gap-1.5 *:h-6 *:w-full"
+					/>
+				</div>
 			</section>
 
 			{/*  The three things asked at the counter: how busy, when next, seen this season  */}
@@ -173,5 +176,12 @@ const Fact = ({ label, value, hint }: FactProps) => (
 		<dt className="text-xs text-muted-foreground">{label}</dt>
 		<dd className="mt-1 truncate text-lg font-semibold">{value}</dd>
 		{hint && <dd className="truncate text-sm text-muted-foreground">{hint}</dd>}
+	</div>
+)
+
+const HeaderTile = ({ label, value }: { label: string; value: string }) => (
+	<div className="flex flex-col gap-0.5 rounded-xl bg-muted px-4 py-2">
+		<span className="text-xs font-medium text-muted-foreground">{label}</span>
+		<span className="text-xl leading-tight font-bold tabular-nums sm:text-2xl">{value}</span>
 	</div>
 )
