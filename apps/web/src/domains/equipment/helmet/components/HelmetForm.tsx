@@ -9,14 +9,14 @@ import {
 } from '../../_shared/components/EquipmentForm'
 import { colorOptions } from '../../_shared/helpers/colorOptions'
 import { genderOptions } from '../../_shared/helpers/genderOptions'
-import type { HelmetListItem } from '../helmet.types'
+import type { HelmetFormValues } from '../helmet.types'
 import { helmetBrandOptions, helmetSizeOptions } from '../helmetOptions'
 import { useCreateHelmet, useUpdateHelmet } from '../helmetQueries'
 
 type FormType = CreateHelmetInput
 type HelmetFormProps = {
 	close: () => void
-	defaultValues?: HelmetListItem
+	defaultValues?: HelmetFormValues
 }
 
 export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {

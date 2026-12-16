@@ -15,6 +15,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { startOfDay } from 'date-fns'
 import { ArticleNumberBadge } from '~/domains/equipment/_shared/components/badges/ArticleNumberBadge'
 import { EquipmentItemBadges } from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
+import { EditEquipmentButton } from '~/domains/equipment/_shared/components/EditEquipmentButton'
 import { EQUIPMENT_TYPE_LABELS } from '~/domains/equipment/_shared/helpers/equipmentLabels'
 import { ReservationStatusBadge } from '~/domains/reservation/components/ReservationStatusBadge'
 import { formatDate, formatPhone, formatWeekdayRange } from '~/lib/format'
@@ -60,13 +61,16 @@ function RouteComponent() {
 		<div>
 			{/*  Type, sticker number and name, then what it is in badges  */}
 			<section className="mb-6">
-				<div className="mb-2 flex flex-wrap items-center gap-2">
-					<span className="text-sm text-muted-foreground">
-						{EQUIPMENT_TYPE_LABELS[equipmentItem.type]}
-					</span>
-					{equipmentItem.retiredAt && (
-						<Badge variant="outline">Vyřazeno {formatDate(equipmentItem.retiredAt)}</Badge>
-					)}
+				<div className="mb-2 flex items-start justify-between gap-4">
+					<div className="flex flex-wrap items-center gap-2">
+						<span className="text-sm text-muted-foreground">
+							{EQUIPMENT_TYPE_LABELS[equipmentItem.type]}
+						</span>
+						{equipmentItem.retiredAt && (
+							<Badge variant="outline">Vyřazeno {formatDate(equipmentItem.retiredAt)}</Badge>
+						)}
+					</div>
+					<EditEquipmentButton equipmentItem={equipmentItem} />
 				</div>
 
 				<div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">

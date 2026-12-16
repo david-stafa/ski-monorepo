@@ -1,12 +1,12 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@ski-blazek/ui/components/dialog'
 import { equipmentDialogClassName } from '../../_shared/components/EquipmentForm'
-import type { SkiBootListItem } from '../skiBoot.types'
+import type { SkiBootFormValues } from '../skiBoot.types'
 import { SkiBootForm } from './SkiBootForm'
 
 type EditSkiBootDialogProps = {
 	open: boolean
 	onOpenChange: (open: boolean) => void
-	defaultValues?: SkiBootListItem
+	defaultValues?: SkiBootFormValues
 }
 
 export const EditSkiBootDialog = ({

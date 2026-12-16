@@ -8,7 +8,7 @@ import {
 	useOpenCreatedItem,
 } from '../../_shared/components/EquipmentForm'
 import { genderOptions } from '../../_shared/helpers/genderOptions'
-import type { SkiListItem } from '../ski.types'
+import type { SkiFormValues } from '../ski.types'
 import { skiBrandOptions, skiLengthOptions } from '../skiOptions'
 import { useCreateSki, useUpdateSki } from '../skiQueries'
 
@@ -18,7 +18,7 @@ type FormType = Omit<CreateSkiInput, 'length'> & { length: number | null }
 
 type SkiFormProps = {
 	close: () => void
-	defaultValues?: SkiListItem
+	defaultValues?: SkiFormValues
 }
 
 export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {

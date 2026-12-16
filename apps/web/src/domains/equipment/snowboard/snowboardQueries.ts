@@ -30,6 +30,10 @@ export const useUpdateSnowboard = () =>
 		trpc.equipment.snowboard.update.mutationOptions({
 			onSuccess: () => {
 				invalidateSnowboardList()
+				// The equipment detail shows the same fields, and can open this edit too.
+				queryClient.invalidateQueries({
+					queryKey: trpc.equipment.equipmentItem.findReservations.queryKey(),
+				})
 				notifySuccess('Snowboard upraven', 'Snowboard byl úspěšně upraven.')
 			},
 			onError: (error) => notifyError(error.message, 'Nepodařilo se upravit snowboard.'),

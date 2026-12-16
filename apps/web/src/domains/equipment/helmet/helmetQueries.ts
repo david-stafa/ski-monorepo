@@ -30,6 +30,10 @@ export const useUpdateHelmet = () =>
 		trpc.equipment.helmet.update.mutationOptions({
 			onSuccess: () => {
 				invalidateHelmetList()
+				// The equipment detail shows the same fields, and can open this edit too.
+				queryClient.invalidateQueries({
+					queryKey: trpc.equipment.equipmentItem.findReservations.queryKey(),
+				})
 				notifySuccess('Helma upravena', 'Helma byla úspěšně upravena.')
 			},
 			onError: (error) => notifyError(error.message, 'Nepodařilo se upravit helmu.'),
