@@ -1,13 +1,10 @@
 import { Button } from '@ski-blazek/ui/components/button'
-import { CircleCheckIcon } from 'lucide-react'
-import { useState } from 'react'
 import { useFormContext } from '~/components/form/SharedFormFields'
-import { formatArticleNumber } from '../helpers/formatArticleNumber'
 
 /**
  * The pieces every create / edit equipment form shares (MY-116): the dialog
- * sizing, the footer buttons and the "added" confirmation of the add-another
- * flow. The fields themselves stay in each `<Type>Form`, since they differ.
+ * sizing, the footer buttons and the add-another focus. The fields
+ * themselves stay in each `<Type>Form`, since they differ.
  */
 
 export type EquipmentFormMeta = { submitAction: 'close' | 'addAnother' | null }
@@ -16,39 +13,13 @@ export type EquipmentFormMeta = { submitAction: 'close' | 'addAnother' | null }
  * the footer stays reachable on a short phone screen. */
 export const equipmentDialogClassName = 'max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg'
 
-type CreatedItem = {
-	equipmentItem: { articleGroup: number | null; articleNumber: number }
-}
-
 /**
- * State for "Vytvořit a přidat další": remembers the number the last item got,
- * so the form can say so, and moves focus to the given field for the next one.
+ * Moves focus to a field after "Vytvořit a přidat další", once the reset has
+ * rendered. The new item's number is shown by the create mutation's toast, so
+ * it is visible whichever button was used.
  */
-export const useAddAnother = (focusFieldName: string) => {
-	const [lastAddedNumber, setLastAddedNumber] = useState<string | null>(null)
-
-	const onAdded = (created: CreatedItem) => {
-		setLastAddedNumber(formatArticleNumber(created.equipmentItem))
-		// After the reset has rendered, so the field exists and is empty.
-		requestAnimationFrame(() => document.getElementById(focusFieldName)?.focus())
-	}
-
-	return { lastAddedNumber, onAdded }
-}
-
-export const AddedItemNotice = ({ number }: { number: string | null }) => (
-	// Always rendered, so screen readers pick up the text when it appears.
-	<div role="status">
-		{number && (
-			<div className="flex items-center gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm font-medium text-foreground">
-				<CircleCheckIcon className="size-4 shrink-0 text-success" aria-hidden="true" />
-				<span>
-					Přidáno pod číslem <strong>{number}</strong>. Můžete zadat další kus.
-				</span>
-			</div>
-		)}
-	</div>
-)
+export const focusField = (name: string) =>
+	requestAnimationFrame(() => document.getElementById(name)?.focus())
 
 /**
  * Create: "Vytvořit a přidat další" is the primary action, since staff usually

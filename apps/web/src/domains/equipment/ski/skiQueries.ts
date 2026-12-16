@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { notifyError, notifySuccess } from '~/lib/notify'
 import { queryClient, trpc } from '~/lib/trpc'
+import { formatArticleNumber } from '../_shared/helpers/formatArticleNumber'
 
 /** Invalidate every cached `getSki` list so it refetches after a mutation. */
 const invalidateSkiList = () =>
@@ -13,9 +14,12 @@ const invalidateSkiList = () =>
 export const useCreateSki = () =>
 	useMutation(
 		trpc.equipment.ski.create.mutationOptions({
-			onSuccess: () => {
+			onSuccess: (created) => {
 				invalidateSkiList()
-				notifySuccess('Lyže přidány', 'Lyže byly úspěšně vytvořeny.')
+				notifySuccess(
+					'Lyže přidány',
+					`Přiděleno číslo ${formatArticleNumber(created.equipmentItem)}.`
+				)
 			},
 			onError: (error) => notifyError(error.message, 'Nepodařilo se vytvořit lyže.'),
 		})

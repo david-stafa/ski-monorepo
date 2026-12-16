@@ -1,10 +1,9 @@
 import { type CreateSnowboardInput, createSnowboardInputSchema } from '@ski-blazek/api/schemas'
 import { useAppForm } from '~/components/form/SharedFormFields'
 import {
-	AddedItemNotice,
 	EquipmentFormActions,
 	type EquipmentFormMeta,
-	useAddAnother,
+	focusField,
 } from '../../_shared/components/EquipmentForm'
 import { genderOptions } from '../../_shared/helpers/genderOptions'
 import type { SnowboardListItem } from '../snowboard.types'
@@ -37,7 +36,6 @@ export const SnowboardForm = ({ close, defaultValues }: SnowboardFormProps) => {
 	 */
 	const createSnowboard = useCreateSnowboard()
 	const updateSnowboard = useUpdateSnowboard()
-	const { lastAddedNumber, onAdded } = useAddAnother('model')
 
 	const form = useAppForm({
 		defaultValues: initialValues,
@@ -53,13 +51,13 @@ export const SnowboardForm = ({ close, defaultValues }: SnowboardFormProps) => {
 				return
 			}
 
-			const created = await createSnowboard.mutateAsync(input)
+			await createSnowboard.mutateAsync(input)
 			if (meta.submitAction === 'addAnother') {
 				// Items usually come in batches of one brand, so the brand stays.
 				// keepDefaultValues: otherwise the next render sees new defaults and
 				// resets the form again, dropping the brand.
 				form.reset({ ...initialValues, brand: value.brand }, { keepDefaultValues: true })
-				onAdded(created)
+				focusField('model')
 			} else {
 				close()
 			}
@@ -74,8 +72,6 @@ export const SnowboardForm = ({ close, defaultValues }: SnowboardFormProps) => {
 			}}
 			className="flex flex-col gap-6"
 		>
-			<AddedItemNotice number={lastAddedNumber} />
-
 			<div className="flex flex-col gap-3">
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<form.AppField

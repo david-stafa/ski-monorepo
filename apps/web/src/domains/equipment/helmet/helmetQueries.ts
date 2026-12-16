@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { notifyError, notifySuccess } from '~/lib/notify'
 import { queryClient, trpc } from '~/lib/trpc'
+import { formatArticleNumber } from '../_shared/helpers/formatArticleNumber'
 
 /** Invalidate every cached `getHelmet` list so it refetches after a mutation. */
 const invalidateHelmetList = () =>
@@ -13,9 +14,12 @@ const invalidateHelmetList = () =>
 export const useCreateHelmet = () =>
 	useMutation(
 		trpc.equipment.helmet.create.mutationOptions({
-			onSuccess: () => {
+			onSuccess: (created) => {
 				invalidateHelmetList()
-				notifySuccess('Helma přidána', 'Helma byla úspěšně vytvořena.')
+				notifySuccess(
+					'Helma přidána',
+					`Přiděleno číslo ${formatArticleNumber(created.equipmentItem)}.`
+				)
 			},
 			onError: (error) => notifyError(error.message, 'Nepodařilo se vytvořit helmu.'),
 		})
