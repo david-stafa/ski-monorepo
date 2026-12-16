@@ -9,6 +9,7 @@ import {
 import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
 import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
+import { equipmentDialogClassName } from '../../_shared/components/EquipmentForm'
 import { HelmetForm } from './HelmetForm'
 
 export const AddHelmetButton = () => {
@@ -23,7 +24,7 @@ export const AddHelmetButton = () => {
 				<PlusIcon />
 				{!isMobile && 'Přidat helmu'}
 			</DialogTrigger>
-			<DialogContent>
+			<DialogContent className={equipmentDialogClassName}>
 				<DialogHeader>
 					<DialogTitle>Přidat helmu</DialogTitle>
 				</DialogHeader>

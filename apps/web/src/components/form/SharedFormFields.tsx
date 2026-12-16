@@ -21,9 +21,11 @@ import {
 	SelectValue,
 } from '@ski-blazek/ui/components/select'
 import { Textarea } from '@ski-blazek/ui/components/textarea'
+import { Toggle } from '@ski-blazek/ui/components/toggle'
+import { ToggleGroup, ToggleGroupItem } from '@ski-blazek/ui/components/toggle-group'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { createFormHook, createFormHookContexts } from '@tanstack/react-form'
-import { LoaderIcon } from 'lucide-react'
+import { CheckIcon, LoaderIcon } from 'lucide-react'
 import * as React from 'react'
 import { FieldInfo } from './FieldInfo'
 
@@ -465,6 +467,112 @@ export function ComboboxField({
 	)
 }
 
+/**
+ * A boolean as a button that stays pressed. For a group of short yes/no flags
+ * (e.g. "VIP", "Dětské") a row of these reads better than checkboxes with a
+ * label each, and every chip is a full-size touch target.
+ */
+function ToggleField({ label, className }: { label: string; className?: string }) {
+	const field = useFieldContext<boolean>()
+	return (
+		<Toggle
+			id={field.name}
+			variant="outline"
+			pressed={field.state.value}
+			onPressedChange={(pressed) => field.handleChange(pressed)}
+			onBlur={field.handleBlur}
+			className={cn(
+				'h-11 px-4 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90',
+				className
+			)}
+		>
+			{field.state.value && <CheckIcon data-icon="inline-start" />}
+			{label}
+		</Toggle>
+	)
+}
+
+/**
+ * Pick one of a few options, all visible at once. The same contract as
+ * `SelectField` — values are stringified for the UI and mapped back — and, like
+ * it, `noneLabel` adds an option that stands for `null` (put last, since "none"
+ * is usually the catch-all, e.g. Unisex).
+ */
+function SegmentedField<TValue extends string | number = string>({
+	label,
+	options,
+	noneLabel,
+	className,
+}: {
+	label: string
+	options: SelectFieldOption<TValue>[]
+	noneLabel?: string
+	className?: string
+}) {
+	const field = useFieldContext<TValue | null>()
+	const labelId = `${field.name}-label`
+	const items = [
+		...options.map((option) => ({ value: String(option.value), label: option.label })),
+		...(noneLabel ? [{ value: NONE_VALUE, label: noneLabel }] : []),
+	]
+	const current = field.state.value == null ? NONE_VALUE : String(field.state.value)
+	return (
+		<div className="flex flex-col gap-2">
+			<Label id={labelId}>{label}</Label>
+			<ToggleGroup
+				aria-labelledby={labelId}
+				spacing={1}
+				value={[current]}
+				onValueChange={(value: string[]) => {
+					// Pressing the active option again empties the group; the field
+					// keeps its value instead of jumping to "none".
+					const next = value[0]
+					if (next === undefined) return
+					if (next === NONE_VALUE) return field.handleChange(null)
+					const option = options.find((o) => String(o.value) === next)
+					field.handleChange(option ? option.value : null)
+				}}
+				className={cn('h-11 w-full rounded-full bg-input/50 p-1', className)}
+			>
+				{items.map((item) => (
+					<ToggleGroupItem
+						key={item.value}
+						value={item.value}
+						onBlur={field.handleBlur}
+						className="h-9 flex-1 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90"
+					>
+						{item.label}
+					</ToggleGroupItem>
+				))}
+			</ToggleGroup>
+			<FieldInfo field={field} />
+		</div>
+	)
+}
+
+/**
+ * A labelled group of fields. A real `<fieldset>`, so a screen reader announces
+ * the section name when focus enters it.
+ */
+export function FormSection({
+	title,
+	children,
+	className,
+}: {
+	title: string
+	children: React.ReactNode
+	className?: string
+}) {
+	return (
+		<fieldset className={cn('flex min-w-0 flex-col gap-3', className)}>
+			<legend className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+				{title}
+			</legend>
+			{children}
+		</fieldset>
+	)
+}
+
 function SubscribeButton({
 	label,
 	...props
@@ -488,6 +596,8 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
 		TextField,
 		NumberField,
 		CheckboxField,
+		ToggleField,
+		SegmentedField,
 		TextAreaField,
 		SelectField,
 		CreatableComboboxField,
