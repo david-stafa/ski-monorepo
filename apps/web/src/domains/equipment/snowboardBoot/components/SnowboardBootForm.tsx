@@ -81,7 +81,7 @@ export const SnowboardBootForm = ({ close, defaultValues }: SnowboardBootFormPro
 		>
 			<AddedItemNotice number={lastAddedNumber} />
 
-			<FormSection title="Základ">
+			<div className="flex flex-col gap-3">
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<form.AppField
 						name="brand"
@@ -107,16 +107,16 @@ export const SnowboardBootForm = ({ close, defaultValues }: SnowboardBootFormPro
 						)}
 					/>
 				</div>
-			</FormSection>
+			</div>
 
-			<FormSection title="Určení">
+			<div className="flex flex-col gap-3">
 				<form.AppField
 					name="gender"
 					children={(field) => (
 						<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
 					)}
 				/>
-			</FormSection>
+			</div>
 
 			<FormSection title="Označení">
 				<div className="flex flex-wrap gap-2">
