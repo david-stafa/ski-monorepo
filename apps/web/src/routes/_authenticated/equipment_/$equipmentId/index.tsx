@@ -61,30 +61,31 @@ function RouteComponent() {
 		<div>
 			{/*  Type, sticker number and name, then what it is in badges  */}
 			<section className="mb-6">
-				<div className="mb-2 flex items-start justify-between gap-4">
-					<div className="flex flex-wrap items-center gap-2">
-						<span className="text-sm text-muted-foreground">
-							{EQUIPMENT_TYPE_LABELS[equipmentItem.type]}
-						</span>
-						{equipmentItem.retiredAt && (
-							<Badge variant="outline">Vyřazeno {formatDate(equipmentItem.retiredAt)}</Badge>
-						)}
-					</div>
-					<EditEquipmentButton equipmentItem={equipmentItem} />
+				<div className="mb-2 flex flex-wrap items-center gap-2">
+					<span className="text-sm text-muted-foreground">
+						{EQUIPMENT_TYPE_LABELS[equipmentItem.type]}
+					</span>
+					{equipmentItem.retiredAt && (
+						<Badge variant="outline">Vyřazeno {formatDate(equipmentItem.retiredAt)}</Badge>
+					)}
 				</div>
 
-				<div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-					<ArticleNumberBadge
-						articleGroup={equipmentItem.articleGroup}
-						articleNumber={equipmentItem.articleNumber}
-						className="px-3 text-2xl tabular-nums"
-					/>
-					<TypographyH1 className={cn(equipmentItem.retiredAt && 'text-muted-foreground')}>
-						{detail?.brand}
-						{detail?.model && (
-							<span className="ml-3 font-semibold text-muted-foreground">{detail.model}</span>
-						)}
-					</TypographyH1>
+				{/*  The edit button sits on the title row, like "Přidat" on the list pages  */}
+				<div className="mb-3 flex items-start justify-between gap-3 sm:items-center">
+					<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+						<ArticleNumberBadge
+							articleGroup={equipmentItem.articleGroup}
+							articleNumber={equipmentItem.articleNumber}
+							className="px-3 text-2xl tabular-nums"
+						/>
+						<TypographyH1 className={cn(equipmentItem.retiredAt && 'text-muted-foreground')}>
+							{detail?.brand}
+							{detail?.model && (
+								<span className="ml-3 font-semibold text-muted-foreground">{detail.model}</span>
+							)}
+						</TypographyH1>
+					</div>
+					<EditEquipmentButton equipmentItem={equipmentItem} />
 				</div>
 
 				<EquipmentItemBadges item={equipmentItem} />

@@ -1,4 +1,5 @@
 import { Button } from '@ski-blazek/ui/components/button'
+import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
 import type { inferOutput } from '@trpc/tanstack-react-query'
 import { PencilIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -19,13 +20,21 @@ type EquipmentItem = inferOutput<
  */
 export const EditEquipmentButton = ({ equipmentItem }: { equipmentItem: EquipmentItem }) => {
 	const [open, setOpen] = useState(false)
+	const isMobile = useIsMobile()
 	const dialogProps = { open, onOpenChange: setOpen }
 
 	return (
 		<>
-			<Button size="lg" variant="outline" onClick={() => setOpen(true)}>
-				<PencilIcon data-icon="inline-start" />
-				Upravit
+			{/* Icon-only on a phone, like the list pages' "Přidat" button */}
+			<Button
+				size={isMobile ? 'icon-lg' : 'lg'}
+				variant="outline"
+				aria-label="Upravit"
+				className="shrink-0"
+				onClick={() => setOpen(true)}
+			>
+				<PencilIcon data-icon={isMobile ? undefined : 'inline-start'} />
+				{!isMobile && 'Upravit'}
 			</Button>
 
 			{equipmentItem.ski && <EditSkiDialog {...dialogProps} defaultValues={equipmentItem.ski} />}
