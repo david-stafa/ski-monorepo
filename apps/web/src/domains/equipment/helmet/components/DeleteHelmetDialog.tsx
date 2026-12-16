@@ -8,12 +8,15 @@ type DeleteHelmetDialogProps = {
 	open: boolean
 	onOpenChange: (open: boolean) => void
 	defaultValues: HelmetListItem
+	/** After a successful delete, e.g. to leave a detail page that no longer exists. */
+	onDeleted?: () => void
 }
 
 export const DeleteHelmetDialog = ({
 	open,
 	onOpenChange,
 	defaultValues,
+	onDeleted,
 }: DeleteHelmetDialogProps) => {
 	const deleteHelmet = useDeleteItem(EquipmentItemType.HELMET)
 
@@ -23,7 +26,9 @@ export const DeleteHelmetDialog = ({
 			onOpenChange={onOpenChange}
 			title="Opravdu chcete smazat tuto helmu?"
 			description="Tato akce je nevratná a helma bude smazána z databáze."
-			onDelete={() => deleteHelmet.mutate({ id: defaultValues.equipmentItemId })}
+			onDelete={() =>
+				deleteHelmet.mutate({ id: defaultValues.equipmentItemId }, { onSuccess: onDeleted })
+			}
 		>
 			<HelmetDialogDescription defaultValues={defaultValues} />
 		</DeleteDialog>

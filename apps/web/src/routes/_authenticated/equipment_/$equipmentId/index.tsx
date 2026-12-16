@@ -17,7 +17,7 @@ import {
 	EquipmentFlagBadges,
 	equipmentSize,
 } from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
-import { EditEquipmentButton } from '~/domains/equipment/_shared/components/EditEquipmentButton'
+import { EquipmentDetailActions } from '~/domains/equipment/_shared/components/EquipmentDetailActions'
 import { EQUIPMENT_TYPE_LABELS } from '~/domains/equipment/_shared/helpers/equipmentLabels'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import { ReservationStatusBadge } from '~/domains/reservation/components/ReservationStatusBadge'
@@ -72,7 +72,7 @@ function RouteComponent() {
 							<Badge variant="outline">Vyřazeno {formatDate(equipmentItem.retiredAt)}</Badge>
 						)}
 					</div>
-					<EditEquipmentButton equipmentItem={equipmentItem} />
+					<EquipmentDetailActions equipmentItem={equipmentItem} />
 				</div>
 
 				<TypographyH1 className={cn(equipmentItem.retiredAt && 'text-muted-foreground')}>
