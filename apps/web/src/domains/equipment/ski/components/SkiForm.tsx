@@ -1,9 +1,11 @@
 import { type CreateSkiInput, createSkiInputSchema } from '@ski-blazek/api/schemas'
 import { FormSection, useAppForm } from '~/components/form/SharedFormFields'
 import {
+	AddedItemNotice,
 	EquipmentFormActions,
 	type EquipmentFormMeta,
 	focusField,
+	useOpenCreatedItem,
 } from '../../_shared/components/EquipmentForm'
 import { genderOptions } from '../../_shared/helpers/genderOptions'
 import type { SkiListItem } from '../ski.types'
@@ -40,6 +42,7 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 	 */
 	const createSki = useCreateSki()
 	const updateSki = useUpdateSki()
+	const openCreatedItem = useOpenCreatedItem()
 
 	const form = useAppForm({
 		defaultValues: initialValues,
@@ -55,7 +58,7 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 				return
 			}
 
-			await createSki.mutateAsync(input)
+			const created = await createSki.mutateAsync(input)
 			if (meta.submitAction === 'addAnother') {
 				// Items usually come in batches of one brand, so the brand stays.
 				// keepDefaultValues: otherwise the next render sees new defaults and
@@ -64,6 +67,7 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 				focusField('model')
 			} else {
 				close()
+				openCreatedItem(created)
 			}
 		},
 	})
@@ -76,6 +80,8 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 			}}
 			className="flex flex-col gap-6"
 		>
+			<AddedItemNotice created={createSki.data} />
+
 			<div className="flex flex-col gap-3">
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<form.AppField

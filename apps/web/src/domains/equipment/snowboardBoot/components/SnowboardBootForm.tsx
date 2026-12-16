@@ -4,9 +4,11 @@ import {
 } from '@ski-blazek/api/schemas'
 import { FormSection, useAppForm } from '~/components/form/SharedFormFields'
 import {
+	AddedItemNotice,
 	EquipmentFormActions,
 	type EquipmentFormMeta,
 	focusField,
+	useOpenCreatedItem,
 } from '../../_shared/components/EquipmentForm'
 import { genderOptions } from '../../_shared/helpers/genderOptions'
 import type { SnowboardBootListItem } from '../snowboardBoot.types'
@@ -41,6 +43,7 @@ export const SnowboardBootForm = ({ close, defaultValues }: SnowboardBootFormPro
 	 */
 	const createSnowboardBoot = useCreateSnowboardBoot()
 	const updateSnowboardBoot = useUpdateSnowboardBoot()
+	const openCreatedItem = useOpenCreatedItem()
 
 	const form = useAppForm({
 		defaultValues: initialValues,
@@ -56,7 +59,7 @@ export const SnowboardBootForm = ({ close, defaultValues }: SnowboardBootFormPro
 				return
 			}
 
-			await createSnowboardBoot.mutateAsync(input)
+			const created = await createSnowboardBoot.mutateAsync(input)
 			if (meta.submitAction === 'addAnother') {
 				// Items usually come in batches of one brand, so the brand stays.
 				// keepDefaultValues: otherwise the next render sees new defaults and
@@ -65,6 +68,7 @@ export const SnowboardBootForm = ({ close, defaultValues }: SnowboardBootFormPro
 				focusField('model')
 			} else {
 				close()
+				openCreatedItem(created)
 			}
 		},
 	})
@@ -77,6 +81,8 @@ export const SnowboardBootForm = ({ close, defaultValues }: SnowboardBootFormPro
 			}}
 			className="flex flex-col gap-6"
 		>
+			<AddedItemNotice created={createSnowboardBoot.data} />
+
 			<div className="flex flex-col gap-3">
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<form.AppField

@@ -1,9 +1,11 @@
 import { type CreateHelmetInput, createHelmetInputSchema } from '@ski-blazek/api/schemas'
 import { FormSection, useAppForm } from '~/components/form/SharedFormFields'
 import {
+	AddedItemNotice,
 	EquipmentFormActions,
 	type EquipmentFormMeta,
 	focusField,
+	useOpenCreatedItem,
 } from '../../_shared/components/EquipmentForm'
 import { colorOptions } from '../../_shared/helpers/colorOptions'
 import { genderOptions } from '../../_shared/helpers/genderOptions'
@@ -40,6 +42,7 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 	 */
 	const createHelmet = useCreateHelmet()
 	const updateHelmet = useUpdateHelmet()
+	const openCreatedItem = useOpenCreatedItem()
 
 	const form = useAppForm({
 		defaultValues: initialValues,
@@ -67,7 +70,7 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 				return
 			}
 
-			await createHelmet.mutateAsync(input)
+			const created = await createHelmet.mutateAsync(input)
 			if (meta.submitAction === 'addAnother') {
 				// Items usually come in batches of one brand, so the brand stays.
 				// keepDefaultValues: otherwise the next render sees new defaults and
@@ -76,6 +79,7 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 				focusField('model')
 			} else {
 				close()
+				openCreatedItem(created)
 			}
 		},
 	})
@@ -88,6 +92,8 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 			}}
 			className="flex flex-col gap-6"
 		>
+			<AddedItemNotice created={createHelmet.data} />
+
 			<div className="flex flex-col gap-3">
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<form.AppField
