@@ -565,9 +565,8 @@ export function FormSection({
 }) {
 	return (
 		<fieldset className={cn('flex min-w-0 flex-col gap-3', className)}>
-			<legend className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-				{title}
-			</legend>
+			{/* Styled like `Label`, with its gap-2 to the control, so it reads as a field label */}
+			<legend className="mb-2 text-sm leading-none font-medium">{title}</legend>
 			{children}
 		</fieldset>
 	)
