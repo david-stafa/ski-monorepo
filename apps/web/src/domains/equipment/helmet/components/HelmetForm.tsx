@@ -1,11 +1,11 @@
 import { type CreateHelmetInput, createHelmetInputSchema } from '@ski-blazek/api/schemas'
+import { useNavigate } from '@tanstack/react-router'
 import { FormSection, useAppForm } from '~/components/form/SharedFormFields'
 import {
 	AddedItemNotice,
 	EquipmentFormActions,
 	type EquipmentFormMeta,
 	focusField,
-	useOpenCreatedItem,
 } from '../../_shared/components/EquipmentForm'
 import { colorOptions } from '../../_shared/helpers/colorOptions'
 import { genderOptions } from '../../_shared/helpers/genderOptions'
@@ -42,7 +42,7 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 	 */
 	const createHelmet = useCreateHelmet()
 	const updateHelmet = useUpdateHelmet()
-	const openCreatedItem = useOpenCreatedItem()
+	const navigate = useNavigate()
 
 	const form = useAppForm({
 		defaultValues: initialValues,
@@ -63,14 +63,13 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 		},
 		onSubmitMeta: defaultMeta,
 		onSubmit: async ({ value, meta }) => {
-			const input = value
 			if (isEdit) {
-				await updateHelmet.mutateAsync({ id: defaultValues.id, ...input })
+				await updateHelmet.mutateAsync({ id: defaultValues.id, ...value })
 				close()
 				return
 			}
 
-			const created = await createHelmet.mutateAsync(input)
+			const created = await createHelmet.mutateAsync(value)
 			if (meta.submitAction === 'addAnother') {
 				// Items usually come in batches of one brand, so the brand stays.
 				// keepDefaultValues: otherwise the next render sees new defaults and
@@ -79,7 +78,10 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 				focusField('model')
 			} else {
 				close()
-				openCreatedItem(created)
+				navigate({
+					to: '/equipment/$equipmentId',
+					params: { equipmentId: created.equipmentItem.id },
+				})
 			}
 		},
 	})
@@ -123,55 +125,51 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 				<form.AppField name="description" children={(field) => <field.TextField label="Popis" />} />
 			</div>
 
-			<div className="flex flex-col gap-3">
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<form.AppField
-						name="size"
-						children={(field) => (
-							<field.SelectField
-								label="Velikost"
-								options={helmetSizeOptions}
-								noneLabel="Neuvedena"
-								placeholder="Neuvedena"
-								className="w-full"
-							/>
-						)}
-					/>
-					{/* Only an adjustable shell spans a range, so every other helmet gets a
-					    single "Obvod" input and never has to type the same number twice. */}
-					<form.Subscribe
-						selector={(state) => state.values.size}
-						children={(size) =>
-							size === null || size === 'ADJUSTABLE' ? (
-								<div className="grid grid-cols-2 gap-3">
-									<form.AppField
-										name="circumferenceMin"
-										children={(field) => <field.NumberField label="Obvod od (cm)" />}
-									/>
-									<form.AppField
-										name="circumferenceMax"
-										children={(field) => <field.NumberField label="Obvod do (cm)" />}
-									/>
-								</div>
-							) : (
-								<form.AppField
-									name="circumferenceMin"
-									children={(field) => <field.NumberField label="Obvod (cm)" />}
-								/>
-							)
-						}
-					/>
-				</div>
-			</div>
-
-			<div className="flex flex-col gap-3">
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<form.AppField
-					name="gender"
+					name="size"
 					children={(field) => (
-						<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
+						<field.SelectField
+							label="Velikost"
+							options={helmetSizeOptions}
+							noneLabel="Neuvedena"
+							placeholder="Neuvedena"
+							className="w-full"
+						/>
 					)}
 				/>
+				{/* Only an adjustable shell spans a range, so every other helmet gets a
+				    single "Obvod" input and never has to type the same number twice. */}
+				<form.Subscribe
+					selector={(state) => state.values.size}
+					children={(size) =>
+						size === null || size === 'ADJUSTABLE' ? (
+							<div className="grid grid-cols-2 gap-3">
+								<form.AppField
+									name="circumferenceMin"
+									children={(field) => <field.NumberField label="Obvod od (cm)" />}
+								/>
+								<form.AppField
+									name="circumferenceMax"
+									children={(field) => <field.NumberField label="Obvod do (cm)" />}
+								/>
+							</div>
+						) : (
+							<form.AppField
+								name="circumferenceMin"
+								children={(field) => <field.NumberField label="Obvod (cm)" />}
+							/>
+						)
+					}
+				/>
 			</div>
+
+			<form.AppField
+				name="gender"
+				children={(field) => (
+					<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
+				)}
+			/>
 
 			<FormSection title="Označení">
 				<div className="flex flex-wrap gap-2">

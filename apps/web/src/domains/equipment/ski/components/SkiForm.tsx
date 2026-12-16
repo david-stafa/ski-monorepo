@@ -1,11 +1,11 @@
 import { type CreateSkiInput, createSkiInputSchema } from '@ski-blazek/api/schemas'
+import { useNavigate } from '@tanstack/react-router'
 import { FormSection, useAppForm } from '~/components/form/SharedFormFields'
 import {
 	AddedItemNotice,
 	EquipmentFormActions,
 	type EquipmentFormMeta,
 	focusField,
-	useOpenCreatedItem,
 } from '../../_shared/components/EquipmentForm'
 import { genderOptions } from '../../_shared/helpers/genderOptions'
 import type { SkiFormValues } from '../ski.types'
@@ -42,7 +42,7 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 	 */
 	const createSki = useCreateSki()
 	const updateSki = useUpdateSki()
-	const openCreatedItem = useOpenCreatedItem()
+	const navigate = useNavigate()
 
 	const form = useAppForm({
 		defaultValues: initialValues,
@@ -67,7 +67,10 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 				focusField('model')
 			} else {
 				close()
-				openCreatedItem(created)
+				navigate({
+					to: '/equipment/$equipmentId',
+					params: { equipmentId: created.equipmentItem.id },
+				})
 			}
 		},
 	})
@@ -82,43 +85,39 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 		>
 			<AddedItemNotice created={createSki.data} />
 
-			<div className="flex flex-col gap-3">
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<form.AppField
-						name="brand"
-						children={(field) => (
-							<field.CreatableComboboxField
-								label="Značka"
-								options={skiBrandOptions}
-								placeholder="Vyberte značku"
-								className="w-full"
-							/>
-						)}
-					/>
-					<form.AppField name="model" children={(field) => <field.TextField label="Model" />} />
-					<form.AppField
-						name="length"
-						children={(field) => (
-							<field.CreatableNumberComboboxField
-								label="Délka"
-								options={skiLengthOptions}
-								unit="cm"
-								placeholder="Vyberte délku"
-								className="w-full"
-							/>
-						)}
-					/>
-				</div>
-			</div>
-
-			<div className="flex flex-col gap-3">
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<form.AppField
-					name="gender"
+					name="brand"
 					children={(field) => (
-						<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
+						<field.CreatableComboboxField
+							label="Značka"
+							options={skiBrandOptions}
+							placeholder="Vyberte značku"
+							className="w-full"
+						/>
+					)}
+				/>
+				<form.AppField name="model" children={(field) => <field.TextField label="Model" />} />
+				<form.AppField
+					name="length"
+					children={(field) => (
+						<field.CreatableNumberComboboxField
+							label="Délka"
+							options={skiLengthOptions}
+							unit="cm"
+							placeholder="Vyberte délku"
+							className="w-full"
+						/>
 					)}
 				/>
 			</div>
+
+			<form.AppField
+				name="gender"
+				children={(field) => (
+					<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
+				)}
+			/>
 
 			<FormSection title="Označení">
 				<div className="flex flex-wrap gap-2">

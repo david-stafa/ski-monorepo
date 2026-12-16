@@ -32,7 +32,7 @@ export const useUpdateSnowboardBoot = () =>
 				invalidateSnowboardBootList()
 				// The equipment detail shows the same fields, and can open this edit too.
 				queryClient.invalidateQueries({
-					queryKey: trpc.equipment.equipmentItem.findReservations.queryKey(),
+					queryKey: trpc.equipment.equipmentItem.findReservations.pathKey(),
 				})
 				notifySuccess('Snowboardová bota upravena', 'Snowboardová bota byla úspěšně upravena.')
 			},

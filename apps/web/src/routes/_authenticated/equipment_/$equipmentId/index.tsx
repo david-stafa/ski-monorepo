@@ -13,12 +13,10 @@ import { cn } from '@ski-blazek/ui/lib/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { startOfDay } from 'date-fns'
-import {
-	EquipmentFlagBadges,
-	equipmentSize,
-} from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
+import { EquipmentFlagBadges } from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
 import { EquipmentDetailActions } from '~/domains/equipment/_shared/components/EquipmentDetailActions'
 import { EQUIPMENT_TYPE_LABELS } from '~/domains/equipment/_shared/helpers/equipmentLabels'
+import { equipmentSize } from '~/domains/equipment/_shared/helpers/equipmentSize'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import { ReservationStatusBadge } from '~/domains/reservation/components/ReservationStatusBadge'
 import { formatDate, formatPhone, formatWeekdayRange } from '~/lib/format'
@@ -82,8 +80,7 @@ function RouteComponent() {
 					)}
 				</TypographyH1>
 
-				{/*  Number and size are what staff look for, so they get tiles; the rest
-				     stacks two to a column, each as wide as the widest beside it  */}
+				{/*  Number and size are what staff look for, so they get tiles  */}
 				<div className="mt-1 flex flex-wrap items-center gap-2">
 					<HeaderTile label="Číslo" value={formatArticleNumber(equipmentItem)} />
 					{size && <HeaderTile label={size.label} value={size.value} />}

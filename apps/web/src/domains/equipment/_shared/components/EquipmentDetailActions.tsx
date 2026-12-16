@@ -76,7 +76,6 @@ export const EquipmentDetailActions = ({ equipmentItem }: { equipmentItem: Equip
 
 	return (
 		<div className="flex shrink-0 gap-2">
-			{/* Icon-only on a phone, like the list pages' "Přidat" button */}
 			<Button
 				size={isMobile ? 'icon-lg' : 'lg'}
 				variant="outline"

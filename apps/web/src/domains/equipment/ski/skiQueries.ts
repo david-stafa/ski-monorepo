@@ -32,7 +32,7 @@ export const useUpdateSki = () =>
 				invalidateSkiList()
 				// The equipment detail shows the same fields, and can open this edit too.
 				queryClient.invalidateQueries({
-					queryKey: trpc.equipment.equipmentItem.findReservations.queryKey(),
+					queryKey: trpc.equipment.equipmentItem.findReservations.pathKey(),
 				})
 				notifySuccess('Lyže upraveny', 'Lyže byly úspěšně upraveny.')
 			},

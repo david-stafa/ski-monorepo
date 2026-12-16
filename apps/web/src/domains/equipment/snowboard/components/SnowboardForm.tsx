@@ -1,11 +1,11 @@
 import { type CreateSnowboardInput, createSnowboardInputSchema } from '@ski-blazek/api/schemas'
+import { useNavigate } from '@tanstack/react-router'
 import { useAppForm } from '~/components/form/SharedFormFields'
 import {
 	AddedItemNotice,
 	EquipmentFormActions,
 	type EquipmentFormMeta,
 	focusField,
-	useOpenCreatedItem,
 } from '../../_shared/components/EquipmentForm'
 import { genderOptions } from '../../_shared/helpers/genderOptions'
 import type { SnowboardFormValues } from '../snowboard.types'
@@ -38,7 +38,7 @@ export const SnowboardForm = ({ close, defaultValues }: SnowboardFormProps) => {
 	 */
 	const createSnowboard = useCreateSnowboard()
 	const updateSnowboard = useUpdateSnowboard()
-	const openCreatedItem = useOpenCreatedItem()
+	const navigate = useNavigate()
 
 	const form = useAppForm({
 		defaultValues: initialValues,
@@ -63,7 +63,10 @@ export const SnowboardForm = ({ close, defaultValues }: SnowboardFormProps) => {
 				focusField('model')
 			} else {
 				close()
-				openCreatedItem(created)
+				navigate({
+					to: '/equipment/$equipmentId',
+					params: { equipmentId: created.equipmentItem.id },
+				})
 			}
 		},
 	})
@@ -78,43 +81,39 @@ export const SnowboardForm = ({ close, defaultValues }: SnowboardFormProps) => {
 		>
 			<AddedItemNotice created={createSnowboard.data} />
 
-			<div className="flex flex-col gap-3">
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					<form.AppField
-						name="brand"
-						children={(field) => (
-							<field.CreatableComboboxField
-								label="Značka"
-								options={snowboardBrandOptions}
-								placeholder="Vyberte značku"
-								className="w-full"
-							/>
-						)}
-					/>
-					<form.AppField name="model" children={(field) => <field.TextField label="Model" />} />
-					<form.AppField
-						name="length"
-						children={(field) => (
-							<field.CreatableNumberComboboxField
-								label="Délka"
-								options={snowboardLengthOptions}
-								unit="cm"
-								placeholder="Vyberte délku"
-								className="w-full"
-							/>
-						)}
-					/>
-				</div>
-			</div>
-
-			<div className="flex flex-col gap-3">
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<form.AppField
-					name="gender"
+					name="brand"
 					children={(field) => (
-						<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
+						<field.CreatableComboboxField
+							label="Značka"
+							options={snowboardBrandOptions}
+							placeholder="Vyberte značku"
+							className="w-full"
+						/>
+					)}
+				/>
+				<form.AppField name="model" children={(field) => <field.TextField label="Model" />} />
+				<form.AppField
+					name="length"
+					children={(field) => (
+						<field.CreatableNumberComboboxField
+							label="Délka"
+							options={snowboardLengthOptions}
+							unit="cm"
+							placeholder="Vyberte délku"
+							className="w-full"
+						/>
 					)}
 				/>
 			</div>
+
+			<form.AppField
+				name="gender"
+				children={(field) => (
+					<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
+				)}
+			/>
 
 			<form.AppForm>
 				<EquipmentFormActions
