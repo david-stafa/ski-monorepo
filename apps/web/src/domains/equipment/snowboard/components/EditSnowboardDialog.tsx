@@ -1,11 +1,12 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@ski-blazek/ui/components/dialog'
-import type { SnowboardListItem } from '../snowboard.types'
+import { equipmentDialogClassName } from '../../_shared/components/EquipmentForm'
+import type { SnowboardFormValues } from '../snowboard.types'
 import { SnowboardForm } from './SnowboardForm'
 
 type EditSnowboardDialogProps = {
 	open: boolean
 	onOpenChange: (open: boolean) => void
-	defaultValues?: SnowboardListItem
+	defaultValues?: SnowboardFormValues
 }
 
 export const EditSnowboardDialog = ({
@@ -15,7 +16,7 @@ export const EditSnowboardDialog = ({
 }: EditSnowboardDialogProps) => {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent>
+			<DialogContent className={equipmentDialogClassName}>
 				<DialogHeader>
 					<DialogTitle>Upravit snowboard</DialogTitle>
 				</DialogHeader>

@@ -157,6 +157,10 @@ export const useRetireItem = (type: EquipmentItemType) => {
 		trpc.equipment.equipmentItem.retire.mutationOptions({
 			onSuccess: () => {
 				queryClient.invalidateQueries({ queryKey: invalidate })
+				// The equipment detail shows the archived state too
+				queryClient.invalidateQueries({
+					queryKey: trpc.equipment.equipmentItem.findReservations.pathKey(),
+				})
 				notifySuccess('Archivováno', messages.retire.success)
 			},
 			onError: (error) => notifyError(error.message, messages.retire.error),
@@ -171,6 +175,10 @@ export const useUnretireItem = (type: EquipmentItemType) => {
 		trpc.equipment.equipmentItem.unretire.mutationOptions({
 			onSuccess: () => {
 				queryClient.invalidateQueries({ queryKey: invalidate })
+				// The equipment detail shows the archived state too
+				queryClient.invalidateQueries({
+					queryKey: trpc.equipment.equipmentItem.findReservations.pathKey(),
+				})
 				notifySuccess('Aktivováno', messages.unretire.success)
 			},
 			onError: (error) => notifyError(error.message, messages.unretire.error),

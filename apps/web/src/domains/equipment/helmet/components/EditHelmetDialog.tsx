@@ -1,17 +1,18 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@ski-blazek/ui/components/dialog'
-import type { HelmetListItem } from '../helmet.types'
+import { equipmentDialogClassName } from '../../_shared/components/EquipmentForm'
+import type { HelmetFormValues } from '../helmet.types'
 import { HelmetForm } from './HelmetForm'
 
 type EditHelmetDialogProps = {
 	open: boolean
 	onOpenChange: (open: boolean) => void
-	defaultValues: HelmetListItem
+	defaultValues: HelmetFormValues
 }
 
 export const EditHelmetDialog = ({ open, onOpenChange, defaultValues }: EditHelmetDialogProps) => {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent>
+			<DialogContent className={equipmentDialogClassName}>
 				<DialogHeader>
 					<DialogTitle>Upravit helmu</DialogTitle>
 				</DialogHeader>

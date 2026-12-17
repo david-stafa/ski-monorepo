@@ -1,17 +1,22 @@
 import { type CreateHelmetInput, createHelmetInputSchema } from '@ski-blazek/api/schemas'
-import { useAppForm } from '~/components/form/SharedFormFields'
+import { useNavigate } from '@tanstack/react-router'
+import { FormSection, useAppForm } from '~/components/form/SharedFormFields'
+import {
+	AddedItemNotice,
+	EquipmentFormActions,
+	type EquipmentFormMeta,
+	focusField,
+} from '../../_shared/components/EquipmentForm'
 import { colorOptions } from '../../_shared/helpers/colorOptions'
 import { genderOptions } from '../../_shared/helpers/genderOptions'
-import type { HelmetListItem } from '../helmet.types'
+import type { HelmetFormValues } from '../helmet.types'
 import { helmetBrandOptions, helmetSizeOptions } from '../helmetOptions'
 import { useCreateHelmet, useUpdateHelmet } from '../helmetQueries'
 
 type FormType = CreateHelmetInput
-type FormMeta = { submitAction: 'close' | 'addAnother' | null }
-
 type HelmetFormProps = {
 	close: () => void
-	defaultValues?: HelmetListItem
+	defaultValues?: HelmetFormValues
 }
 
 export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
@@ -28,7 +33,7 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 		gender: defaultValues?.gender ?? null,
 	}
 
-	const defaultMeta: FormMeta = {
+	const defaultMeta: EquipmentFormMeta = {
 		submitAction: null,
 	}
 
@@ -37,6 +42,7 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 	 */
 	const createHelmet = useCreateHelmet()
 	const updateHelmet = useUpdateHelmet()
+	const navigate = useNavigate()
 
 	const form = useAppForm({
 		defaultValues: initialValues,
@@ -59,16 +65,23 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 		onSubmit: async ({ value, meta }) => {
 			if (isEdit) {
 				await updateHelmet.mutateAsync({ id: defaultValues.id, ...value })
-			} else {
-				await createHelmet.mutateAsync(value)
-			}
-
-			if (meta.submitAction === 'close') {
 				close()
+				return
 			}
 
+			const created = await createHelmet.mutateAsync(value)
 			if (meta.submitAction === 'addAnother') {
-				form.reset()
+				// Items usually come in batches of one brand, so the brand stays.
+				// keepDefaultValues: otherwise the next render sees new defaults and
+				// resets the form again, dropping the brand.
+				form.reset({ ...initialValues, brand: value.brand }, { keepDefaultValues: true })
+				focusField('model')
+			} else {
+				close()
+				navigate({
+					to: '/equipment/$equipmentId',
+					params: { equipmentId: created.equipmentItem.id },
+				})
 			}
 		},
 	})
@@ -79,104 +92,100 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 				e.preventDefault()
 				e.stopPropagation()
 			}}
-			className="flex flex-col gap-2"
+			className="flex flex-col gap-6"
 		>
-			<form.AppField
-				name="brand"
-				children={(field) => (
-					<field.CreatableComboboxField
-						label="Značka"
-						options={helmetBrandOptions}
-						placeholder="Vyberte značku"
+			<AddedItemNotice created={createHelmet.data} />
+
+			<div className="flex flex-col gap-3">
+				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+					<form.AppField
+						name="brand"
+						children={(field) => (
+							<field.CreatableComboboxField
+								label="Značka"
+								options={helmetBrandOptions}
+								placeholder="Vyberte značku"
+								className="w-full"
+							/>
+						)}
 					/>
-				)}
-			/>
-
-			<form.AppField name="model" children={(field) => <field.TextField label="Model" />} />
-
-			<form.AppField
-				name="size"
-				children={(field) => (
-					<field.SelectField
-						label="Velikost"
-						options={helmetSizeOptions}
-						noneLabel="Neuvedena"
-						placeholder="Neuvedena"
+					<form.AppField name="model" children={(field) => <field.TextField label="Model" />} />
+					<form.AppField
+						name="color"
+						children={(field) => (
+							<field.CreatableComboboxField
+								label="Barva"
+								options={colorOptions}
+								placeholder="Vyberte barvu"
+								className="w-full"
+							/>
+						)}
 					/>
-				)}
-			/>
+				</div>
+				<form.AppField name="description" children={(field) => <field.TextField label="Popis" />} />
+			</div>
 
-			{/* Only an adjustable shell spans a range, so every other helmet gets a
-			    single "Obvod" input and never has to type the same number twice. */}
-			<form.Subscribe
-				selector={(state) => state.values.size}
-				children={(size) =>
-					size === null || size === 'ADJUSTABLE' ? (
-						<div className="flex gap-2">
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+				<form.AppField
+					name="size"
+					children={(field) => (
+						<field.SelectField
+							label="Velikost"
+							options={helmetSizeOptions}
+							noneLabel="Neuvedena"
+							placeholder="Neuvedena"
+							className="w-full"
+						/>
+					)}
+				/>
+				{/* Only an adjustable shell spans a range, so every other helmet gets a
+				    single "Obvod" input and never has to type the same number twice. */}
+				<form.Subscribe
+					selector={(state) => state.values.size}
+					children={(size) =>
+						size === null || size === 'ADJUSTABLE' ? (
+							<div className="grid grid-cols-2 gap-3">
+								<form.AppField
+									name="circumferenceMin"
+									children={(field) => <field.NumberField label="Obvod od (cm)" />}
+								/>
+								<form.AppField
+									name="circumferenceMax"
+									children={(field) => <field.NumberField label="Obvod do (cm)" />}
+								/>
+							</div>
+						) : (
 							<form.AppField
 								name="circumferenceMin"
-								children={(field) => <field.NumberField label="Obvod od (cm)" />}
+								children={(field) => <field.NumberField label="Obvod (cm)" />}
 							/>
-							<form.AppField
-								name="circumferenceMax"
-								children={(field) => <field.NumberField label="Obvod do (cm)" />}
-							/>
-						</div>
-					) : (
-						<form.AppField
-							name="circumferenceMin"
-							children={(field) => <field.NumberField label="Obvod (cm)" />}
-						/>
-					)
-				}
-			/>
-
-			<form.AppField
-				name="color"
-				children={(field) => (
-					<field.CreatableComboboxField
-						label="Barva"
-						options={colorOptions}
-						placeholder="Vyberte barvu"
-					/>
-				)}
-			/>
-
-			<form.AppField name="description" children={(field) => <field.TextField label="Popis" />} />
+						)
+					}
+				/>
+			</div>
 
 			<form.AppField
 				name="gender"
 				children={(field) => (
-					<field.SelectField
-						label="Pohlaví"
-						options={genderOptions}
-						noneLabel="Unisex"
-						placeholder="Unisex"
-					/>
+					<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
 				)}
 			/>
 
-			<form.AppField
-				name="withIntegratedGoggles"
-				children={(field) => <field.CheckboxField label="Integrované brýle:" />}
-			/>
-
-			<div className="ml-auto">
-				<form.AppForm>
-					{!isEdit && (
-						<form.SubscribeButton
-							label={'Vytvořit a přidat další'}
-							onClick={() => form.handleSubmit({ submitAction: 'addAnother' })}
-							variant="secondary"
-							className="mr-2"
-						/>
-					)}
-					<form.SubscribeButton
-						label={isEdit ? 'Uložit změny' : 'Vytvořit helmu'}
-						onClick={() => form.handleSubmit({ submitAction: 'close' })}
+			<FormSection title="Označení">
+				<div className="flex flex-wrap gap-2">
+					<form.AppField
+						name="withIntegratedGoggles"
+						children={(field) => <field.ToggleField label="Integrované brýle" />}
 					/>
-				</form.AppForm>
-			</div>
+				</div>
+			</FormSection>
+
+			<form.AppForm>
+				<EquipmentFormActions
+					isEdit={isEdit}
+					onSubmit={(submitAction) => form.handleSubmit({ submitAction })}
+				/>
+			</form.AppForm>
 		</form>
 	)
 }

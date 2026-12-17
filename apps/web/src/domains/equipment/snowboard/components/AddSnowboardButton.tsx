@@ -9,6 +9,7 @@ import {
 import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
 import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
+import { equipmentDialogClassName } from '../../_shared/components/EquipmentForm'
 import { SnowboardForm } from './SnowboardForm'
 
 export const AddSnowboardButton = () => {
@@ -23,7 +24,7 @@ export const AddSnowboardButton = () => {
 				<PlusIcon />
 				{!isMobile && 'Přidat snowboard'}
 			</DialogTrigger>
-			<DialogContent>
+			<DialogContent className={equipmentDialogClassName}>
 				<DialogHeader>
 					<DialogTitle>Přidat snowboard</DialogTitle>
 				</DialogHeader>

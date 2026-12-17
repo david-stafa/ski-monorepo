@@ -1,18 +1,24 @@
 import { type CreateSkiInput, createSkiInputSchema } from '@ski-blazek/api/schemas'
-import { useAppForm } from '~/components/form/SharedFormFields'
+import { useNavigate } from '@tanstack/react-router'
+import { FormSection, useAppForm } from '~/components/form/SharedFormFields'
+import {
+	AddedItemNotice,
+	EquipmentFormActions,
+	type EquipmentFormMeta,
+	focusField,
+} from '../../_shared/components/EquipmentForm'
 import { genderOptions } from '../../_shared/helpers/genderOptions'
-import type { SkiListItem } from '../ski.types'
+import type { SkiFormValues } from '../ski.types'
 import { skiBrandOptions, skiLengthOptions } from '../skiOptions'
 import { useCreateSki, useUpdateSki } from '../skiQueries'
 
 // `length` starts empty: a pre-filled `0` would be read by the combobox as a
 // search query and hide every size without a 0 in it.
 type FormType = Omit<CreateSkiInput, 'length'> & { length: number | null }
-type FormMeta = { submitAction: 'close' | 'addAnother' | null }
 
 type SkiFormProps = {
 	close: () => void
-	defaultValues?: SkiListItem
+	defaultValues?: SkiFormValues
 }
 
 export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
@@ -27,7 +33,7 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 		gender: defaultValues?.gender ?? null,
 	}
 
-	const defaultMeta: FormMeta = {
+	const defaultMeta: EquipmentFormMeta = {
 		submitAction: null,
 	}
 
@@ -36,6 +42,7 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 	 */
 	const createSki = useCreateSki()
 	const updateSki = useUpdateSki()
+	const navigate = useNavigate()
 
 	const form = useAppForm({
 		defaultValues: initialValues,
@@ -47,16 +54,23 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 			const input = createSkiInputSchema.parse(value)
 			if (isEdit) {
 				await updateSki.mutateAsync({ id: defaultValues.id, ...input })
-			} else {
-				await createSki.mutateAsync(input)
-			}
-
-			if (meta.submitAction === 'close') {
 				close()
+				return
 			}
 
+			const created = await createSki.mutateAsync(input)
 			if (meta.submitAction === 'addAnother') {
-				form.reset()
+				// Items usually come in batches of one brand, so the brand stays.
+				// keepDefaultValues: otherwise the next render sees new defaults and
+				// resets the form again, dropping the brand.
+				form.reset({ ...initialValues, brand: value.brand }, { keepDefaultValues: true })
+				focusField('model')
+			} else {
+				close()
+				navigate({
+					to: '/equipment/$equipmentId',
+					params: { equipmentId: created.equipmentItem.id },
+				})
 			}
 		},
 	})
@@ -67,73 +81,58 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 				e.preventDefault()
 				e.stopPropagation()
 			}}
-			className="flex flex-col gap-2"
+			className="flex flex-col gap-6"
 		>
-			<form.AppField
-				name="brand"
-				children={(field) => (
-					<field.CreatableComboboxField
-						label="Značka"
-						options={skiBrandOptions}
-						placeholder="Vyberte značku"
-					/>
-				)}
-			/>
+			<AddedItemNotice created={createSki.data} />
 
-			<form.AppField name="model" children={(field) => <field.TextField label="Model" />} />
-
-			<form.AppField
-				name="length"
-				children={(field) => (
-					<field.CreatableNumberComboboxField
-						label="Délka"
-						options={skiLengthOptions}
-						unit="cm"
-						placeholder="Vyberte délku"
-					/>
-				)}
-			/>
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+				<form.AppField
+					name="brand"
+					children={(field) => (
+						<field.CreatableComboboxField
+							label="Značka"
+							options={skiBrandOptions}
+							placeholder="Vyberte značku"
+							className="w-full"
+						/>
+					)}
+				/>
+				<form.AppField name="model" children={(field) => <field.TextField label="Model" />} />
+				<form.AppField
+					name="length"
+					children={(field) => (
+						<field.CreatableNumberComboboxField
+							label="Délka"
+							options={skiLengthOptions}
+							unit="cm"
+							placeholder="Vyberte délku"
+							className="w-full"
+						/>
+					)}
+				/>
+			</div>
 
 			<form.AppField
 				name="gender"
 				children={(field) => (
-					<field.SelectField
-						label="Pohlaví"
-						options={genderOptions}
-						noneLabel="Unisex"
-						placeholder="Unisex"
-					/>
+					<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
 				)}
 			/>
 
-			<form.AppField
-				name="isOld"
-				children={(field) => <field.CheckboxField label="Jsou starší:" />}
-			/>
+			<FormSection title="Označení">
+				<div className="flex flex-wrap gap-2">
+					<form.AppField name="isOld" children={(field) => <field.ToggleField label="Starší" />} />
+					<form.AppField name="isVIP" children={(field) => <field.ToggleField label="VIP" />} />
+					<form.AppField name="isKids" children={(field) => <field.ToggleField label="Dětské" />} />
+				</div>
+			</FormSection>
 
-			<form.AppField name="isVIP" children={(field) => <field.CheckboxField label="Jsou VIP:" />} />
-
-			<form.AppField
-				name="isKids"
-				children={(field) => <field.CheckboxField label="Jsou dětské:" />}
-			/>
-
-			<div className="ml-auto">
-				<form.AppForm>
-					{!isEdit && (
-						<form.SubscribeButton
-							label={'Vytvořit a přidat další'}
-							onClick={() => form.handleSubmit({ submitAction: 'addAnother' })}
-							variant="secondary"
-							className="mr-2"
-						/>
-					)}
-					<form.SubscribeButton
-						label={isEdit ? 'Uložit změny' : 'Vytvořit lyže'}
-						onClick={() => form.handleSubmit({ submitAction: 'close' })}
-					/>
-				</form.AppForm>
-			</div>
+			<form.AppForm>
+				<EquipmentFormActions
+					isEdit={isEdit}
+					onSubmit={(submitAction) => form.handleSubmit({ submitAction })}
+				/>
+			</form.AppForm>
 		</form>
 	)
 }
