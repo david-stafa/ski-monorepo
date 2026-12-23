@@ -26,7 +26,7 @@ catalog:
   '@prisma/adapter-pg': ^7.10.1
 
   # Tooling
-  tailwindcss: ^4.1.18
+  tailwindcss: ^4.3.5
 
 # Security fixes for transitive packages whose parent pins a vulnerable
 # version. Dependabot can't update those, so its security job fails, and
