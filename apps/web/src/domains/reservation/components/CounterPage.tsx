@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { CompactList } from '~/components/ui/CompactRow'
 import { ListPanel } from '~/components/ui/ListPanel'
 import { PageHeader } from '~/components/ui/PageHeader'
+import { RowMenuHead } from '~/components/ui/RowMenu'
 import { SortField } from '~/components/ui/SortField'
 import { SortHead } from '~/components/ui/SortHead'
 import { trpc } from '~/lib/trpc'
@@ -89,7 +90,6 @@ export const CounterPage = ({ title, emptyText, step, filters, setFilters }: Cou
 					<Table>
 						<TableHeader>
 							<TableRow>
-								<TableHead className="w-10" />
 								<SortHead column="name" filters={filters} setFilters={setFilters}>
 									Jméno
 								</SortHead>
@@ -103,6 +103,7 @@ export const CounterPage = ({ title, emptyText, step, filters, setFilters }: Cou
 								<TableHead>Telefon</TableHead>
 								<TableHead>Osoby</TableHead>
 								<TableHead>Vybavení</TableHead>
+								<RowMenuHead />
 							</TableRow>
 						</TableHeader>
 						<TableBody>

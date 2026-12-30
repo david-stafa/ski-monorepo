@@ -113,7 +113,9 @@ export const FittingWeekCard = () => {
 								<TableHead>Jméno</TableHead>
 								<TableHead>Osoby</TableHead>
 								<TableHead>Telefon</TableHead>
-								<TableHead className="w-5">Akce</TableHead>
+								<TableHead className="w-5">
+									<span className="sr-only">Akce</span>
+								</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>

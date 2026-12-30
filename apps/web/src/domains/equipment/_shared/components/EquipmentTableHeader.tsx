@@ -1,6 +1,7 @@
 import type { EquipmentItemType } from '@ski-blazek/db/browser'
 import { TableHead, TableHeader, TableRow } from '@ski-blazek/ui/components/table'
 import type { ReactNode } from 'react'
+import { RowMenuHead } from '~/components/ui/RowMenu'
 import { SortHead } from '~/components/ui/SortHead'
 import type { EquipmentListSearch } from '../helpers/equipmentFilters'
 import { leadsWithLength } from '../helpers/equipmentIdentity'
@@ -31,7 +32,6 @@ export const EquipmentTableHeader = ({
 						Inventura
 					</SortHead>
 				)}
-				<TableHead>Akce</TableHead>
 				{leadsWithLength(type) ? (
 					<SortHead column="length" {...sort}>
 						Délka
@@ -49,6 +49,7 @@ export const EquipmentTableHeader = ({
 				</SortHead>
 				{children}
 				<TableHead>Vlastnosti</TableHead>
+				<RowMenuHead />
 			</TableRow>
 		</TableHeader>
 	)

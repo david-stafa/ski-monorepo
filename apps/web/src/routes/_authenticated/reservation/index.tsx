@@ -2,9 +2,12 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from '@ski-blazek/
 import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
+import { PlusIcon } from 'lucide-react'
+import { ButtonLink } from '~/components/ui/button-link'
 import { CompactList } from '~/components/ui/CompactRow'
 import { ListPanel } from '~/components/ui/ListPanel'
 import { PageHeader } from '~/components/ui/PageHeader'
+import { RowMenuHead } from '~/components/ui/RowMenu'
 import { SearchField } from '~/components/ui/SearchField'
 import { SortField } from '~/components/ui/SortField'
 import { SortHead } from '~/components/ui/SortHead'
@@ -94,7 +97,18 @@ function RouteComponent() {
 
 	return (
 		<div className="flex flex-col gap-4">
-			<PageHeader title="Rezervace" />
+			<PageHeader
+				title="Rezervace"
+				// on a wider screen the sidebar is open and has this button
+				actions={
+					isMobile && (
+						<ButtonLink to="/reservation/create" size="icon" className="tap-target">
+							<PlusIcon />
+							<span className="sr-only">Vytvořit rezervaci</span>
+						</ButtonLink>
+					)
+				}
+			/>
 
 			{/*  Search and filters  */}
 			<div className="flex items-center gap-2">
@@ -150,7 +164,6 @@ function RouteComponent() {
 					<Table>
 						<TableHeader>
 							<TableRow>
-								<TableHead>Akce</TableHead>
 								<SortHead column="name" filters={filters} setFilters={setFilters}>
 									Jméno
 								</SortHead>
@@ -167,6 +180,7 @@ function RouteComponent() {
 								<SortHead column="createdAt" filters={filters} setFilters={setFilters}>
 									Vytvořeno
 								</SortHead>
+								<RowMenuHead />
 							</TableRow>
 						</TableHeader>
 						<TableBody>

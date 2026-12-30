@@ -3,6 +3,7 @@ import { TableCell, TableRow } from '@ski-blazek/ui/components/table'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { RowMenuCell } from '~/components/ui/RowMenu'
 import { equipmentIdentity } from '../helpers/equipmentIdentity'
 import type { EquipmentRow } from '../types'
 import { EquipmentPropertyTags } from './badges/EquipmentPropertyTags'
@@ -47,13 +48,6 @@ export const EquipmentTableRow = ({ equipment, isInventory, children }: Equipmen
 					/>
 				</TableCell>
 			)}
-			<TableCell
-				className="flex items-center gap-2"
-				// its menu and dialogs, not a click on the row
-				onClick={(event) => event.stopPropagation()}
-			>
-				<EquipmentActions equipment={equipment} />
-			</TableCell>
 			<TableCell>
 				<EquipmentLink equipmentItemId={row.equipmentItemId}>
 					<IdentityTag>{equipmentIdentity(equipment)}</IdentityTag>
@@ -65,6 +59,9 @@ export const EquipmentTableRow = ({ equipment, isInventory, children }: Equipmen
 			<TableCell>
 				<EquipmentPropertyTags equipment={equipment} fallback="—" />
 			</TableCell>
+			<RowMenuCell>
+				<EquipmentActions equipment={equipment} />
+			</RowMenuCell>
 		</TableRow>
 	)
 }

@@ -4,6 +4,7 @@ import { cn } from '@ski-blazek/ui/lib/utils'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import { PropertyTag } from '~/components/ui/PropertyTag'
+import { RowMenuCell } from '~/components/ui/RowMenu'
 import { formatDate } from '~/lib/format'
 import type { ReservationListItem } from '../reservation.types'
 import { FlagsOrStatus } from './FlagBadges'
@@ -29,10 +30,6 @@ export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: Reservati
 
 	return (
 		<TableRow className={cn('cursor-pointer', onOpen && 'h-14')} onClick={onOpen ?? openDetail}>
-			{/* its own menu, not a click on the row */}
-			<TableCell onClick={(event) => event.stopPropagation()}>
-				<ReservationActions reservation={reservation} />
-			</TableCell>
 			<TableCell>
 				{/* not a `title` attribute: Sentry records those with every click (ADR-0002) */}
 				<Tooltip>
@@ -78,6 +75,9 @@ export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: Reservati
 			<TableCell>{reservation._count.people}</TableCell>
 			<TableCell>{reservation._count.reservationItems}</TableCell>
 			{showCreatedAt && <TableCell>{formatDate(reservation.createdAt)}</TableCell>}
+			<RowMenuCell>
+				<ReservationActions reservation={reservation} />
+			</RowMenuCell>
 		</TableRow>
 	)
 }
