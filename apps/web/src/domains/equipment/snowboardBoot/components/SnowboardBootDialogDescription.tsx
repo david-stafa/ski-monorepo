@@ -15,7 +15,7 @@ export const SnowboardBootDialogDescription = ({
 			<div className="flex flex-col gap-2">
 				<TypographySmall>Značka: {defaultValues.brand}</TypographySmall>
 				<TypographySmall>Model: {defaultValues.model}</TypographySmall>
-				<TypographySmall>Délka: {defaultValues.length} cm</TypographySmall>
+				<TypographySmall>Velikost: {defaultValues.length} mp</TypographySmall>
 				<TypographySmall>BOA systém: {defaultValues.isBoa ? 'Ano' : 'Ne'}</TypographySmall>
 				<TypographySmall>
 					Archivováno: {defaultValues.equipmentItem.retiredAt ? 'Ano' : 'Ne'}

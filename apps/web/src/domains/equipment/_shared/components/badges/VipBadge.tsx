@@ -3,8 +3,8 @@ import { StarIcon } from 'lucide-react'
 
 export const VipBadge = () => {
 	return (
-		<Badge variant="gold">
-			<StarIcon />
+		<Badge variant="outline">
+			<StarIcon className="text-amber-700 dark:text-amber-400" />
 			VIP
 		</Badge>
 	)

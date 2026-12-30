@@ -53,7 +53,8 @@ export const StockSweepDialog = ({ open, onOpenChange, type }: StockSweepDialogP
 					</DialogTitle>
 					<DialogDescription>
 						Tyto kusy nebyly v letošní inventuře zkontrolovány. Archivací zůstanou zachovány
-						historické rezervace a jejich čísla se uvolní pro nové vybavení.
+						historické rezervace a jejich čísla se uvolní pro nové vybavení. Jednotlivé kusy můžete
+						kdykoli znovu aktivovat.
 					</DialogDescription>
 				</DialogHeader>
 
@@ -75,7 +76,7 @@ export const StockSweepDialog = ({ open, onOpenChange, type }: StockSweepDialogP
 				)}
 
 				<DialogFooter>
-					<DialogClose render={<Button variant="outline" />}>Zrušit</DialogClose>
+					<DialogClose render={<Button variant="outline" />}>Zpět</DialogClose>
 					<Button variant="warning" disabled={items.length === 0} onClick={handleArchive}>
 						<ArchiveIcon className="size-4" />
 						Archivovat {items.length}

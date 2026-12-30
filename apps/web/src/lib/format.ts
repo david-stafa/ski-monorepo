@@ -33,12 +33,32 @@ export const formatWeekdayRange = (from: Date, to: Date) => {
  */
 export const toDateString = (d: Date) => format(d, 'yyyy-MM-dd')
 
-export const formatPhone = (phone: string): string => {
+/** The nine digits of a Czech number, or null when it is not one. */
+const czechDigits = (phone: string): string | null => {
 	const digits = phone.replace(/\D/g, '')
-
 	const local = digits.length === 12 && digits.startsWith('420') ? digits.slice(3) : digits
+	return local.length === 9 ? local : null
+}
 
-	if (local.length !== 9) return phone
+export const formatPhone = (phone: string): string => {
+	const local = czechDigits(phone)
+	if (!local) return phone
 
 	return `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`
+}
+
+// Nine digits, with or without the prefix, that aren't part of a longer number
+const CZECH_NUMBER = /(?<!\d)(?:(?:\+|00)?420[\s.-]*)?((?:\d[\s.-]*){9})(?!\d)/
+
+/**
+ * The link that opens the phone's dialer. When the field holds more than one
+ * number, it calls the first.
+ *
+ * @example
+ * phoneHref('602 111 555') // 'tel:+420602111555'
+ * phoneHref('602 111 555, 603 222 666') // 'tel:+420602111555'
+ */
+export const phoneHref = (phone: string): string => {
+	const local = phone.match(CZECH_NUMBER)?.[1]?.replace(/\D/g, '')
+	return local ? `tel:+420${local}` : `tel:${phone.replace(/[^\d+]/g, '')}`
 }

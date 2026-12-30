@@ -26,6 +26,7 @@ import {
 import { createFileRoute, Link, Outlet, redirect, useRouteContext } from '@tanstack/react-router'
 import {
 	CalendarDays,
+	CalendarRangeIcon,
 	ChevronDown,
 	ClipboardCheckIcon,
 	Footprints,
@@ -55,6 +56,10 @@ export const Route = createFileRoute('/_authenticated')({
 	},
 	component: AuthenticatedLayout,
 })
+
+// `data-status` is set by the router's Link on the page you are on
+const activeLinkClass =
+	'data-[status=active]:bg-primary/10 data-[status=active]:font-medium data-[status=active]:text-primary dark:data-[status=active]:bg-primary/60 dark:data-[status=active]:text-primary-foreground data-[status=active]:[&>svg]:text-current'
 
 function AuthenticatedLayout() {
 	return (
@@ -104,6 +109,16 @@ export function AppSidebar() {
 									<span>Vytvořit rezervaci</span>
 								</Button>
 							</SidebarMenuSubItem>
+							<SidebarMenuItem>
+								<SidebarMenuButton
+									tooltip="Týdenní přehled"
+									className={activeLinkClass}
+									render={<Link to="/dashboard" />}
+								>
+									<CalendarRangeIcon />
+									<span>Týdenní přehled</span>
+								</SidebarMenuButton>
+							</SidebarMenuItem>
 							<Collapsible defaultOpen className="group/collapsible">
 								<SidebarMenuItem>
 									<SidebarMenuButton
@@ -126,25 +141,42 @@ export function AppSidebar() {
 									<CollapsibleContent>
 										<SidebarMenuSub>
 											<SidebarMenuSubItem>
-												<SidebarMenuSubButton render={<Link to="/reservation" />}>
+												<SidebarMenuSubButton
+													className={activeLinkClass}
+													render={
+														<Link
+															to="/reservation"
+															activeOptions={{ exact: true, includeSearch: false }}
+														/>
+													}
+												>
 													<ListIcon />
 													<span>Přehled</span>
 												</SidebarMenuSubButton>
 											</SidebarMenuSubItem>
 											<SidebarMenuSubItem>
-												<SidebarMenuSubButton render={<Link to="/reservation/prep" />}>
+												<SidebarMenuSubButton
+													className={activeLinkClass}
+													render={<Link to="/reservation/prep" />}
+												>
 													<ClipboardCheckIcon />
 													<span>Příprava</span>
 												</SidebarMenuSubButton>
 											</SidebarMenuSubItem>
 											<SidebarMenuSubItem>
-												<SidebarMenuSubButton render={<Link to="/reservation/pick-up" />}>
+												<SidebarMenuSubButton
+													className={activeLinkClass}
+													render={<Link to="/reservation/pick-up" />}
+												>
 													<PackageCheckIcon />
 													<span>Výdej</span>
 												</SidebarMenuSubButton>
 											</SidebarMenuSubItem>
 											<SidebarMenuSubItem>
-												<SidebarMenuSubButton render={<Link to="/reservation/return" />}>
+												<SidebarMenuSubButton
+													className={activeLinkClass}
+													render={<Link to="/reservation/return" />}
+												>
 													<PackageOpenIcon />
 													<span>Vrácení</span>
 												</SidebarMenuSubButton>
@@ -176,31 +208,46 @@ export function AppSidebar() {
 									<CollapsibleContent>
 										<SidebarMenuSub>
 											<SidebarMenuSubItem>
-												<SidebarMenuSubButton render={<Link to="/equipment/ski" />}>
+												<SidebarMenuSubButton
+													className={activeLinkClass}
+													render={<Link to="/equipment/ski" />}
+												>
 													<MountainSnowIcon />
 													<span>Lyže</span>
 												</SidebarMenuSubButton>
 											</SidebarMenuSubItem>
 											<SidebarMenuSubItem>
-												<SidebarMenuSubButton render={<Link to="/equipment/ski-boot" />}>
+												<SidebarMenuSubButton
+													className={activeLinkClass}
+													render={<Link to="/equipment/ski-boot" />}
+												>
 													<Footprints />
 													<span>Lyžařské boty</span>
 												</SidebarMenuSubButton>
 											</SidebarMenuSubItem>
 											<SidebarMenuSubItem>
-												<SidebarMenuSubButton render={<Link to="/equipment/snowboard" />}>
+												<SidebarMenuSubButton
+													className={activeLinkClass}
+													render={<Link to="/equipment/snowboard" />}
+												>
 													<Snowflake />
 													<span>Snowboardy</span>
 												</SidebarMenuSubButton>
 											</SidebarMenuSubItem>
 											<SidebarMenuSubItem>
-												<SidebarMenuSubButton render={<Link to="/equipment/snowboard-boot" />}>
+												<SidebarMenuSubButton
+													className={activeLinkClass}
+													render={<Link to="/equipment/snowboard-boot" />}
+												>
 													<FootprintsIcon />
 													<span>Snowboardové boty</span>
 												</SidebarMenuSubButton>
 											</SidebarMenuSubItem>
 											<SidebarMenuSubItem>
-												<SidebarMenuSubButton render={<Link to="/equipment/helmet" />}>
+												<SidebarMenuSubButton
+													className={activeLinkClass}
+													render={<Link to="/equipment/helmet" />}
+												>
 													<HardHat />
 													<span>Helmy</span>
 												</SidebarMenuSubButton>

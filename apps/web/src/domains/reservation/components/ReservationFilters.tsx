@@ -64,7 +64,7 @@ export const ReservationFilters = ({
 			<PopoverContent align="start" className="flex flex-col gap-3 p-3">
 				{onStatusesChange && (
 					<div className="flex justify-between gap-4">
-						<Label htmlFor="status">Status</Label>
+						<Label htmlFor="status">Stav</Label>
 						<Select
 							id="status"
 							multiple

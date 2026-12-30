@@ -13,13 +13,14 @@ import { cn } from '@ski-blazek/ui/lib/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { startOfDay } from 'date-fns'
+import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import { EquipmentFlagBadges } from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
 import { EquipmentDetailActions } from '~/domains/equipment/_shared/components/EquipmentDetailActions'
 import { EQUIPMENT_TYPE_LABELS } from '~/domains/equipment/_shared/helpers/equipmentLabels'
 import { equipmentSize } from '~/domains/equipment/_shared/helpers/equipmentSize'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import { ReservationStatusBadge } from '~/domains/reservation/components/ReservationStatusBadge'
-import { formatDate, formatPhone, formatWeekdayRange } from '~/lib/format'
+import { formatDate, formatWeekdayRange } from '~/lib/format'
 import { trpc } from '~/lib/trpc'
 
 export const Route = createFileRoute('/_authenticated/equipment_/$equipmentId/')({
@@ -67,7 +68,7 @@ function RouteComponent() {
 							{EQUIPMENT_TYPE_LABELS[equipmentItem.type]}
 						</span>
 						{equipmentItem.retiredAt && (
-							<Badge variant="outline">Vyřazeno {formatDate(equipmentItem.retiredAt)}</Badge>
+							<Badge variant="outline">Archivováno {formatDate(equipmentItem.retiredAt)}</Badge>
 						)}
 					</div>
 					<EquipmentDetailActions equipmentItem={equipmentItem} />
@@ -149,8 +150,8 @@ function RouteComponent() {
 										<ReservationStatusBadge status={item.status} />
 									</TableCell>
 									<TableCell>{formatWeekdayRange(item.startDate, item.endDate)}</TableCell>
-									<TableCell className="tabular-nums">
-										{formatPhone(item.reservation.phoneNumber)}
+									<TableCell>
+										<PhoneNumber phone={item.reservation.phoneNumber} />
 									</TableCell>
 								</TableRow>
 							))

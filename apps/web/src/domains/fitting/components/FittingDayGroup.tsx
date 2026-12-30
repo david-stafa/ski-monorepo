@@ -4,6 +4,7 @@ import { format, isPast, parseISO } from 'date-fns'
 import { cs } from 'date-fns/locale'
 import { PlusCircleIcon } from 'lucide-react'
 import { ButtonLink } from '~/components/ui/button-link'
+import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import type { Fitting } from '../fitting.types'
 
 type FittingDayGroupProps = {
@@ -37,7 +38,9 @@ export const FittingDayGroup = ({ date, fittings, columnCount }: FittingDayGroup
 						{fitting.firstName} {fitting.lastName}
 					</TableCell>
 					<TableCell className="tabular-nums">{fitting.peopleCount}</TableCell>
-					<TableCell className="whitespace-nowrap tabular-nums">{fitting.phone}</TableCell>
+					<TableCell className="whitespace-nowrap">
+						<PhoneNumber phone={fitting.phone} />
+					</TableCell>
 					<TableCell>
 						<ButtonLink
 							size="sm"

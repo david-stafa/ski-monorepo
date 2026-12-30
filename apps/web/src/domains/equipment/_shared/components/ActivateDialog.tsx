@@ -43,7 +43,7 @@ export const ActivateDialog = ({
 				</DialogHeader>
 				{children}
 				<DialogFooter>
-					<DialogClose render={<Button variant="outline" />}>Zrušit</DialogClose>
+					<DialogClose render={<Button variant="outline" />}>Zpět</DialogClose>
 					<Button variant="default" onClick={handleActivate}>
 						<CirclePlusIcon className="size-4" />
 						Aktivovat

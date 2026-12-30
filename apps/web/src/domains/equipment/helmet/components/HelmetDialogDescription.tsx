@@ -1,5 +1,6 @@
 import { Separator } from '@ski-blazek/ui/components/separator'
 import { TypographySmall } from '@ski-blazek/ui/components/typography'
+import { colorLabel } from '../../_shared/helpers/colorOptions'
 import type { HelmetListItem } from '../helmet.types'
 import { formatCircumference, helmetSizeLabel } from '../helmetOptions'
 
@@ -18,7 +19,7 @@ export const HelmetDialogDescription = ({ defaultValues }: HelmetDialogDescripti
 					Obvod:{' '}
 					{formatCircumference(defaultValues.circumferenceMin, defaultValues.circumferenceMax)}
 				</TypographySmall>
-				<TypographySmall>Barva: {defaultValues.color}</TypographySmall>
+				<TypographySmall>Barva: {colorLabel(defaultValues.color)}</TypographySmall>
 				<TypographySmall>
 					Integrované brýle: {defaultValues.withIntegratedGoggles ? 'Ano' : 'Ne'}
 				</TypographySmall>
