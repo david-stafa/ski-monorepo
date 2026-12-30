@@ -25,6 +25,8 @@ export const getReservationForEdit = async ({
 				// a cancelled person is off the reservation and must not come back
 				// as an editable row
 				where: { status: { not: 'CANCELLED' } },
+				// id keeps two people with the same name in a fixed order
+				orderBy: [{ name: 'asc' }, { id: 'asc' }],
 				include: {
 					// likewise a cancelled item must not come back as a filled slot.
 					// The form needs the item's id and which slot it belongs in,
@@ -47,6 +49,7 @@ export const getReservationForEdit = async ({
 
 	return {
 		id: reservation.id,
+		updatedAt: reservation.updatedAt,
 		status: reservation.status,
 		name: reservation.name,
 		phoneNumber: reservation.phoneNumber,

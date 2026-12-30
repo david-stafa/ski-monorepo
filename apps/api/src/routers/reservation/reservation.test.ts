@@ -1067,6 +1067,25 @@ describe('update rules', () => {
 		expect(await isSkiAvailable(skiId, '2027-01-10', '2027-01-15')).toBe(true)
 	})
 
+	it('removing the first person cancels only them and frees their gear', async () => {
+		const firstSkiId = await createTestSki()
+		const secondSkiId = await createTestSki()
+		const id = await createTestReservation([{ SKI: firstSkiId }, { SKI: secondSkiId }])
+		const form = await caller.reservation.getForEdit({ id })
+
+		await caller.reservation.update({
+			...form,
+			people: form.people.filter((person) => person.name !== 'Person 1'),
+		})
+
+		const reservation = await caller.reservation.get({ id })
+		expect(reservation.status).toBe('BOOKED')
+		const statuses = reservation.people.map((person) => [person.name, person.status])
+		expect(Object.fromEntries(statuses)).toEqual({ 'Person 1': 'CANCELLED', 'Person 2': 'BOOKED' })
+		expect(await isSkiAvailable(firstSkiId, '2027-01-10', '2027-01-15')).toBe(true)
+		expect(await isSkiAvailable(secondSkiId, '2027-01-10', '2027-01-15')).toBe(false)
+	})
+
 	it('adding an item to a Picked up person rolls them and the reservation back to Booked', async () => {
 		const skiId = await createTestSki()
 		const boardId = await createTestSnowboard()
@@ -1114,5 +1133,70 @@ describe('update rules', () => {
 		const form = await caller.reservation.getForEdit({ id })
 
 		expect(form.people[0]?.slotStatuses).toEqual({ SKI: 'PICKED_UP', SKI_BOOT: 'BOOKED' })
+	})
+
+	it('the edit form lists people by name after a save', async () => {
+		const id = await createTestReservation([{}, {}])
+		const created = await caller.reservation.getForEdit({ id })
+		// Z before A, so the order the rows are stored in can't pass for sorted
+		const names = ['Zuzana', 'Adam']
+		await caller.reservation.update({
+			...created,
+			people: created.people.map((person, index) => ({ ...person, name: names[index] ?? '' })),
+		})
+
+		const form = await caller.reservation.getForEdit({ id })
+		expect(form.people.map((person) => person.name)).toEqual(['Adam', 'Zuzana'])
+	})
+})
+
+describe('two staff editing the same reservation', () => {
+	it('a save from a form opened before a colleague saved is refused, changing nothing', async () => {
+		const id = await createTestReservation([{}])
+		const openedForm = await caller.reservation.getForEdit({ id })
+		await caller.reservation.update({ ...openedForm, phoneNumber: '777000000' })
+		const saved = await caller.reservation.getForEdit({ id })
+
+		await expect(
+			caller.reservation.update({ ...openedForm, note: 'Přijdou později' })
+		).rejects.toMatchObject({
+			code: 'CONFLICT',
+			message: 'Rezervaci mezitím změnil někdo jiný. Obnovte stránku a zkuste to znovu.',
+		})
+
+		expect(await caller.reservation.getForEdit({ id })).toEqual(saved)
+	})
+
+	it('a person a colleague added meanwhile stays, and so does their gear', async () => {
+		const ski = await createTestSki()
+		const id = await createTestReservation([{}])
+		const openedForm = await caller.reservation.getForEdit({ id })
+		const [person] = openedForm.people
+		if (!person) throw new Error('The reservation has no person')
+		await caller.reservation.update({
+			...openedForm,
+			people: [
+				person,
+				{ ...person, id: undefined, name: 'Added', equipment: { ...person.equipment, SKI: ski } },
+			],
+		})
+
+		await expect(
+			caller.reservation.update({ ...openedForm, note: 'Přijdou později' })
+		).rejects.toMatchObject({ code: 'CONFLICT' })
+
+		const form = await caller.reservation.getForEdit({ id })
+		expect(form.people.find(({ name }) => name === 'Added')?.equipment.SKI).toBe(ski)
+		expect(await isSkiAvailable(ski, '2027-01-10', '2027-01-15')).toBe(false)
+	})
+
+	it('saving twice in a row works when the form is opened again in between', async () => {
+		const id = await createTestReservation([{}])
+		const first = await caller.reservation.getForEdit({ id })
+		await caller.reservation.update({ ...first, note: 'První' })
+		const second = await caller.reservation.getForEdit({ id })
+		await caller.reservation.update({ ...second, note: 'Druhá' })
+
+		expect((await caller.reservation.getForEdit({ id })).note).toBe('Druhá')
 	})
 })

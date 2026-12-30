@@ -15,7 +15,7 @@ export const EditSnowboardDialog = ({
 	defaultValues,
 }: EditSnowboardDialogProps) => {
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
+		<Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
 			<DialogContent className={equipmentDialogClassName}>
 				<DialogHeader>
 					<DialogTitle>Upravit snowboard</DialogTitle>
