@@ -47,15 +47,19 @@ export const formatPhone = (phone: string): string => {
 	return `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`
 }
 
+// Nine digits, with or without the prefix, that aren't part of a longer number
+const CZECH_NUMBER = /(?<!\d)(?:(?:\+|00)?420[\s.-]*)?((?:\d[\s.-]*){9})(?!\d)/
+
 /**
- * The link that opens the phone's dialer.
+ * The link that opens the phone's dialer. When the field holds more than one
+ * number, it calls the first.
  *
  * @example
  * phoneHref('602 111 555') // 'tel:+420602111555'
- * phoneHref('+49 151 23456789') // 'tel:+4915123456789'
+ * phoneHref('602 111 555, 603 222 666') // 'tel:+420602111555'
  */
 export const phoneHref = (phone: string): string => {
-	const local = czechDigits(phone)
+	const local = phone.match(CZECH_NUMBER)?.[1]?.replace(/\D/g, '')
 	return local ? `tel:+420${local}` : `tel:${phone.replace(/[^\d+]/g, '')}`
 }
 
