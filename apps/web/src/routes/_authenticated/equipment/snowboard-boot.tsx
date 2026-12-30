@@ -20,8 +20,10 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { CompactList } from '~/components/ui/CompactRow'
 import { ListPanel } from '~/components/ui/ListPanel'
 import type { SortColumn } from '~/components/ui/SortField'
+import { AddEquipmentButton } from '~/domains/equipment/_shared/components/AddEquipmentButton'
 import { EquipmentPropertyTags } from '~/domains/equipment/_shared/components/badges/EquipmentPropertyTags'
 import { IdentityTag } from '~/domains/equipment/_shared/components/badges/IdentityTag'
+import { EquipmentActions } from '~/domains/equipment/_shared/components/EquipmentActions'
 import { EquipmentCompactRow } from '~/domains/equipment/_shared/components/EquipmentCompactRow'
 import { EquipmentHeader } from '~/domains/equipment/_shared/components/EquipmentHeader'
 import { EquipmentLink } from '~/domains/equipment/_shared/components/EquipmentLink'
@@ -38,8 +40,6 @@ import {
 	SORT_BY_MODEL,
 } from '~/domains/equipment/_shared/helpers/equipmentSort'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
-import { AddSnowboardBootButton } from '~/domains/equipment/snowboardBoot/components/AddSnowboardBootButton'
-import { SnowboardBootActions } from '~/domains/equipment/snowboardBoot/components/SnowboardBootActions'
 import { useFilters } from '~/hooks/useFilter'
 import { trpc } from '~/lib/trpc'
 
@@ -87,7 +87,7 @@ function RouteComponent() {
 			<EquipmentHeader
 				label={isMobile ? 'Snowb. boty' : 'Snowboardové boty'}
 				type={EquipmentItemType.SNOWBOARD_BOOT}
-				addButton={<AddSnowboardBootButton />}
+				addButton={<AddEquipmentButton type={EquipmentItemType.SNOWBOARD_BOOT} />}
 				sortColumns={SORT_COLUMNS}
 				filters={filters}
 				setFilters={setFilters}
@@ -127,7 +127,11 @@ function RouteComponent() {
 										fallback={null}
 									/>
 								}
-								actions={<SnowboardBootActions defaultValues={item} />}
+								actions={
+									<EquipmentActions
+										equipment={{ type: EquipmentItemType.SNOWBOARD_BOOT, row: item }}
+									/>
+								}
 								isInventory={isInventory}
 								lastCheckedAt={item.equipmentItem.lastCheckedAt}
 							/>
@@ -206,7 +210,9 @@ function RouteComponent() {
 										// its menu and dialogs, not a click on the row
 										onClick={(event) => event.stopPropagation()}
 									>
-										<SnowboardBootActions defaultValues={item} />
+										<EquipmentActions
+											equipment={{ type: EquipmentItemType.SNOWBOARD_BOOT, row: item }}
+										/>
 									</TableCell>
 									<TableCell>
 										<EquipmentLink equipmentItemId={item.equipmentItemId}>

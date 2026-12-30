@@ -18,53 +18,36 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import type { trpc } from '~/lib/trpc'
-import { ActivateHelmetDialog } from '../../helmet/components/ActivateHelmetDialog'
-import { DeleteHelmetDialog } from '../../helmet/components/DeleteHelmetDialog'
-import { EditHelmetDialog } from '../../helmet/components/EditHelmetDialog'
-import { RetireHelmetDialog } from '../../helmet/components/RetireHelmetDialog'
-import { ActivateSkiDialog } from '../../ski/components/ActivateSkiDialog'
-import { DeleteSkiDialog } from '../../ski/components/DeleteSkiDialog'
-import { EditSkiDialog } from '../../ski/components/EditSkiDialog'
-import { RetireSkiDialog } from '../../ski/components/RetireSkiDialog'
-import { ActivateSkiBootDialog } from '../../skiBoot/components/ActivateSkiBootDialog'
-import { DeleteSkiBootDialog } from '../../skiBoot/components/DeleteSkiBootDialog'
-import { EditSkiBootDialog } from '../../skiBoot/components/EditSkiBootDialog'
-import { RetireSkiBootDialog } from '../../skiBoot/components/RetireSkiBootDialog'
-import { ActivateSnowboardDialog } from '../../snowboard/components/ActivateSnowboardDialog'
-import { DeleteSnowboardDialog } from '../../snowboard/components/DeleteSnowboardDialog'
-import { EditSnowboardDialog } from '../../snowboard/components/EditSnowboardDialog'
-import { RetireSnowboardDialog } from '../../snowboard/components/RetireSnowboardDialog'
-import { ActivateSnowboardBootDialog } from '../../snowboardBoot/components/ActivateSnowboardBootDialog'
-import { DeleteSnowboardBootDialog } from '../../snowboardBoot/components/DeleteSnowboardBootDialog'
-import { EditSnowboardBootDialog } from '../../snowboardBoot/components/EditSnowboardBootDialog'
-import { RetireSnowboardBootDialog } from '../../snowboardBoot/components/RetireSnowboardBootDialog'
 import { EQUIPMENT_LISTS } from '../helpers/equipmentLists'
+import type { EquipmentRow } from '../types'
+import { type EquipmentDialog, EquipmentDialogs } from './EquipmentDialogs'
 
 type EquipmentItem = inferOutput<
 	typeof trpc.equipment.equipmentItem.findReservations
 >['equipmentItem']
 
-type Dialog = 'edit' | 'retire' | 'activate' | 'delete'
+/** The dialogs take a list row: the detail row with its equipment item. */
+const toEquipmentRow = (equipmentItem: EquipmentItem): EquipmentRow | null => {
+	const { ski, skiBoot, snowboard, snowboardBoot, helmet } = equipmentItem
+
+	if (ski) return { type: 'SKI', row: { ...ski, equipmentItem } }
+	if (skiBoot) return { type: 'SKI_BOOT', row: { ...skiBoot, equipmentItem } }
+	if (snowboard) return { type: 'SNOWBOARD', row: { ...snowboard, equipmentItem } }
+	if (snowboardBoot) return { type: 'SNOWBOARD_BOOT', row: { ...snowboardBoot, equipmentItem } }
+	if (helmet) return { type: 'HELMET', row: { ...helmet, equipmentItem } }
+	return null
+}
 
 /**
  * The equipment detail's actions: "Upravit" up front, the rest in the "⋯"
  * menu, the same ones and the same dialogs as the row menu in the list.
  */
 export const EquipmentDetailActions = ({ equipmentItem }: { equipmentItem: EquipmentItem }) => {
-	const [openDialog, setOpenDialog] = useState<Dialog | null>(null)
+	const [openDialog, setOpenDialog] = useState<EquipmentDialog | null>(null)
 	const isMobile = useIsMobile()
 	const navigate = useNavigate()
 
-	const isRetired = Boolean(equipmentItem.retiredAt)
-	const dialogProps = (dialog: Dialog) => ({
-		open: openDialog === dialog,
-		onOpenChange: (open: boolean) => setOpenDialog(open ? dialog : null),
-	})
-	// The item is gone, so its detail page would only show "not found"
-	const onDeleted = () => navigate({ to: EQUIPMENT_LISTS[equipmentItem.type].to })
-
-	// The list's dialogs take a list row: the detail row with its equipment item
-	const { ski, skiBoot, snowboard, snowboardBoot, helmet } = equipmentItem
+	const equipment = toEquipmentRow(equipmentItem)
 
 	return (
 		<div className="flex shrink-0 gap-2">
@@ -85,7 +68,7 @@ export const EquipmentDetailActions = ({ equipmentItem }: { equipmentItem: Equip
 					<EllipsisVerticalIcon />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-auto">
-					{isRetired ? (
+					{equipmentItem.retiredAt ? (
 						<DropdownMenuItem onClick={() => setOpenDialog('activate')}>
 							<CirclePlusIcon />
 							Aktivovat
@@ -104,93 +87,14 @@ export const EquipmentDetailActions = ({ equipmentItem }: { equipmentItem: Equip
 				</DropdownMenuContent>
 			</DropdownMenu>
 
-			{/*  Outside the menu, so closing the menu doesn't unmount the dialogs  */}
-			{ski && (
-				<>
-					<EditSkiDialog {...dialogProps('edit')} defaultValues={ski} />
-					<RetireSkiDialog {...dialogProps('retire')} defaultValues={{ ...ski, equipmentItem }} />
-					<ActivateSkiDialog
-						{...dialogProps('activate')}
-						defaultValues={{ ...ski, equipmentItem }}
-					/>
-					<DeleteSkiDialog
-						{...dialogProps('delete')}
-						defaultValues={{ ...ski, equipmentItem }}
-						onDeleted={onDeleted}
-					/>
-				</>
-			)}
-			{skiBoot && (
-				<>
-					<EditSkiBootDialog {...dialogProps('edit')} defaultValues={skiBoot} />
-					<RetireSkiBootDialog
-						{...dialogProps('retire')}
-						defaultValues={{ ...skiBoot, equipmentItem }}
-					/>
-					<ActivateSkiBootDialog
-						{...dialogProps('activate')}
-						defaultValues={{ ...skiBoot, equipmentItem }}
-					/>
-					<DeleteSkiBootDialog
-						{...dialogProps('delete')}
-						defaultValues={{ ...skiBoot, equipmentItem }}
-						onDeleted={onDeleted}
-					/>
-				</>
-			)}
-			{snowboard && (
-				<>
-					<EditSnowboardDialog {...dialogProps('edit')} defaultValues={snowboard} />
-					<RetireSnowboardDialog
-						{...dialogProps('retire')}
-						defaultValues={{ ...snowboard, equipmentItem }}
-					/>
-					<ActivateSnowboardDialog
-						{...dialogProps('activate')}
-						defaultValues={{ ...snowboard, equipmentItem }}
-					/>
-					<DeleteSnowboardDialog
-						{...dialogProps('delete')}
-						defaultValues={{ ...snowboard, equipmentItem }}
-						onDeleted={onDeleted}
-					/>
-				</>
-			)}
-			{snowboardBoot && (
-				<>
-					<EditSnowboardBootDialog {...dialogProps('edit')} defaultValues={snowboardBoot} />
-					<RetireSnowboardBootDialog
-						{...dialogProps('retire')}
-						defaultValues={{ ...snowboardBoot, equipmentItem }}
-					/>
-					<ActivateSnowboardBootDialog
-						{...dialogProps('activate')}
-						defaultValues={{ ...snowboardBoot, equipmentItem }}
-					/>
-					<DeleteSnowboardBootDialog
-						{...dialogProps('delete')}
-						defaultValues={{ ...snowboardBoot, equipmentItem }}
-						onDeleted={onDeleted}
-					/>
-				</>
-			)}
-			{helmet && (
-				<>
-					<EditHelmetDialog {...dialogProps('edit')} defaultValues={helmet} />
-					<RetireHelmetDialog
-						{...dialogProps('retire')}
-						defaultValues={{ ...helmet, equipmentItem }}
-					/>
-					<ActivateHelmetDialog
-						{...dialogProps('activate')}
-						defaultValues={{ ...helmet, equipmentItem }}
-					/>
-					<DeleteHelmetDialog
-						{...dialogProps('delete')}
-						defaultValues={{ ...helmet, equipmentItem }}
-						onDeleted={onDeleted}
-					/>
-				</>
+			{equipment && (
+				<EquipmentDialogs
+					equipment={equipment}
+					openDialog={openDialog}
+					setOpenDialog={setOpenDialog}
+					// The item is gone, so its detail page would only show "not found"
+					onDeleted={() => navigate({ to: EQUIPMENT_LISTS[equipmentItem.type].to })}
+				/>
 			)}
 		</div>
 	)

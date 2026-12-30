@@ -10,7 +10,7 @@ import {
 import { colorOptions } from '../../_shared/helpers/colorOptions'
 import { formatArticleNumber } from '../../_shared/helpers/formatArticleNumber'
 import { adultGenderOptions, kidsGenderOptions } from '../../_shared/helpers/genderOptions'
-import type { SkiBootFormValues } from '../skiBoot.types'
+import type { SkiBootListItem } from '../skiBoot.types'
 import { skiBootBrandOptions, skiBootLengthOptions } from '../skiBootOptions'
 import { useCreateSkiBoot, useUpdateSkiBoot } from '../skiBootQueries'
 
@@ -19,7 +19,7 @@ import { useCreateSkiBoot, useUpdateSkiBoot } from '../skiBootQueries'
 type FormType = Omit<CreateSkiBootInput, 'length'> & { length: number | null }
 type SkiBootFormProps = {
 	close: () => void
-	defaultValues?: SkiBootFormValues
+	defaultValues?: SkiBootListItem
 }
 
 export const SkiBootForm = ({ close, defaultValues }: SkiBootFormProps) => {

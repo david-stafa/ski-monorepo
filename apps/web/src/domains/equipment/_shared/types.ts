@@ -1,4 +1,9 @@
 import type { Outputs } from '~/lib/trpc'
+import type { HelmetListItem } from '../helmet/helmet.types'
+import type { SkiListItem } from '../ski/ski.types'
+import type { SkiBootListItem } from '../skiBoot/skiBoot.types'
+import type { SnowboardListItem } from '../snowboard/snowboard.types'
+import type { SnowboardBootListItem } from '../snowboardBoot/snowboardBoot.types'
 
 export type AvailableItem = Outputs['equipment']['equipmentItem']['findAvailable'][number]
 
@@ -13,3 +18,11 @@ export type SnowboardDetail = NonNullable<AvailableItem['snowboard']>
 export type SkiBootDetail = NonNullable<AvailableItem['skiBoot']>
 export type SnowboardBootDetail = NonNullable<AvailableItem['snowboardBoot']>
 export type HelmetDetail = NonNullable<AvailableItem['helmet']>
+
+/** A row of any equipment list. Checking `type` tells TypeScript which one. */
+export type EquipmentRow =
+	| { type: 'SKI'; row: SkiListItem }
+	| { type: 'SKI_BOOT'; row: SkiBootListItem }
+	| { type: 'SNOWBOARD'; row: SnowboardListItem }
+	| { type: 'SNOWBOARD_BOOT'; row: SnowboardBootListItem }
+	| { type: 'HELMET'; row: HelmetListItem }

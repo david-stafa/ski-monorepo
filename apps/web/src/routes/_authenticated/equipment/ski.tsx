@@ -16,8 +16,10 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { CompactList } from '~/components/ui/CompactRow'
 import { ListPanel } from '~/components/ui/ListPanel'
 import type { SortColumn } from '~/components/ui/SortField'
+import { AddEquipmentButton } from '~/domains/equipment/_shared/components/AddEquipmentButton'
 import { EquipmentPropertyTags } from '~/domains/equipment/_shared/components/badges/EquipmentPropertyTags'
 import { IdentityTag } from '~/domains/equipment/_shared/components/badges/IdentityTag'
+import { EquipmentActions } from '~/domains/equipment/_shared/components/EquipmentActions'
 import { EquipmentCompactRow } from '~/domains/equipment/_shared/components/EquipmentCompactRow'
 import { EquipmentHeader } from '~/domains/equipment/_shared/components/EquipmentHeader'
 import { EquipmentLink } from '~/domains/equipment/_shared/components/EquipmentLink'
@@ -32,8 +34,6 @@ import {
 	SORT_BY_LENGTH,
 	SORT_BY_MODEL,
 } from '~/domains/equipment/_shared/helpers/equipmentSort'
-import { AddSkiButton } from '~/domains/equipment/ski/components/AddSkiButton'
-import { SkiActions } from '~/domains/equipment/ski/components/SkiActions'
 import { useFilters } from '~/hooks/useFilter'
 import { trpc } from '~/lib/trpc'
 
@@ -78,7 +78,7 @@ function RouteComponent() {
 			<EquipmentHeader
 				label="Lyže"
 				type={EquipmentItemType.SKI}
-				addButton={<AddSkiButton />}
+				addButton={<AddEquipmentButton type={EquipmentItemType.SKI} />}
 				sortColumns={SORT_COLUMNS}
 				filters={filters}
 				setFilters={setFilters}
@@ -114,7 +114,9 @@ function RouteComponent() {
 										fallback={null}
 									/>
 								}
-								actions={<SkiActions defaultValues={item} />}
+								actions={
+									<EquipmentActions equipment={{ type: EquipmentItemType.SKI, row: item }} />
+								}
 								isInventory={isInventory}
 								lastCheckedAt={item.equipmentItem.lastCheckedAt}
 							/>
@@ -187,7 +189,7 @@ function RouteComponent() {
 										// its menu and dialogs, not a click on the row
 										onClick={(event) => event.stopPropagation()}
 									>
-										<SkiActions defaultValues={item} />
+										<EquipmentActions equipment={{ type: EquipmentItemType.SKI, row: item }} />
 									</TableCell>
 									<TableCell>
 										<EquipmentLink equipmentItemId={item.equipmentItemId}>

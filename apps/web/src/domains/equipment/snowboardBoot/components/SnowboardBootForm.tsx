@@ -12,7 +12,7 @@ import {
 } from '../../_shared/components/EquipmentForm'
 import { formatArticleNumber } from '../../_shared/helpers/formatArticleNumber'
 import { adultGenderOptions, kidsGenderOptions } from '../../_shared/helpers/genderOptions'
-import type { SnowboardBootFormValues } from '../snowboardBoot.types'
+import type { SnowboardBootListItem } from '../snowboardBoot.types'
 import { snowboardBootBrandOptions, snowboardBootLengthOptions } from '../snowboardBootOptions'
 import { useCreateSnowboardBoot, useUpdateSnowboardBoot } from '../snowboardBootQueries'
 
@@ -21,7 +21,7 @@ import { useCreateSnowboardBoot, useUpdateSnowboardBoot } from '../snowboardBoot
 type FormType = Omit<CreateSnowboardBootInput, 'length'> & { length: number | null }
 type SnowboardBootFormProps = {
 	close: () => void
-	defaultValues?: SnowboardBootFormValues
+	defaultValues?: SnowboardBootListItem
 }
 
 export const SnowboardBootForm = ({ close, defaultValues }: SnowboardBootFormProps) => {
