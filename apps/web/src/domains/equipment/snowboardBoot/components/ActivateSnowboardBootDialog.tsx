@@ -21,8 +21,9 @@ export const ActivateSnowboardBootDialog = ({
 		<ActivateDialog
 			open={open}
 			onOpenChange={onOpenChange}
-			title="Opravdu chcete aktivovat tuto snowboardovou botu?"
-			description="Tato akce vrátí snowboardovou botu do aktivního seznamu (bude ji možné rezervovat). Tato akce je vratná."
+			title="Aktivovat tyto snowboardové boty?"
+			description="Znovu je půjde rezervovat."
+			confirmLabel="Aktivovat boty"
 			onActivate={() => activateSnowboardBoot.mutate({ id: defaultValues.equipmentItemId })}
 		>
 			<SnowboardBootDialogDescription defaultValues={defaultValues} />

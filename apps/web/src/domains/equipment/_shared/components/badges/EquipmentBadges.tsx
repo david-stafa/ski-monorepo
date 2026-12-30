@@ -15,6 +15,9 @@ import { LengthBadge } from './LengthBadge'
 import { OldBadge } from './OldBadge'
 import { VipBadge } from './VipBadge'
 
+/** The API's list rows come without these two. */
+type WithoutTimestamps<T> = Omit<T, 'createdAt' | 'updatedAt'>
+
 /** A detail row is missing, which the app cannot produce — see below. */
 const ArticleOnly = ({ article }: { article: string }) => (
 	<span className="tabular-nums">{article}</span>
@@ -46,12 +49,9 @@ export const EquipmentItemBadges = ({ item }: { item: AvailableItem }) => {
 	}
 }
 
-/** Set where the size already stands on its own, like in the detail header. */
-type HideSizeProp = { hideSize?: boolean }
-
-export const SkiBadges = ({ ski, hideSize }: { ski: SkiDetail } & HideSizeProp) => (
+/** No length: it leads the row or the title these badges sit in. */
+export const SkiBadges = ({ ski }: { ski: WithoutTimestamps<SkiDetail> }) => (
 	<div className="flex flex-row gap-1">
-		{!hideSize && <LengthBadge length={ski.length} />}
 		{ski.isKids && ski.length >= 140 && <KidsBadge />}
 		{ski.gender === 'FEMALE' && (
 			<GenderBadge gender="FEMALE" isKid={ski.isKids || ski.length < 140} />
@@ -61,19 +61,24 @@ export const SkiBadges = ({ ski, hideSize }: { ski: SkiDetail } & HideSizeProp) 
 	</div>
 )
 
+/** No length, as in `SkiBadges`. */
 export const SnowboardBadges = ({
 	snowboard,
-	hideSize,
 }: {
-	snowboard: SnowboardDetail
-} & HideSizeProp) => (
+	snowboard: WithoutTimestamps<SnowboardDetail>
+}) => (
 	<div className="flex flex-row gap-1">
-		{!hideSize && <LengthBadge length={snowboard.length} />}
 		{snowboard.gender === 'FEMALE' && <GenderBadge gender="FEMALE" />}
 	</div>
 )
 
-export const SkiBootBadges = ({ boot, hideSize }: { boot: SkiBootDetail } & HideSizeProp) => (
+/** Set where the size already stands on its own, like in the detail header. */
+type HideSizeProp = { hideSize?: boolean }
+
+export const SkiBootBadges = ({
+	boot,
+	hideSize,
+}: { boot: WithoutTimestamps<SkiBootDetail> } & HideSizeProp) => (
 	<div className="flex flex-row gap-1">
 		{!hideSize && <LengthBadge length={boot.length} unit="mp" />}
 		{boot.isKids && <KidsBadge />}
@@ -85,7 +90,7 @@ export const SnowboardBootBadges = ({
 	boot,
 	hideSize,
 }: {
-	boot: SnowboardBootDetail
+	boot: WithoutTimestamps<SnowboardBootDetail>
 } & HideSizeProp) => (
 	<div className="flex flex-row gap-1">
 		{!hideSize && <LengthBadge length={boot.length} unit="mp" />}
@@ -99,7 +104,7 @@ export const HelmetBadges = ({
 	helmet,
 	hideSize,
 }: {
-	helmet: HelmetDetail
+	helmet: WithoutTimestamps<HelmetDetail>
 } & HideSizeProp) => {
 	// Both are optional until stocktaking fills them in, so the badge only
 	// appears once the whole range is known.
@@ -123,10 +128,8 @@ export const HelmetBadges = ({
 
 /** Everything but the size, which `equipmentSize` shows on its own. */
 export const EquipmentFlagBadges = ({ item }: { item: AvailableItem }) => {
-	if (item.ski) return <SkiBadges ski={item.ski} hideSize />
-	if (item.snowboard) {
-		return <SnowboardBadges snowboard={item.snowboard} hideSize />
-	}
+	if (item.ski) return <SkiBadges ski={item.ski} />
+	if (item.snowboard) return <SnowboardBadges snowboard={item.snowboard} />
 	if (item.skiBoot) return <SkiBootBadges boot={item.skiBoot} hideSize />
 	if (item.snowboardBoot) {
 		return <SnowboardBootBadges boot={item.snowboardBoot} hideSize />

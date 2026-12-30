@@ -26,6 +26,8 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
 	return (
 		<DialogPrimitive.Backdrop
+			// a question asked from the drawer needs its own backdrop to stand out
+			forceRender
 			data-slot="dialog-overlay"
 			className={cn(
 				'fixed inset-0 isolate z-50 bg-black/30 duration-100 supports-backdrop-filter:backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
@@ -50,7 +52,7 @@ function DialogContent({
 			<DialogPrimitive.Popup
 				data-slot="dialog-content"
 				className={cn(
-					'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-4xl bg-popover p-6 text-sm text-popover-foreground shadow-xl ring-1 ring-foreground/5 duration-100 outline-none sm:max-w-md dark:ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+					'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4.5 overflow-y-auto rounded-[20px] bg-popover p-5.5 text-sm text-popover-foreground shadow-xl ring-1 ring-foreground/5 duration-100 outline-none sm:max-w-md dark:ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
 					className
 				)}
 				{...props}
@@ -62,7 +64,7 @@ function DialogContent({
 						render={
 							<Button
 								variant="ghost"
-								className="absolute top-4 right-4 bg-secondary"
+								className="absolute top-3.5 right-3.5 bg-secondary"
 								size="icon-sm"
 							/>
 						}
@@ -78,7 +80,7 @@ function DialogContent({
 
 function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
 	return (
-		<div data-slot="dialog-header" className={cn('flex flex-col gap-1.5', className)} {...props} />
+		<div data-slot="dialog-header" className={cn('flex flex-col gap-1', className)} {...props} />
 	)
 }
 
@@ -108,7 +110,11 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
 	return (
 		<DialogPrimitive.Title
 			data-slot="dialog-title"
-			className={cn('font-heading text-base leading-none font-medium', className)}
+			className={cn(
+				// room for the close button
+				'pr-9 font-heading text-base leading-snug font-semibold wrap-break-word',
+				className
+			)}
 			{...props}
 		/>
 	)

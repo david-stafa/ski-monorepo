@@ -1,15 +1,19 @@
 import { EquipmentItemType } from '@ski-blazek/db/browser'
 import { useMutation } from '@tanstack/react-query'
 import type { TRPCQueryKeyWithoutPrefix } from '@trpc/tanstack-react-query'
+import { itemsWord } from '~/lib/format'
 import { notifyError, notifySuccess } from '~/lib/notify'
 import { queryClient, trpc } from '~/lib/trpc'
 
-type EquipmentAction = 'delete' | 'retire' | 'unretire' | 'archiveUnchecked'
+type EquipmentAction = 'delete' | 'retire' | 'unretire'
 
 interface EquipmentMeta {
 	/** List query to invalidate after a mutation for this equipment type. */
 	invalidate: TRPCQueryKeyWithoutPrefix
-	messages: Record<EquipmentAction, { success: string; error: string }>
+	messages: Record<EquipmentAction, { success: string; error: string }> & {
+		/** Its success toast says how many, not what. */
+		archiveUnchecked: { error: string }
+	}
 	/**
 	 * Ticking a row during the stock check saves in the background and has no
 	 * success toast — a toast per row would bury the screen — so only the
@@ -28,111 +32,96 @@ const EQUIPMENT_META: Record<EquipmentItemType, EquipmentMeta> = {
 		invalidate: trpc.equipment.ski.list.pathKey(),
 		messages: {
 			delete: {
-				success: 'Lyže byly úspěšně smazány.',
-				error: 'Nepodařilo se smazat lyže.',
+				success: 'Lyže smazány',
+				error: 'Lyže se nepodařilo smazat',
 			},
 			retire: {
-				success: 'Lyže byly úspěšně archivovány.',
-				error: 'Nepodařilo se archivovat lyže.',
+				success: 'Lyže archivovány',
+				error: 'Lyže se nepodařilo archivovat',
 			},
 			unretire: {
-				success: 'Lyže byly úspěšně aktivovány.',
-				error: 'Nepodařilo se aktivovat lyže.',
+				success: 'Lyže aktivovány',
+				error: 'Lyže se nepodařilo aktivovat',
 			},
-			archiveUnchecked: {
-				success: 'Nezkontrolované lyže byly archivovány.',
-				error: 'Nepodařilo se archivovat nezkontrolované lyže.',
-			},
+			archiveUnchecked: { error: 'Nezkontrolované lyže se nepodařilo archivovat' },
 		},
-		checkError: 'Nepodařilo se změnit stav kontroly lyží.',
+		checkError: 'Stav kontroly lyží se nepodařilo změnit',
 	},
 	[EquipmentItemType.SKI_BOOT]: {
 		invalidate: trpc.equipment.skiBoot.list.pathKey(),
 		messages: {
 			delete: {
-				success: 'Lyžařské boty byly úspěšně smazány.',
-				error: 'Nepodařilo se smazat lyžařské boty.',
+				success: 'Lyžařské boty smazány',
+				error: 'Lyžařské boty se nepodařilo smazat',
 			},
 			retire: {
-				success: 'Lyžařské boty byly úspěšně archivovány.',
-				error: 'Nepodařilo se archivovat lyžařské boty.',
+				success: 'Lyžařské boty archivovány',
+				error: 'Lyžařské boty se nepodařilo archivovat',
 			},
 			unretire: {
-				success: 'Lyžařské boty byly úspěšně aktivovány.',
-				error: 'Nepodařilo se aktivovat lyžařské boty.',
+				success: 'Lyžařské boty aktivovány',
+				error: 'Lyžařské boty se nepodařilo aktivovat',
 			},
-			archiveUnchecked: {
-				success: 'Nezkontrolované lyžařské boty byly archivovány.',
-				error: 'Nepodařilo se archivovat nezkontrolované lyžařské boty.',
-			},
+			archiveUnchecked: { error: 'Nezkontrolované lyžařské boty se nepodařilo archivovat' },
 		},
-		checkError: 'Nepodařilo se změnit stav kontroly lyžařských bot.',
+		checkError: 'Stav kontroly lyžařských bot se nepodařilo změnit',
 	},
 	[EquipmentItemType.SNOWBOARD]: {
 		invalidate: trpc.equipment.snowboard.list.pathKey(),
 		messages: {
 			delete: {
-				success: 'Snowboard byl úspěšně smazán.',
-				error: 'Nepodařilo se smazat snowboard.',
+				success: 'Snowboard smazán',
+				error: 'Snowboard se nepodařilo smazat',
 			},
 			retire: {
-				success: 'Snowboard byl úspěšně archivován.',
-				error: 'Nepodařilo se archivovat snowboard.',
+				success: 'Snowboard archivován',
+				error: 'Snowboard se nepodařilo archivovat',
 			},
 			unretire: {
-				success: 'Snowboard byl úspěšně aktivován.',
-				error: 'Nepodařilo se aktivovat snowboard.',
+				success: 'Snowboard aktivován',
+				error: 'Snowboard se nepodařilo aktivovat',
 			},
-			archiveUnchecked: {
-				success: 'Nezkontrolované snowboardy byly archivovány.',
-				error: 'Nepodařilo se archivovat nezkontrolované snowboardy.',
-			},
+			archiveUnchecked: { error: 'Nezkontrolované snowboardy se nepodařilo archivovat' },
 		},
-		checkError: 'Nepodařilo se změnit stav kontroly snowboardu.',
+		checkError: 'Stav kontroly snowboardu se nepodařilo změnit',
 	},
 	[EquipmentItemType.SNOWBOARD_BOOT]: {
 		invalidate: trpc.equipment.snowboardBoot.list.pathKey(),
 		messages: {
 			delete: {
-				success: 'Snowboardové boty byly úspěšně smazány.',
-				error: 'Nepodařilo se smazat snowboardové boty.',
+				success: 'Snowboardové boty smazány',
+				error: 'Snowboardové boty se nepodařilo smazat',
 			},
 			retire: {
-				success: 'Snowboardové boty byly úspěšně archivovány.',
-				error: 'Nepodařilo se archivovat snowboardové boty.',
+				success: 'Snowboardové boty archivovány',
+				error: 'Snowboardové boty se nepodařilo archivovat',
 			},
 			unretire: {
-				success: 'Snowboardové boty byly úspěšně aktivovány.',
-				error: 'Nepodařilo se aktivovat snowboardové boty.',
+				success: 'Snowboardové boty aktivovány',
+				error: 'Snowboardové boty se nepodařilo aktivovat',
 			},
-			archiveUnchecked: {
-				success: 'Nezkontrolované snowboardové boty byly archivovány.',
-				error: 'Nepodařilo se archivovat nezkontrolované snowboardové boty.',
-			},
+			archiveUnchecked: { error: 'Nezkontrolované snowboardové boty se nepodařilo archivovat' },
 		},
-		checkError: 'Nepodařilo se změnit stav kontroly snowboardových bot.',
+		checkError: 'Stav kontroly snowboardových bot se nepodařilo změnit',
 	},
 	[EquipmentItemType.HELMET]: {
 		invalidate: trpc.equipment.helmet.list.pathKey(),
 		messages: {
 			delete: {
-				success: 'Helma byla úspěšně smazána.',
-				error: 'Nepodařilo se smazat helmu.',
+				success: 'Helma smazána',
+				error: 'Helmu se nepodařilo smazat',
 			},
 			retire: {
-				success: 'Helma byla úspěšně archivována.',
-				error: 'Nepodařilo se archivovat helmu.',
+				success: 'Helma archivována',
+				error: 'Helmu se nepodařilo archivovat',
 			},
 			unretire: {
-				success: 'Helma byla úspěšně aktivována.',
-				error: 'Nepodařilo se aktivovat helmu.',
+				success: 'Helma aktivována',
+				error: 'Helmu se nepodařilo aktivovat',
 			},
-			archiveUnchecked: {
-				success: 'Nezkontrolované helmy byly archivovány.',
-				error: 'Nepodařilo se archivovat nezkontrolované helmy.',
-			},
+			archiveUnchecked: { error: 'Nezkontrolované helmy se nepodařilo archivovat' },
 		},
-		checkError: 'Nepodařilo se změnit stav kontroly helmy.',
+		checkError: 'Stav kontroly helmy se nepodařilo změnit',
 	},
 }
 
@@ -143,9 +132,9 @@ export const useDeleteItem = (type: EquipmentItemType) => {
 		trpc.equipment.equipmentItem.delete.mutationOptions({
 			onSuccess: () => {
 				queryClient.invalidateQueries({ queryKey: invalidate })
-				notifySuccess('Smazáno', messages.delete.success)
+				notifySuccess(messages.delete.success)
 			},
-			onError: (error) => notifyError(error.message, messages.delete.error),
+			onError: (error) => notifyError(messages.delete.error, error.message),
 		})
 	)
 }
@@ -161,9 +150,9 @@ export const useRetireItem = (type: EquipmentItemType) => {
 				queryClient.invalidateQueries({
 					queryKey: trpc.equipment.equipmentItem.findReservations.pathKey(),
 				})
-				notifySuccess('Archivováno', messages.retire.success)
+				notifySuccess(messages.retire.success)
 			},
-			onError: (error) => notifyError(error.message, messages.retire.error),
+			onError: (error) => notifyError(messages.retire.error, error.message),
 		})
 	)
 }
@@ -179,9 +168,9 @@ export const useUnretireItem = (type: EquipmentItemType) => {
 				queryClient.invalidateQueries({
 					queryKey: trpc.equipment.equipmentItem.findReservations.pathKey(),
 				})
-				notifySuccess('Aktivováno', messages.unretire.success)
+				notifySuccess(messages.unretire.success)
 			},
-			onError: (error) => notifyError(error.message, messages.unretire.error),
+			onError: (error) => notifyError(messages.unretire.error, error.message),
 		})
 	)
 }
@@ -197,7 +186,7 @@ export const useSetChecked = (type: EquipmentItemType) => {
 	return useMutation(
 		trpc.equipment.equipmentItem.setChecked.mutationOptions({
 			onSuccess: () => queryClient.invalidateQueries({ queryKey: invalidate }),
-			onError: (error) => notifyError(error.message, checkError),
+			onError: (error) => notifyError(checkError, error.message),
 		})
 	)
 }
@@ -213,9 +202,9 @@ export const useArchiveUnchecked = (type: EquipmentItemType) => {
 				queryClient.invalidateQueries({
 					queryKey: trpc.equipment.equipmentItem.previewStockSweep.pathKey(),
 				})
-				notifySuccess(`Archivováno: ${count}`, messages.archiveUnchecked.success)
+				notifySuccess(`Archivováno: ${count} ${itemsWord(count)}`)
 			},
-			onError: (error) => notifyError(error.message, messages.archiveUnchecked.error),
+			onError: (error) => notifyError(messages.archiveUnchecked.error, error.message),
 		})
 	)
 }

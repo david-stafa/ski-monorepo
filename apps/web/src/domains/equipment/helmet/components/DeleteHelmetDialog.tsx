@@ -24,8 +24,9 @@ export const DeleteHelmetDialog = ({
 		<DeleteDialog
 			open={open}
 			onOpenChange={onOpenChange}
-			title="Opravdu chcete smazat tuto helmu?"
-			description="Tato akce je nevratná a helma bude smazána z databáze."
+			title="Smazat tuto helmu?"
+			description="Smaže se natrvalo. Nejde to vzít zpět."
+			confirmLabel="Smazat helmu"
 			onDelete={() =>
 				deleteHelmet.mutate({ id: defaultValues.equipmentItemId }, { onSuccess: onDeleted })
 			}

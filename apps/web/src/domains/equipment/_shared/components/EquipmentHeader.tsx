@@ -2,9 +2,8 @@ import type { PaginationInput } from '@ski-blazek/api/schemas'
 import type { EquipmentItemType } from '@ski-blazek/db/browser'
 import type { ReactNode } from 'react'
 import { PageHeader } from '~/components/ui/PageHeader'
-import { ResetFiltersButton } from '~/components/ui/ResetFiltersButton'
 import { SearchField } from '~/components/ui/SearchField'
-import type { EquipmentFilters } from '../helpers/equipmentFilters'
+import { type EquipmentFilters, NO_EQUIPMENT_FILTERS } from '../helpers/equipmentFilters'
 import { EquipmentDropdown } from './EquipmentDropdown'
 import { EquipmentFilterButton } from './EquipmentFilterButton'
 
@@ -21,11 +20,9 @@ type EquipmentHeaderProps = {
 	type: EquipmentItemType
 	addButton: ReactNode
 	filters: EquipmentListSearch & { inventory?: boolean }
-	defaultSearch: EquipmentListSearch
 	/*  Method syntax on purpose: it lets each page pass its own `setFilters`,
 	    whose `orderBy` is narrower than the `string` above.  */
 	setFilters(filters: Partial<EquipmentListSearch & { inventory?: boolean }>): void
-	resetFilters: () => void
 }
 
 export const EquipmentHeader = ({
@@ -33,12 +30,9 @@ export const EquipmentHeader = ({
 	type,
 	addButton,
 	filters,
-	defaultSearch,
 	setFilters,
-	resetFilters,
 }: EquipmentHeaderProps) => {
-	const { inventory, ...currentSearch } = filters
-	const isInventory = Boolean(inventory)
+	const isInventory = Boolean(filters.inventory)
 
 	return (
 		<>
@@ -63,30 +57,17 @@ export const EquipmentHeader = ({
 			/>
 
 			{/*  Search and filters  */}
-			<div className="flex items-center justify-between gap-2">
+			<div className="flex items-center gap-2">
 				<SearchField
 					searchValue={filters.search}
 					onSearch={(search) => setFilters({ search, page: 1 })}
 				/>
-
-				<div className="flex items-center gap-2">
-					<ResetFiltersButton
-						/*  In inventory mode reset the filters through `setFilters`, which
-						    merges into the current search — inventura is a mode, not a
-						    filter, and resetting shouldn't drop you out of it.  */
-						resetFilters={
-							isInventory ? () => setFilters({ ...defaultSearch, search: undefined }) : resetFilters
-						}
-						defaultSearch={defaultSearch}
-						currentSearch={currentSearch}
-					/>
-
-					<EquipmentFilterButton
-						filters={filters}
-						onFiltersChange={(changed) => setFilters({ ...changed, page: 1 })}
-						isInventura={isInventory}
-					/>
-				</div>
+				<EquipmentFilterButton
+					filters={filters}
+					onFiltersChange={(changed) => setFilters({ ...changed, page: 1 })}
+					onClear={() => setFilters({ ...NO_EQUIPMENT_FILTERS, page: 1 })}
+					isInventura={isInventory}
+				/>
 			</div>
 		</>
 	)

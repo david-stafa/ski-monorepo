@@ -4,6 +4,7 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@ski-blazek/ui/components/dropdown-menu'
 import { useQuery } from '@tanstack/react-query'
@@ -32,11 +33,6 @@ export const ReservationActions = ({ reservation }: ReservationActionsProps) => 
 					<EllipsisVerticalIcon />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent className="w-fit">
-					{/* PREFILL — from any reservation, cancelled ones too */}
-					<DropdownMenuItem onClick={() => setPrefillOpen(true)}>
-						<PlusCircleIcon />
-						Vytvořit předvyplněnou rezervaci
-					</DropdownMenuItem>
 					{/* EDIT */}
 					{canEdit(reservation.status) && (
 						<DropdownMenuItem
@@ -48,15 +44,23 @@ export const ReservationActions = ({ reservation }: ReservationActionsProps) => 
 							}
 						>
 							<PencilIcon />
-							Upravit rezervaci
+							Upravit
 						</DropdownMenuItem>
 					)}
+					{/* PREFILL — from any reservation, cancelled ones too */}
+					<DropdownMenuItem onClick={() => setPrefillOpen(true)}>
+						<PlusCircleIcon />
+						Vytvořit předvyplněnou
+					</DropdownMenuItem>
 					{/* CANCEL — only while nothing has been picked up, and not twice */}
 					{reservation.canCancel && (
-						<DropdownMenuItem variant="destructive" onClick={() => setCancelOpen(true)}>
-							<BanIcon />
-							Zrušit rezervaci
-						</DropdownMenuItem>
+						<>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem variant="destructive" onClick={() => setCancelOpen(true)}>
+								<BanIcon />
+								Zrušit rezervaci
+							</DropdownMenuItem>
+						</>
 					)}
 				</DropdownMenuContent>
 			</DropdownMenu>

@@ -4,9 +4,6 @@ import type {
 	GenderFilter,
 	PropertyFilter,
 } from '@ski-blazek/api/schemas'
-import { Button } from '@ski-blazek/ui/components/button'
-import { Label } from '@ski-blazek/ui/components/label'
-import { Popover, PopoverContent, PopoverTrigger } from '@ski-blazek/ui/components/popover'
 import {
 	Select,
 	SelectContent,
@@ -15,9 +12,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@ski-blazek/ui/components/select'
-import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
-import { ListFilterIcon } from 'lucide-react'
-import type { EquipmentFilters } from '../helpers/equipmentFilters'
+import { FilterField, FilterPopover } from '~/components/ui/FilterPopover'
+import { countEquipmentFilters, type EquipmentFilters } from '../helpers/equipmentFilters'
 
 type FilterOption<T> = { value: T; label: string }
 
@@ -63,6 +59,7 @@ type EquipmentFilterButtonProps = {
 	/** A property filter that is missing isn't offered: the type doesn't have it. */
 	filters: EquipmentFilters
 	onFiltersChange: (filters: Partial<EquipmentFilters>) => void
+	onClear: () => void
 	isInventura: boolean
 }
 
@@ -74,70 +71,62 @@ type EquipmentFilterButtonProps = {
 export const EquipmentFilterButton = ({
 	filters,
 	onFiltersChange,
+	onClear,
 	isInventura,
-}: EquipmentFilterButtonProps) => {
-	const isMobile = useIsMobile()
-	return (
-		<Popover>
-			<PopoverTrigger render={<Button size={isMobile ? 'icon-lg' : 'lg'} aria-label="Filtry" />}>
-				<ListFilterIcon className="size-4" />
-				{!isMobile && 'Filtry'}
-			</PopoverTrigger>
-			<PopoverContent align="start" className="p-3">
-				<FilterSelect
-					id="genderFilter"
-					label="Pohlaví"
-					options={GENDER}
-					value={filters.genderFilter}
-					onValueChange={(genderFilter) => onFiltersChange({ genderFilter })}
-				/>
-				{filters.kidsFilter && (
-					<FilterSelect
-						id="kidsFilter"
-						label="Dětské"
-						options={KIDS}
-						value={filters.kidsFilter}
-						onValueChange={(kidsFilter) => onFiltersChange({ kidsFilter })}
-					/>
-				)}
-				{filters.oldFilter && (
-					<FilterSelect
-						id="oldFilter"
-						label="Starší"
-						options={OLD}
-						value={filters.oldFilter}
-						onValueChange={(oldFilter) => onFiltersChange({ oldFilter })}
-					/>
-				)}
-				{filters.vipFilter && (
-					<FilterSelect
-						id="vipFilter"
-						label="VIP"
-						options={VIP}
-						value={filters.vipFilter}
-						onValueChange={(vipFilter) => onFiltersChange({ vipFilter })}
-					/>
-				)}
-				<FilterSelect
-					id="archivedFilter"
-					label="Archiv"
-					options={ARCHIVED}
-					value={filters.archivedFilter}
-					onValueChange={(archivedFilter) => onFiltersChange({ archivedFilter })}
-				/>
-				{isInventura && (
-					<FilterSelect
-						id="checkedFilter"
-						label="Inventura"
-						options={INVENTURA}
-						value={filters.checkedFilter}
-						onValueChange={(checkedFilter) => onFiltersChange({ checkedFilter })}
-					/>
-				)}
-			</PopoverContent>
-		</Popover>
-	)
-}
+}: EquipmentFilterButtonProps) => (
+	<FilterPopover activeCount={countEquipmentFilters(filters)} onClear={onClear}>
+		<FilterSelect
+			id="genderFilter"
+			label="Pohlaví"
+			options={GENDER}
+			value={filters.genderFilter}
+			onValueChange={(genderFilter) => onFiltersChange({ genderFilter })}
+		/>
+		{filters.kidsFilter && (
+			<FilterSelect
+				id="kidsFilter"
+				label="Dětské"
+				options={KIDS}
+				value={filters.kidsFilter}
+				onValueChange={(kidsFilter) => onFiltersChange({ kidsFilter })}
+			/>
+		)}
+		{filters.oldFilter && (
+			<FilterSelect
+				id="oldFilter"
+				label="Starší"
+				options={OLD}
+				value={filters.oldFilter}
+				onValueChange={(oldFilter) => onFiltersChange({ oldFilter })}
+			/>
+		)}
+		{filters.vipFilter && (
+			<FilterSelect
+				id="vipFilter"
+				label="VIP"
+				options={VIP}
+				value={filters.vipFilter}
+				onValueChange={(vipFilter) => onFiltersChange({ vipFilter })}
+			/>
+		)}
+		<FilterSelect
+			id="archivedFilter"
+			label="Archiv"
+			options={ARCHIVED}
+			value={filters.archivedFilter}
+			onValueChange={(archivedFilter) => onFiltersChange({ archivedFilter })}
+		/>
+		{isInventura && (
+			<FilterSelect
+				id="checkedFilter"
+				label="Inventura"
+				options={INVENTURA}
+				value={filters.checkedFilter}
+				onValueChange={(checkedFilter) => onFiltersChange({ checkedFilter })}
+			/>
+		)}
+	</FilterPopover>
+)
 
 type FilterSelectProps<T extends string> = {
 	id: string
@@ -154,8 +143,7 @@ const FilterSelect = <T extends string>({
 	value,
 	onValueChange,
 }: FilterSelectProps<T>) => (
-	<div className="flex items-center justify-between gap-4">
-		<Label htmlFor={id}>{label}</Label>
+	<FilterField label={label} htmlFor={id}>
 		<Select
 			id={id}
 			items={options}
@@ -165,7 +153,7 @@ const FilterSelect = <T extends string>({
 				if (next !== null) onValueChange(next as T)
 			}}
 		>
-			<SelectTrigger className="w-50" size="sm">
+			<SelectTrigger className="w-full" size="sm">
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>
@@ -178,5 +166,5 @@ const FilterSelect = <T extends string>({
 				</SelectGroup>
 			</SelectContent>
 		</Select>
-	</div>
+	</FilterField>
 )

@@ -3,6 +3,7 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@ski-blazek/ui/components/dropdown-menu'
 import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
@@ -85,22 +86,17 @@ export const EquipmentDetailActions = ({ equipmentItem }: { equipmentItem: Equip
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-auto">
 					{isRetired ? (
-						<DropdownMenuItem
-							className="text-primary focus:text-primary focus:**:text-primary!"
-							onClick={() => setOpenDialog('activate')}
-						>
+						<DropdownMenuItem onClick={() => setOpenDialog('activate')}>
 							<CirclePlusIcon />
 							Aktivovat
 						</DropdownMenuItem>
 					) : (
-						<DropdownMenuItem
-							className="text-warning focus:text-warning focus:**:text-warning!"
-							onClick={() => setOpenDialog('retire')}
-						>
+						<DropdownMenuItem onClick={() => setOpenDialog('retire')}>
 							<ArchiveIcon />
 							Archivovat
 						</DropdownMenuItem>
 					)}
+					<DropdownMenuSeparator />
 					<DropdownMenuItem variant="destructive" onClick={() => setOpenDialog('delete')}>
 						<Trash2Icon />
 						Smazat

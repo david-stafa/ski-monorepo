@@ -8,7 +8,8 @@ import {
 	focusField,
 } from '../../_shared/components/EquipmentForm'
 import { colorOptions } from '../../_shared/helpers/colorOptions'
-import { genderOptions } from '../../_shared/helpers/genderOptions'
+import { formatArticleNumber } from '../../_shared/helpers/formatArticleNumber'
+import { adultGenderOptions, kidsGenderOptions } from '../../_shared/helpers/genderOptions'
 import type { SkiBootFormValues } from '../skiBoot.types'
 import { skiBootBrandOptions, skiBootLengthOptions } from '../skiBootOptions'
 import { useCreateSkiBoot, useUpdateSkiBoot } from '../skiBootQueries'
@@ -80,9 +81,16 @@ export const SkiBootForm = ({ close, defaultValues }: SkiBootFormProps) => {
 				e.preventDefault()
 				e.stopPropagation()
 			}}
-			className="flex flex-col gap-6"
+			className="flex flex-col gap-4.5"
 		>
-			<AddedItemNotice created={createSkiBoot.data} />
+			<AddedItemNotice>
+				{createSkiBoot.data && (
+					<>
+						Přidáno pod číslem{' '}
+						<strong>{formatArticleNumber(createSkiBoot.data.equipmentItem)}</strong>.
+					</>
+				)}
+			</AddedItemNotice>
 
 			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<form.AppField
@@ -121,10 +129,19 @@ export const SkiBootForm = ({ close, defaultValues }: SkiBootFormProps) => {
 				/>
 			</div>
 
-			<form.AppField
-				name="gender"
-				children={(field) => (
-					<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
+			<form.Subscribe
+				selector={(state) => state.values.isKids}
+				children={(isKids) => (
+					<form.AppField
+						name="gender"
+						children={(field) => (
+							<field.SegmentedField
+								label="Pohlaví"
+								options={isKids ? kidsGenderOptions : adultGenderOptions}
+								noneLabel="Unisex"
+							/>
+						)}
+					/>
 				)}
 			/>
 

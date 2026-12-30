@@ -43,7 +43,7 @@ export const EquipmentDropdown = ({
 							{isInventory ? 'Ukončit inventuru' : 'Zahájit inventuru'}
 						</DropdownMenuItem>
 						{isInventory && (
-							<DropdownMenuItem variant="destructive" onClick={() => setSweepOpen(true)}>
+							<DropdownMenuItem onClick={() => setSweepOpen(true)}>
 								<ArchiveIcon />
 								Archivovat nezkontrolované
 							</DropdownMenuItem>

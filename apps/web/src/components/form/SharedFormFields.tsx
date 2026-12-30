@@ -481,10 +481,7 @@ function ToggleField({ label, className }: { label: string; className?: string }
 			pressed={field.state.value}
 			onPressedChange={(pressed) => field.handleChange(pressed)}
 			onBlur={field.handleBlur}
-			className={cn(
-				'h-11 px-4 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90',
-				className
-			)}
+			className={cn('aria-pressed:border-foreground/50', className)}
 		>
 			{field.state.value && <CheckIcon data-icon="inline-start" />}
 			{label}
@@ -532,14 +529,14 @@ function SegmentedField<TValue extends string | number = string>({
 					const option = options.find((o) => String(o.value) === next)
 					field.handleChange(option ? option.value : null)
 				}}
-				className={cn('h-11 w-full rounded-full bg-input/50 p-1', className)}
+				className={cn('h-9 w-full rounded-full bg-input/50 p-0.5', className)}
 			>
 				{items.map((item) => (
 					<ToggleGroupItem
 						key={item.value}
 						value={item.value}
 						onBlur={field.handleBlur}
-						className="h-9 flex-1 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90"
+						className="h-8 flex-1 aria-pressed:bg-background aria-pressed:ring-1 aria-pressed:ring-foreground/50 aria-pressed:ring-inset"
 					>
 						{item.label}
 					</ToggleGroupItem>

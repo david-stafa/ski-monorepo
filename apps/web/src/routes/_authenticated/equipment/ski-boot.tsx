@@ -43,7 +43,7 @@ export const Route = createFileRoute('/_authenticated/equipment/ski-boot')({
 })
 
 function RouteComponent() {
-	const { filters, setFilters, resetFilters } = useFilters(Route.id)
+	const { filters, setFilters } = useFilters(Route.id)
 	const { inventory, ...listInput } = filters
 	const { page, itemsPerPage, orderBy, orderDirection } = listInput
 	const navigate = useNavigate()
@@ -51,7 +51,6 @@ function RouteComponent() {
 
 	const isInventory = Boolean(inventory)
 	const isFiltered = hasEquipmentFilters(filters)
-	const defaultSearch = getSkiBootInputSchema.parse({})
 
 	const handleFilterClick = (nextOrderBy: GetSkiBootInput['orderBy']) => {
 		setFilters({
@@ -71,9 +70,7 @@ function RouteComponent() {
 				type={EquipmentItemType.SKI_BOOT}
 				addButton={<AddSkiBootButton />}
 				filters={filters}
-				defaultSearch={defaultSearch}
 				setFilters={setFilters}
-				resetFilters={resetFilters}
 			/>
 
 			{/*  Table  */}

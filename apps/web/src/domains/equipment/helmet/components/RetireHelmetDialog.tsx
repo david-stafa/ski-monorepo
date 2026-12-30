@@ -21,8 +21,9 @@ export const RetireHelmetDialog = ({
 		<RetireDialog
 			open={open}
 			onOpenChange={onOpenChange}
-			title="Opravdu chcete archivovat tuto helmu?"
-			description="Tato akce vyřadí helmu z aktivního seznamu (nebude ji možné rezervovat). Tato akce je vratná."
+			title="Archivovat tuto helmu?"
+			description="Nepůjde ji rezervovat. Kdykoli ji můžete znovu aktivovat."
+			confirmLabel="Archivovat helmu"
 			onRetire={() => retireHelmet.mutate({ id: defaultValues.equipmentItemId })}
 		>
 			<HelmetDialogDescription defaultValues={defaultValues} />

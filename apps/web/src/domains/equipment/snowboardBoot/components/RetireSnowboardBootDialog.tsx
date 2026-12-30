@@ -21,8 +21,9 @@ export const RetireSnowboardBootDialog = ({
 		<RetireDialog
 			open={open}
 			onOpenChange={onOpenChange}
-			title="Opravdu chcete archivovat tuto snowboardovou botu?"
-			description="Tato akce vyřadí snowboardovou botu z aktivního seznamu (nebude ji možné rezervovat). Tato akce je vratná."
+			title="Archivovat tyto snowboardové boty?"
+			description="Nepůjde je rezervovat. Kdykoli je můžete znovu aktivovat."
+			confirmLabel="Archivovat boty"
 			onRetire={() => retireSnowboardBoot.mutate({ id: defaultValues.equipmentItemId })}
 		>
 			<SnowboardBootDialogDescription defaultValues={defaultValues} />

@@ -29,11 +29,12 @@ export const Route = createFileRoute('/_authenticated/reservation/pick-up')({
 })
 
 function RouteComponent() {
-	const { filters, setFilters, resetFilters } = useFilters(Route.id)
+	const { filters, setFilters } = useFilters(Route.id)
 	const [openId, setOpenId] = useState<string | null>(null)
 	const { page, itemsPerPage, orderBy, orderDirection, search, kind, from, to } = filters
 	// the date window is not a filter here: the page always has one
 	const isFiltered = Boolean(search) || kind !== 'all'
+	const clearFilters = () => setFilters({ search: undefined, kind: 'all', page: 1 })
 
 	const handleFilterClick = (nextOrderBy: GetReservationsInput['orderBy']) => {
 		setFilters({
@@ -59,9 +60,7 @@ function RouteComponent() {
 				onSearch={(search) => setFilters({ search, page: 1 })}
 				kind={kind}
 				onKindChange={(kind) => setFilters({ kind, page: 1 })}
-				resetFilters={resetFilters}
-				defaultSearch={pickUpSearchSchema.parse({})}
-				currentSearch={filters}
+				onClearFilters={clearFilters}
 			/>
 
 			{/*  Table — a row opens the gear that has to leave the rack in the drawer  */}
@@ -75,9 +74,7 @@ function RouteComponent() {
 						? 'Žádné rezervace neodpovídají filtrům.'
 						: 'V tomto období nikdo nevyzvedává vybavení.'
 				}
-				onClearFilters={
-					isFiltered ? () => setFilters({ search: undefined, kind: 'all', page: 1 }) : undefined
-				}
+				onClearFilters={isFiltered ? clearFilters : undefined}
 			>
 				<Table>
 					<TableHeader>

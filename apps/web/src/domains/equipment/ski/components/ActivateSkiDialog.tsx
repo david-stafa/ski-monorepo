@@ -21,8 +21,9 @@ export const ActivateSkiDialog = ({
 		<ActivateDialog
 			open={open}
 			onOpenChange={onOpenChange}
-			title="Opravdu chcete aktivovat tuto lyži?"
-			description="Tato akce vrátí lyži do aktivního seznamu (bude ji možné rezervovat). Tato akce je vratná."
+			title="Aktivovat tyto lyže?"
+			description="Znovu je půjde rezervovat."
+			confirmLabel="Aktivovat lyže"
 			onActivate={() => ActivateSki.mutate({ id: defaultValues.equipmentItemId })}
 		>
 			<SkiDialogDescription defaultValues={defaultValues} />

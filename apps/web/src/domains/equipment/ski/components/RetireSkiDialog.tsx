@@ -17,8 +17,9 @@ export const RetireSkiDialog = ({ open, onOpenChange, defaultValues }: RetireSki
 		<RetireDialog
 			open={open}
 			onOpenChange={onOpenChange}
-			title="Opravdu chcete archivovat tuto lyži?"
-			description="Tato akce vyřadí lyži z aktivního seznamu (nebude ji možné rezervovat). Tato akce je vratná."
+			title="Archivovat tyto lyže?"
+			description="Nepůjde je rezervovat. Kdykoli je můžete znovu aktivovat."
+			confirmLabel="Archivovat lyže"
 			onRetire={() => retireSki.mutate({ id: defaultValues.equipmentItemId })}
 		>
 			<SkiDialogDescription defaultValues={defaultValues} />

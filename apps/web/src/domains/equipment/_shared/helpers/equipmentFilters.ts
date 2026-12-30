@@ -30,13 +30,16 @@ export const NO_EQUIPMENT_FILTERS: EquipmentFilters = {
 	vipFilter: undefined,
 }
 
-const isPropertyFiltered = (filter: PropertyFilter = 'all') => filter !== 'all'
+/** How many filters in the "Filtry" popup are on. The search has its own field. */
+export const countEquipmentFilters = (filters: EquipmentFilters) =>
+	[
+		filters.checkedFilter !== NO_EQUIPMENT_FILTERS.checkedFilter,
+		filters.archivedFilter !== NO_EQUIPMENT_FILTERS.archivedFilter,
+		filters.genderFilter !== NO_EQUIPMENT_FILTERS.genderFilter,
+		(filters.kidsFilter ?? 'all') !== 'all',
+		(filters.oldFilter ?? 'all') !== 'all',
+		(filters.vipFilter ?? 'all') !== 'all',
+	].filter(Boolean).length
 
 export const hasEquipmentFilters = (filters: EquipmentFilters) =>
-	Boolean(filters.search) ||
-	filters.checkedFilter !== NO_EQUIPMENT_FILTERS.checkedFilter ||
-	filters.archivedFilter !== NO_EQUIPMENT_FILTERS.archivedFilter ||
-	filters.genderFilter !== NO_EQUIPMENT_FILTERS.genderFilter ||
-	isPropertyFiltered(filters.kidsFilter) ||
-	isPropertyFiltered(filters.oldFilter) ||
-	isPropertyFiltered(filters.vipFilter)
+	Boolean(filters.search) || countEquipmentFilters(filters) > 0

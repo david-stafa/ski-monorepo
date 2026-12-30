@@ -10,7 +10,8 @@ import {
 	type EquipmentFormMeta,
 	focusField,
 } from '../../_shared/components/EquipmentForm'
-import { genderOptions } from '../../_shared/helpers/genderOptions'
+import { formatArticleNumber } from '../../_shared/helpers/formatArticleNumber'
+import { adultGenderOptions, kidsGenderOptions } from '../../_shared/helpers/genderOptions'
 import type { SnowboardBootFormValues } from '../snowboardBoot.types'
 import { snowboardBootBrandOptions, snowboardBootLengthOptions } from '../snowboardBootOptions'
 import { useCreateSnowboardBoot, useUpdateSnowboardBoot } from '../snowboardBootQueries'
@@ -82,9 +83,16 @@ export const SnowboardBootForm = ({ close, defaultValues }: SnowboardBootFormPro
 				e.preventDefault()
 				e.stopPropagation()
 			}}
-			className="flex flex-col gap-6"
+			className="flex flex-col gap-4.5"
 		>
-			<AddedItemNotice created={createSnowboardBoot.data} />
+			<AddedItemNotice>
+				{createSnowboardBoot.data && (
+					<>
+						Přidáno pod číslem{' '}
+						<strong>{formatArticleNumber(createSnowboardBoot.data.equipmentItem)}</strong>.
+					</>
+				)}
+			</AddedItemNotice>
 
 			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<form.AppField
@@ -112,10 +120,19 @@ export const SnowboardBootForm = ({ close, defaultValues }: SnowboardBootFormPro
 				/>
 			</div>
 
-			<form.AppField
-				name="gender"
-				children={(field) => (
-					<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
+			<form.Subscribe
+				selector={(state) => state.values.isKids}
+				children={(isKids) => (
+					<form.AppField
+						name="gender"
+						children={(field) => (
+							<field.SegmentedField
+								label="Pohlaví"
+								options={isKids ? kidsGenderOptions : adultGenderOptions}
+								noneLabel="Unisex"
+							/>
+						)}
+					/>
 				)}
 			/>
 

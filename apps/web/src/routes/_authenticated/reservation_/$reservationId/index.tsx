@@ -4,6 +4,7 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@ski-blazek/ui/components/dropdown-menu'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -108,10 +109,6 @@ function RouteComponent() {
 								<EllipsisVerticalIcon />
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end" className="w-fit">
-								<DropdownMenuItem onClick={() => setPrefillOpen(true)}>
-									<PlusCircleIcon />
-									Vytvořit předvyplněnou rezervaci
-								</DropdownMenuItem>
 								{canEdit(reservation.status) && (
 									<DropdownMenuItem
 										render={
@@ -122,15 +119,22 @@ function RouteComponent() {
 										}
 									>
 										<PencilIcon />
-										Upravit rezervaci
+										Upravit
 									</DropdownMenuItem>
 								)}
+								<DropdownMenuItem onClick={() => setPrefillOpen(true)}>
+									<PlusCircleIcon />
+									Vytvořit předvyplněnou
+								</DropdownMenuItem>
 								{/* only while nothing on it has been picked up */}
 								{cancellable && (
-									<DropdownMenuItem variant="destructive" onClick={() => setCancelOpen(true)}>
-										<BanIcon />
-										Zrušit rezervaci
-									</DropdownMenuItem>
+									<>
+										<DropdownMenuSeparator />
+										<DropdownMenuItem variant="destructive" onClick={() => setCancelOpen(true)}>
+											<BanIcon />
+											Zrušit rezervaci
+										</DropdownMenuItem>
+									</>
 								)}
 							</DropdownMenuContent>
 						</DropdownMenu>

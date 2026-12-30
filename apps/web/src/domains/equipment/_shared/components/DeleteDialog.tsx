@@ -1,55 +1,17 @@
-import { Button } from '@ski-blazek/ui/components/button'
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from '@ski-blazek/ui/components/dialog'
-import { Trash2Icon, TriangleAlertIcon } from 'lucide-react'
+import { Trash2Icon } from 'lucide-react'
+import { ConfirmDialog } from '~/components/ui/ConfirmDialog'
 
 type DeleteDialogProps = React.PropsWithChildren & {
 	open: boolean
 	onOpenChange: (open: boolean) => void
 	title: string
 	description: string
+	confirmLabel: string
 	onDelete: () => void
 }
 
-export const DeleteDialog = ({
-	open,
-	onOpenChange,
-	title,
-	description,
-	onDelete,
-	children,
-}: DeleteDialogProps) => {
-	const handleDelete = () => {
-		onDelete()
-		onOpenChange(false)
-	}
-
-	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent>
-				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2">
-						<TriangleAlertIcon className="size-5 text-destructive" />
-						{title}
-					</DialogTitle>
-					<DialogDescription>{description}</DialogDescription>
-				</DialogHeader>
-				{children}
-				<DialogFooter>
-					<DialogClose render={<Button variant="outline" />}>Zpět</DialogClose>
-					<Button variant="destructive" onClick={handleDelete}>
-						<Trash2Icon className="size-4" />
-						Smazat
-					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
-	)
-}
+export const DeleteDialog = ({ onDelete, children, ...props }: DeleteDialogProps) => (
+	<ConfirmDialog {...props} confirmIcon={<Trash2Icon />} destructive onConfirm={onDelete}>
+		{children}
+	</ConfirmDialog>
+)

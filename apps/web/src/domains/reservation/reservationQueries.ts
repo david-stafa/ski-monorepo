@@ -18,9 +18,9 @@ export const useCreateReservation = () =>
 		trpc.reservation.create.mutationOptions({
 			onSuccess: () => {
 				invalidateReservationList()
-				notifySuccess('Rezervace vytvořena', 'Rezervace byla úspěšně vytvořena.')
+				notifySuccess('Rezervace vytvořena')
 			},
-			onError: (error) => notifyError(error.message, 'Nepodařilo se vytvořit rezervaci.'),
+			onError: (error) => notifyError('Rezervaci se nepodařilo vytvořit', error.message),
 		})
 	)
 
@@ -37,9 +37,9 @@ export const useUpdateReservation = () =>
 				queryClient.invalidateQueries({
 					queryKey: trpc.reservation.get.queryKey({ id: variables.id }),
 				})
-				notifySuccess('Rezervace upravena', 'Rezervace byla úspěšně upravena.')
+				notifySuccess('Rezervace upravena')
 			},
-			onError: (error) => notifyError(error.message, 'Nepodařilo se upravit rezervaci.'),
+			onError: (error) => notifyError('Rezervaci se nepodařilo upravit', error.message),
 		})
 	)
 
@@ -48,13 +48,13 @@ export const useCancelReservation = () =>
 		trpc.reservation.cancel.mutationOptions({
 			onSuccess: () => {
 				invalidateAfterStatusChange()
-				notifySuccess('Rezervace zrušena', 'Rezervace byla úspěšně zrušena.')
+				notifySuccess('Rezervace zrušena')
 			},
 			// a CONFLICT means gear was handed out meanwhile; refetch so the list
 			// stops offering the cancel
 			onError: (error) => {
 				invalidateAfterStatusChange()
-				notifyError(error.message, 'Nepodařilo se zrušit rezervaci.')
+				notifyError('Rezervaci se nepodařilo zrušit', error.message)
 			},
 		})
 	)
@@ -81,7 +81,7 @@ export const useAdvanceReservationItem = () =>
 			// a CONFLICT means the page was stale; refetch so it shows the truth
 			onError: (error) => {
 				invalidateAfterStatusChange()
-				notifyError(error.message, 'Položku se nepodařilo posunout.')
+				notifyError('Položku se nepodařilo posunout', error.message)
 			},
 		})
 	)
@@ -92,7 +92,7 @@ export const useUndoReservationItem = () =>
 			onSuccess: invalidateAfterStatusChange,
 			onError: (error) => {
 				invalidateAfterStatusChange()
-				notifyError(error.message, 'Krok se nepodařilo vrátit.')
+				notifyError('Krok se nepodařilo vrátit', error.message)
 			},
 		})
 	)
@@ -103,7 +103,7 @@ export const useAdvancePerson = () =>
 			onSuccess: invalidateAfterStatusChange,
 			onError: (error) => {
 				invalidateAfterStatusChange()
-				notifyError(error.message, 'Osobu se nepodařilo posunout.')
+				notifyError('Osobu se nepodařilo posunout', error.message)
 			},
 		})
 	)
@@ -115,7 +115,7 @@ export const useUndoPerson = () =>
 			onSuccess: invalidateAfterStatusChange,
 			onError: (error) => {
 				invalidateAfterStatusChange()
-				notifyError(error.message, 'Krok se nepodařilo vrátit.')
+				notifyError('Krok se nepodařilo vrátit', error.message)
 			},
 		})
 	)
@@ -143,20 +143,23 @@ export const useBulkStep = () => {
 			// a CONFLICT means the page was stale; refetch so it shows the truth
 			onError: (error) => {
 				invalidateAfterStatusChange()
-				notifyError(error.message, 'Krok se nepodařilo provést.')
+				notifyError('Krok se nepodařilo provést', error.message)
 			},
 		})
 	)
 
 	const run = ({ reservationId, units, direction, title }: BulkStep) => {
 		step.mutate(toStepInput(reservationId, direction, units), {
-			onSuccess: () =>
-				toast.add({
+			onSuccess: () => {
+				const toastId = toast.add({
 					title,
+					type: 'success',
 					timeout: 5000,
 					actionProps: {
-						children: 'Zpět',
+						children: 'Vzít zpět',
 						onClick: () => {
+							// a second click would undo what is already undone
+							toast.close(toastId)
 							// each unit from where this step left it, the other way
 							const landed = units.map((unit) => ({
 								...unit,
@@ -170,7 +173,8 @@ export const useBulkStep = () => {
 							)
 						},
 					},
-				}),
+				})
+			},
 		})
 	}
 
@@ -184,12 +188,12 @@ export const useCancelPerson = () =>
 		trpc.person.cancel.mutationOptions({
 			onSuccess: () => {
 				invalidateAfterStatusChange()
-				notifySuccess('Osoba zrušena', 'Osoba byla úspěšně zrušena.')
+				notifySuccess('Osoba zrušena')
 			},
 			// a CONFLICT means gear was handed out meanwhile; refetch so it shows
 			onError: (error) => {
 				invalidateAfterStatusChange()
-				notifyError(error.message, 'Osobu se nepodařilo zrušit.')
+				notifyError('Osobu se nepodařilo zrušit', error.message)
 			},
 		})
 	)

@@ -26,7 +26,7 @@ export const AddSkiBootButton = () => {
 			</DialogTrigger>
 			<DialogContent className={equipmentDialogClassName}>
 				<DialogHeader>
-					<DialogTitle>Přidat lyžařskou botu</DialogTitle>
+					<DialogTitle>Přidat lyžařské boty</DialogTitle>
 				</DialogHeader>
 				<SkiBootForm close={() => setOpen(false)} />
 			</DialogContent>

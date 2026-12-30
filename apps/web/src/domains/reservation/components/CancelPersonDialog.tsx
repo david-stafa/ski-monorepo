@@ -1,14 +1,5 @@
-import { Button } from '@ski-blazek/ui/components/button'
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from '@ski-blazek/ui/components/dialog'
-import { BanIcon, TriangleAlertIcon } from 'lucide-react'
+import { BanIcon } from 'lucide-react'
+import { ConfirmDialog } from '~/components/ui/ConfirmDialog'
 import { useCancelPerson } from '../reservationQueries'
 
 type CancelPersonDialogProps = {
@@ -20,33 +11,16 @@ type CancelPersonDialogProps = {
 export const CancelPersonDialog = ({ open, onOpenChange, person }: CancelPersonDialogProps) => {
 	const cancelPerson = useCancelPerson()
 
-	const handleCancel = () => {
-		cancelPerson.mutate({ id: person.id })
-		onOpenChange(false)
-	}
-
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent>
-				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2">
-						<TriangleAlertIcon className="size-5 text-destructive" />
-						Opravdu chcete zrušit osobu {person.name}?
-					</DialogTitle>
-					<DialogDescription>
-						Zrušením se uvolní vybavení této osoby. Ostatní osoby na rezervaci zůstanou. Tato akce
-						je nevratná.
-					</DialogDescription>
-				</DialogHeader>
-
-				<DialogFooter>
-					<DialogClose render={<Button variant="outline" />}>Zpět</DialogClose>
-					<Button variant="destructive" onClick={handleCancel}>
-						<BanIcon className="size-4" />
-						Zrušit osobu
-					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+		<ConfirmDialog
+			open={open}
+			onOpenChange={onOpenChange}
+			title={`Zrušit osobu ${person.name}?`}
+			description="Její vybavení se uvolní pro ostatní. Další osoby na rezervaci zůstanou. Nejde to vzít zpět."
+			confirmLabel="Zrušit osobu"
+			confirmIcon={<BanIcon />}
+			destructive
+			onConfirm={() => cancelPerson.mutate({ id: person.id })}
+		/>
 	)
 }

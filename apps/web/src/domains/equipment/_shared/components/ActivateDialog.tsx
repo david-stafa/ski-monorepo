@@ -1,55 +1,17 @@
-import { Button } from '@ski-blazek/ui/components/button'
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from '@ski-blazek/ui/components/dialog'
-import { CirclePlusIcon, TriangleAlertIcon } from 'lucide-react'
+import { CirclePlusIcon } from 'lucide-react'
+import { ConfirmDialog } from '~/components/ui/ConfirmDialog'
 
 type ActivateDialogProps = React.PropsWithChildren & {
 	open: boolean
 	onOpenChange: (open: boolean) => void
 	title: string
 	description: string
+	confirmLabel: string
 	onActivate: () => void
 }
 
-export const ActivateDialog = ({
-	open,
-	onOpenChange,
-	title,
-	description,
-	onActivate,
-	children,
-}: ActivateDialogProps) => {
-	const handleActivate = () => {
-		onActivate()
-		onOpenChange(false)
-	}
-
-	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent>
-				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2">
-						<TriangleAlertIcon className="size-5 text-primary" />
-						{title}
-					</DialogTitle>
-					<DialogDescription>{description}</DialogDescription>
-				</DialogHeader>
-				{children}
-				<DialogFooter>
-					<DialogClose render={<Button variant="outline" />}>Zpět</DialogClose>
-					<Button variant="default" onClick={handleActivate}>
-						<CirclePlusIcon className="size-4" />
-						Aktivovat
-					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
-	)
-}
+export const ActivateDialog = ({ onActivate, children, ...props }: ActivateDialogProps) => (
+	<ConfirmDialog {...props} confirmIcon={<CirclePlusIcon />} onConfirm={onActivate}>
+		{children}
+	</ConfirmDialog>
+)

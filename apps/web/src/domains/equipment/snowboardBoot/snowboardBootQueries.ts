@@ -17,11 +17,11 @@ export const useCreateSnowboardBoot = () =>
 			onSuccess: (created) => {
 				invalidateSnowboardBootList()
 				notifySuccess(
-					'Snowboardová bota přidána',
+					'Snowboardové boty přidány',
 					`Přiděleno číslo ${formatArticleNumber(created.equipmentItem)}.`
 				)
 			},
-			onError: (error) => notifyError(error.message, 'Nepodařilo se vytvořit snowboardovou botu.'),
+			onError: (error) => notifyError('Snowboardové boty se nepodařilo vytvořit', error.message),
 		})
 	)
 
@@ -34,8 +34,8 @@ export const useUpdateSnowboardBoot = () =>
 				queryClient.invalidateQueries({
 					queryKey: trpc.equipment.equipmentItem.findReservations.pathKey(),
 				})
-				notifySuccess('Snowboardová bota upravena', 'Snowboardová bota byla úspěšně upravena.')
+				notifySuccess('Snowboardové boty upraveny')
 			},
-			onError: (error) => notifyError(error.message, 'Nepodařilo se upravit snowboardovou botu.'),
+			onError: (error) => notifyError('Snowboardové boty se nepodařilo upravit', error.message),
 		})
 	)

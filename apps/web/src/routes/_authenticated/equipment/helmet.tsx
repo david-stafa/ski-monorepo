@@ -43,14 +43,13 @@ export const Route = createFileRoute('/_authenticated/equipment/helmet')({
 })
 
 function RouteComponent() {
-	const { filters, setFilters, resetFilters } = useFilters(Route.id)
+	const { filters, setFilters } = useFilters(Route.id)
 	const { inventory, ...listInput } = filters
 	const { page, itemsPerPage, orderBy, orderDirection } = listInput
 	const navigate = useNavigate()
 
 	const isInventory = Boolean(inventory)
 	const isFiltered = hasEquipmentFilters(filters)
-	const defaultSearch = getHelmetInputSchema.parse({})
 
 	const handleFilterClick = (nextOrderBy: GetHelmetInput['orderBy']) => {
 		setFilters({
@@ -70,9 +69,7 @@ function RouteComponent() {
 				type={EquipmentItemType.HELMET}
 				addButton={<AddHelmetButton />}
 				filters={filters}
-				defaultSearch={defaultSearch}
 				setFilters={setFilters}
-				resetFilters={resetFilters}
 			/>
 
 			{/*  Table  */}

@@ -21,8 +21,9 @@ export const ActivateHelmetDialog = ({
 		<ActivateDialog
 			open={open}
 			onOpenChange={onOpenChange}
-			title="Opravdu chcete aktivovat tuto helmu?"
-			description="Tato akce vrátí helmu do aktivního seznamu (bude ji možné rezervovat). Tato akce je vratná."
+			title="Aktivovat tuto helmu?"
+			description="Znovu ji půjde rezervovat."
+			confirmLabel="Aktivovat helmu"
 			onActivate={() => activateHelmet.mutate({ id: defaultValues.equipmentItemId })}
 		>
 			<HelmetDialogDescription defaultValues={defaultValues} />

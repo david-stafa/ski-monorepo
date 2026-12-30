@@ -93,7 +93,7 @@ const DrawerBody = ({ reservationId, step }: { reservationId: string; step: Shee
 		<>
 			<SheetHeader className="border-b py-4 md:py-6">
 				<div className="flex items-center gap-2">
-					<SheetTitle className="text-lg">{reservation.name}</SheetTitle>
+					<SheetTitle className="min-w-0">{reservation.name}</SheetTitle>
 					<DropdownMenu>
 						<DropdownMenuTrigger
 							render={
