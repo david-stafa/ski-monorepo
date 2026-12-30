@@ -20,7 +20,8 @@ export const getReservation = async ({ id }: ReservationIdInput) => {
 		include: {
 			// Detail view = the full tree: reservation -> people -> their items -> the gear itself.
 			people: {
-				orderBy: { name: 'asc' },
+				// id keeps two people with the same name in a fixed order
+				orderBy: [{ name: 'asc' }, { id: 'asc' }],
 				include: {
 					reservationItems: {
 						include: {

@@ -1,5 +1,6 @@
 import { Badge } from '@ski-blazek/ui/components/badge'
 import { TableCell, TableRow } from '@ski-blazek/ui/components/table'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ski-blazek/ui/components/tooltip'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { useNavigate } from '@tanstack/react-router'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
@@ -31,12 +32,17 @@ export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: Reservati
 				<ReservationActions reservation={reservation} />
 			</TableCell>
 			<TableCell>
-				<span
-					className="inline-block max-w-56 truncate align-middle font-medium"
-					title={reservation.name}
-				>
-					{reservation.name}
-				</span>
+				{/* not a `title` attribute: Sentry records those with every click (ADR-0002) */}
+				<Tooltip>
+					<TooltipTrigger
+						delay={500}
+						className="inline-block max-w-56 truncate align-middle font-medium"
+						render={<span />}
+					>
+						{reservation.name}
+					</TooltipTrigger>
+					<TooltipContent>{reservation.name}</TooltipContent>
+				</Tooltip>
 				{reservation.seasonal && (
 					<Badge variant="outline" className="ml-2">
 						Sezónní

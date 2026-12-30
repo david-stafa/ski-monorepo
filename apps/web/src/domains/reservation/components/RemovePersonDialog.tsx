@@ -41,7 +41,7 @@ export const RemovePersonDialog = ({
 					</DialogTitle>
 					<DialogDescription>
 						{isSaved
-							? 'Po uložení rezervace bude osoba zrušena a její vybavení se uvolní. Tato akce je nevratná.'
+							? 'Po uložení rezervace bude osoba zrušena a její vybavení se uvolní. Do té doby ji můžete vrátit zpět.'
 							: 'Osoba a vyplněné údaje budou z formuláře odebrány.'}
 					</DialogDescription>
 				</DialogHeader>

@@ -44,6 +44,7 @@ export {
 	reservationDetailSchema,
 	reservationIdInputSchema,
 	reservationInputSchema,
+	updateReservationInputSchema,
 } from './reservation'
 export { seasonPickupDate, seasonReturnDeadline, seasonStart } from './season'
 export {

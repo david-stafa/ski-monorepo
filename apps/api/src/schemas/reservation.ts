@@ -91,7 +91,11 @@ export type ReservationInput = z.infer<typeof reservationInputSchema>
  * is set at create only. */
 export const updateReservationInputSchema = reservationBodySchema
 	.omit({ seasonal: true })
-	.extend({ id: z.string() })
+	.extend({
+		id: z.string(),
+		// as it was when the form was opened — see updateReservation
+		updatedAt: z.date(),
+	})
 	.refine(datesOrdered.check, datesOrdered.error)
 
 export type UpdateReservationInput = z.infer<typeof updateReservationInputSchema>
@@ -101,6 +105,7 @@ export type UpdateReservationInput = z.infer<typeof updateReservationInputSchema
  * consume it with no mapping on the client. */
 export const reservationDetailSchema = reservationFieldsSchema.extend({
 	id: z.string(),
+	updatedAt: z.date(),
 	status: z.enum(ReservationStatus),
 	people: z.array(
 		personInputSchema.extend({
