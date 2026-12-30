@@ -176,6 +176,27 @@ describe('the other lists', () => {
 	})
 })
 
+describe('searching by a number', () => {
+	it('finds skis and snowboards by length, not by their article number', async () => {
+		const ski = await createSki('Ski')
+		const board = await caller.equipment.snowboard.create({
+			brand: 'Burton',
+			model: 'Board',
+			length: 156,
+			gender: null,
+		})
+		const searchSkis = async (search: string) =>
+			(await caller.equipment.ski.list({ search })).totalCount
+		const searchSnowboards = async (search: string) =>
+			(await caller.equipment.snowboard.list({ search })).totalCount
+
+		expect(await searchSkis('170')).toBe(1)
+		expect(await searchSkis(String(ski.equipmentItem.articleNumber))).toBe(0)
+		expect(await searchSnowboards('156')).toBe(1)
+		expect(await searchSnowboards(String(board.equipmentItem.articleNumber))).toBe(0)
+	})
+})
+
 describe('stock sweep', () => {
 	it('archives every unchecked item of the type, whatever its properties', async () => {
 		// a new item counts as checked

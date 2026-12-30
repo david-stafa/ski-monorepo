@@ -6,9 +6,10 @@ import type { CheckedFilter } from '../../../../schemas/stockCheck'
 
 /**
  * Search and sort helpers shared by the equipment lists. Article numbers live
- * on `EquipmentItem`, so every list reaches them through the same relation
- * filter — keeping the parsing here is what stops the five list methods from
- * disagreeing about what `26.86` means.
+ * on `EquipmentItem`, so the boot and helmet lists reach them through the same
+ * relation filter — keeping the parsing here is what stops them from disagreeing
+ * about what `26.86` means. Skis and snowboards go by length and don't show the
+ * number, so their search leaves it out.
  */
 
 type SortOrder = 'asc' | 'desc'
