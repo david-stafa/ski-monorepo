@@ -1,16 +1,18 @@
-import { type EquipmentItemType, Gender } from '@ski-blazek/db/browser'
+import type { EquipmentItemType } from '@ski-blazek/db/browser'
 import { Button } from '@ski-blazek/ui/components/button'
 import { TrashIcon } from 'lucide-react'
 import { useState } from 'react'
 import { EditedField, EditedToggle } from '~/components/form/EditedField'
 import { withForm } from '~/components/form/SharedFormFields'
 import type { PersonFormValues } from '../helpers/createEmptyPerson'
+import { GENDER_OPTIONS } from '../helpers/genderMeta'
 import type { OriginalValue } from '../helpers/getReservationEdits'
 import { goggleOptions } from '../helpers/goggleOptions'
 import { initialValues } from '../helpers/initialValues'
 import { LEVEL_OPTIONS } from '../helpers/levelMeta'
+import { personLabel } from '../helpers/personLabel'
 import { poleOptions } from '../helpers/poleOptions'
-import { EditCountBadge } from './EditCountBadge'
+import { EditBadge } from './EditBadge'
 import { EquipmentComboboxField } from './EquipmentComboboxField'
 import { FormSection } from './FormSection'
 import { GenderIcon } from './GenderIcon'
@@ -82,7 +84,7 @@ export const PersonFormCard = withForm({
 								children={(name) => (
 									<div className="flex min-w-0 flex-col">
 										<span className="truncate text-lg leading-tight font-medium">
-											{name || `Osoba ${index + 1}`}
+											{personLabel(name, index)}
 										</span>
 										{/* once named, the number moves down here */}
 										{name && (
@@ -91,7 +93,7 @@ export const PersonFormCard = withForm({
 									</div>
 								)}
 							/>
-							<EditCountBadge count={editCount} isNew={isNew} />
+							<EditBadge count={editCount} isNew={isNew} />
 							{index > 0 && canRemove && (
 								<Button
 									type="button"
@@ -108,7 +110,7 @@ export const PersonFormCard = withForm({
 							<RemovePersonDialog
 								open={removeOpen}
 								onOpenChange={setRemoveOpen}
-								name={form.getFieldValue(`people[${index}].name`) || `Osoba ${index + 1}`}
+								name={personLabel(form.getFieldValue(`people[${index}].name`), index)}
 								isSaved={isSaved}
 								onRemove={onRemove}
 							/>
@@ -172,10 +174,7 @@ export const PersonFormCard = withForm({
 														label="Pohlaví"
 														placeholder="Vyberte pohlaví"
 														className="w-full"
-														options={[
-															{ value: Gender.FEMALE, label: 'Žena' },
-															{ value: Gender.MALE, label: 'Muž' },
-														]}
+														options={GENDER_OPTIONS}
 														withoutNoneOption
 													/>
 												)}

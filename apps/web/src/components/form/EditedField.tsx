@@ -2,8 +2,9 @@ import { cn } from '@ski-blazek/ui/lib/utils'
 import { Undo2Icon } from 'lucide-react'
 
 type EditedProps = {
-	/** The saved value; undefined while the field still holds it. */
-	original: { text: string; takenBy?: string } | undefined
+	/** The saved value; undefined while the field still holds it. With a
+	 * `blockedReason` it can't be put back, and the reason is shown instead. */
+	original: { text: string; blockedReason?: string } | undefined
 	onRevert: () => void
 	children: React.ReactNode
 }
@@ -31,18 +32,18 @@ export const EditedField = ({ original, onRevert, children }: EditedProps) => (
 					<button
 						type="button"
 						onClick={onRevert}
-						disabled={original.takenBy !== undefined}
-						title={original.takenBy ? undefined : `Vrátit: ${original.text}`}
+						disabled={original.blockedReason !== undefined}
+						title={original.blockedReason ? undefined : `Vrátit: ${original.text}`}
 						className="group flex min-h-8 w-full cursor-pointer items-center gap-1.5 rounded-lg px-2 text-left text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset disabled:cursor-default disabled:hover:text-muted-foreground"
 					>
-						{!original.takenBy && <Undo2Icon className="size-3.5 shrink-0" />}
+						{!original.blockedReason && <Undo2Icon className="size-3.5 shrink-0" />}
 						<span className="min-w-0 truncate">
 							{/* no room for the word in the three narrow number fields on a phone */}
 							<span className="@max-[8rem]:sr-only">Původně </span>
 							<span className="font-medium text-foreground group-hover:underline group-disabled:no-underline">
 								{original.text}
 							</span>
-							{original.takenBy && ` · teď má ${original.takenBy}`}
+							{original.blockedReason && ` · ${original.blockedReason}`}
 						</span>
 					</button>
 				)}

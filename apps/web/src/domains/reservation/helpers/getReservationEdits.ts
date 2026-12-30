@@ -1,8 +1,10 @@
 import type { ReservationDetail } from '@ski-blazek/api/schemas'
 import { EquipmentItemType } from '@ski-blazek/db/browser'
+import { GENDER_LABELS } from './genderMeta'
 import { goggleLabel } from './goggleOptions'
 import type { ReservationFormValues } from './initialValues'
 import { LEVEL_LABELS } from './levelMeta'
+import { personLabel } from './personLabel'
 
 type SavedPerson = ReservationDetail['people'][number]
 
@@ -10,8 +12,8 @@ export type OriginalValue = {
 	value: unknown
 	/** The value as staff read it, e.g. "70 kg". */
 	text: string
-	/** Name of the person who holds the original gear now, so it can't be put back. */
-	takenBy?: string
+	/** Set when someone else holds the original gear now, so it can't be put back. */
+	blockedReason?: string
 }
 
 export type ReservationEdits = {
@@ -41,7 +43,7 @@ const personTexts = (person: SavedPerson) => ({
 	age: plain(person.age),
 	weight: withUnit(person.weight, 'kg'),
 	height: withUnit(person.height, 'cm'),
-	gender: person.gender === 'FEMALE' ? 'Žena' : 'Muž',
+	gender: GENDER_LABELS[person.gender],
 	level: person.level ? LEVEL_LABELS[person.level] : EMPTY,
 	poles: withUnit(person.poles, 'cm'),
 	goggles: person.goggles ? goggleLabel(person.goggles) : 'Bez brýlí',
@@ -87,7 +89,8 @@ export const getReservationEdits = (
 			originals[`people[${i}].equipment.${slot}`] = {
 				value: itemId,
 				text: itemId ? gearLabel(itemId) : EMPTY,
-				takenBy: holder === -1 ? undefined : values.people[holder]?.name || `Osoba ${holder + 1}`,
+				blockedReason:
+					holder === -1 ? undefined : `teď má ${personLabel(values.people[holder]?.name, holder)}`,
 			}
 			count++
 		}
@@ -121,8 +124,19 @@ export const withoutTakenGear = (
 	return { ...person, equipment }
 }
 
+const emptyToNull = (_key: string, value: unknown) =>
+	value === '' || value === undefined ? null : value
+
+/** Whether two forms hold the same input; a cleared field counts as never filled in. */
+export const isSameInput = (a: ReservationFormValues, b: ReservationFormValues) =>
+	JSON.stringify(a, emptyToNull) === JSON.stringify(b, emptyToNull)
+
 /** 1 změna, 2–4 změny, 5+ změn. */
 export const countChanges = (n: number) => `${n} ${n === 1 ? 'změna' : n < 5 ? 'změny' : 'změn'}`
+
+/** Accusative, for "Uložit …": 1 změnu, 2–4 změny, 5+ změn. */
+export const countChangesToSave = (n: number) =>
+	`${n} ${n === 1 ? 'změnu' : n < 5 ? 'změny' : 'změn'}`
 
 /** Accusative, for "Máte …": 1 neuloženou změnu, 2–4 neuložené změny, 5+ neuložených změn. */
 export const countUnsavedChanges = (n: number) =>

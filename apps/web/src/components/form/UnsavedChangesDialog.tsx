@@ -8,7 +8,7 @@ import {
 } from '@ski-blazek/ui/components/dialog'
 import { useBlocker } from '@tanstack/react-router'
 import { LoaderIcon, PencilIcon } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 
 type UnsavedChangesDialogProps = {
 	/**
@@ -19,6 +19,8 @@ type UnsavedChangesDialogProps = {
 	title: string
 	description: string
 	saveLabel: string
+	/** Also true for a save started from the form itself. */
+	isSaving: boolean
 	/** Resolves to whether it was saved; if not, the user stays on the form. */
 	onSave: () => Promise<boolean>
 }
@@ -32,9 +34,9 @@ export const UnsavedChangesDialog = ({
 	title,
 	description,
 	saveLabel,
+	isSaving,
 	onSave,
 }: UnsavedChangesDialogProps) => {
-	const [isSaving, setIsSaving] = useState(false)
 	// the first button is the red one, so Enter has to be pointed at saving
 	const saveRef = useRef<HTMLButtonElement>(null)
 	const blocker = useBlocker({
@@ -44,14 +46,16 @@ export const UnsavedChangesDialog = ({
 		withResolver: true,
 	})
 
-	const stay = () => blocker.reset?.()
-	const leave = () => blocker.proceed?.()
+	// pressing Back during a save replaces the blocked navigation, and the save
+	// has to answer the new one
+	const latestBlocker = useRef(blocker)
+	latestBlocker.current = blocker
+
+	const stay = () => latestBlocker.current.reset?.()
+	const leave = () => latestBlocker.current.proceed?.()
 
 	const saveAndLeave = async () => {
-		setIsSaving(true)
-		const saved = await onSave()
-		setIsSaving(false)
-		if (saved) leave()
+		if (await onSave()) leave()
 		else stay()
 	}
 

@@ -11,7 +11,7 @@ import { TypographyH1 } from '@ski-blazek/ui/components/typography'
 import { useStore } from '@tanstack/react-form'
 import { useNavigate } from '@tanstack/react-router'
 import { FileTextIcon, UserPlusIcon, UserXIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { DateRangeField } from '~/components/form/DateRangeField'
 import { EditedField } from '~/components/form/EditedField'
 import { useAppForm, withForm } from '~/components/form/SharedFormFields'
@@ -21,8 +21,10 @@ import { createEmptyPerson } from '../helpers/createEmptyPerson'
 import { getPersonEditLocks } from '../helpers/getPersonEditLocks'
 import {
 	countChanges,
+	countChangesToSave,
 	countUnsavedChanges,
 	getReservationEdits,
+	isSameInput,
 	withoutTakenGear,
 } from '../helpers/getReservationEdits'
 import {
@@ -32,7 +34,7 @@ import {
 } from '../helpers/initialValues'
 import { useCreateReservation, useUpdateReservation } from '../reservationQueries'
 import { useGearLabel } from '../useGearLabel'
-import { EditCountBadge } from './EditCountBadge'
+import { EditBadge } from './EditBadge'
 import { FormSection } from './FormSection'
 import { PersonFormCard } from './PersonFormCard'
 
@@ -61,6 +63,9 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 	const [personKeys, setPersonKeys] = useState<string[]>(() =>
 		defaultValues.people.map((person) => person.id ?? crypto.randomUUID())
 	)
+
+	// a ref, because leaving right after the save happens before a re-render
+	const isSaved = useRef(false)
 
 	const form = useAppForm({
 		defaultValues,
@@ -120,6 +125,7 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 				reservationId = created.reservation.id
 			}
 
+			isSaved.current = true
 			if (meta.openDetail) {
 				await navigate({ to: '/reservation/$reservationId', params: { reservationId } })
 			}
@@ -128,6 +134,7 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 
 	const gearLabel = useGearLabel(reservation)
 	const values = useStore(form.store, (state) => state.values)
+	const isSaving = useStore(form.store, (state) => state.isSubmitting)
 	// null on create: there is nothing saved to compare with
 	const edits = reservation ? getReservationEdits(reservation, values, gearLabel) : null
 	const originals = edits?.originals ?? {}
@@ -156,6 +163,9 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 				onClick: () => {
 					setPersonKeys(discarded.personKeys)
 					form.reset(discarded.values, { keepDefaultValues: true })
+					// an untouched form takes over refetched data, which would drop the
+					// edits again
+					form.setFieldMeta('name', (meta) => ({ ...meta, isTouched: true }))
 				},
 			},
 		})
@@ -165,9 +175,8 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 	const nothingToSave = edits !== null && edits.total === 0
 
 	const hasUnsavedChanges = () => {
-		// saving navigates to the detail page from inside onSubmit
-		if (form.state.isSubmitting) return false
-		return edits ? edits.total > 0 : !form.state.isDefaultValue
+		if (isSaved.current) return false
+		return edits ? edits.total > 0 : !isSameInput(values, defaultValues)
 	}
 
 	const saveBeforeLeaving = async () => {
@@ -186,8 +195,7 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 	const getSubmitLabel = () => {
 		if (!edits) return 'Vytvořit rezervaci'
 		if (edits.total === 0) return 'Žádné změny'
-		// accusative: "Uložit 1 změnu"
-		return `Uložit ${countChanges(edits.total).replace('změna', 'změnu')}`
+		return `Uložit ${countChangesToSave(edits.total)}`
 	}
 	const submitLabel = getSubmitLabel()
 
@@ -202,6 +210,7 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 						: 'Když odejdete, vyplněné údaje se ztratí.'
 				}
 				saveLabel={edits ? 'Uložit a odejít' : 'Vytvořit a odejít'}
+				isSaving={isSaving}
 				onSave={saveBeforeLeaving}
 			/>
 			<TypographyH1>{isEdit ? 'Upravit rezervaci' : 'Vytvořit rezervaci'}</TypographyH1>
@@ -224,7 +233,7 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 								size={30}
 							/>
 							<span className="text-lg font-medium">Základní údaje</span>
-							<EditCountBadge count={edits?.baseCount ?? 0} />
+							<EditBadge count={edits?.baseCount ?? 0} />
 						</div>
 						<div className="divide-y">
 							<FormSection title="Termín">
@@ -299,7 +308,13 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 							/>
 						</form.AppForm>
 						{hasEdits && (
-							<Button type="button" variant="ghost" size="lg" onClick={discardEdits}>
+							<Button
+								type="button"
+								variant="ghost"
+								size="lg"
+								disabled={isSaving}
+								onClick={discardEdits}
+							>
 								Zahodit
 							</Button>
 						)}
@@ -369,7 +384,13 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 					<div className="min-w-0 flex-1">
 						{/* a phone has no room for the counts next to both buttons */}
 						{hasEdits ? (
-							<Button type="button" variant="ghost" size="lg" onClick={discardEdits}>
+							<Button
+								type="button"
+								variant="ghost"
+								size="lg"
+								disabled={isSaving}
+								onClick={discardEdits}
+							>
 								Zahodit
 							</Button>
 						) : (
