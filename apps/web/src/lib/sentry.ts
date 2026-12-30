@@ -14,14 +14,12 @@ export const initSentry = (router: AnyRouter) => {
 	Sentry.init({
 		dsn,
 		// release comes from the Sentry Vite plugin, which injects the commit SHA
-		integrations: [
-			Sentry.tanstackRouterBrowserTracingIntegration(router),
-			Sentry.replayIntegration(),
-		],
+
+		// No session replay: it records page and link addresses with their query strings,
+		// which can hold customer names and phone numbers (ADR-0002)
+		integrations: [Sentry.tanstackRouterBrowserTracingIntegration(router)],
 		tracesSampleRate: 1.0,
 		tracePropagationTargets: [apiOrigin],
-		replaysSessionSampleRate: 0,
-		replaysOnErrorSampleRate: 1.0,
 		dataCollection: {
 			userInfo: false,
 			cookies: false,
