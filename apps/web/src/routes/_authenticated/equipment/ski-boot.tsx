@@ -117,7 +117,9 @@ function RouteComponent() {
 								identity={formatArticleNumber(item.equipmentItem)}
 								brand={item.brand}
 								model={item.model}
-								facts={`${item.length} mp · ${colorLabel(item.color)}`}
+								facts={[`${item.length} mp`, item.color && colorLabel(item.color)]
+									.filter(Boolean)
+									.join(' · ')}
 								tags={
 									<EquipmentPropertyTags
 										gender={item.gender}

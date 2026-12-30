@@ -41,7 +41,7 @@ export const FilterPopover = ({ activeCount, onClear, children }: FilterPopoverP
 				<ListFilterIcon />
 				{!isMobile && 'Filtry'}
 				{isActive && (
-					<Badge variant="blue" className="tabular-nums">
+					<Badge variant="secondary" className="tabular-nums">
 						{activeCount}
 					</Badge>
 				)}

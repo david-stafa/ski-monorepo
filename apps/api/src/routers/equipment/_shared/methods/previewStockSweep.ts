@@ -18,6 +18,8 @@ export const previewStockSweep = async ({ type }: StockSweepInput) => {
 		articleGroup: item.articleGroup,
 		articleNumber: item.articleNumber,
 		lastCheckedAt: item.lastCheckedAt,
+		/** Skis and snowboards only: staff look them up by it. */
+		length: item.ski?.length ?? item.snowboard?.length ?? null,
 		label: sweepItemLabel(item),
 	}))
 }

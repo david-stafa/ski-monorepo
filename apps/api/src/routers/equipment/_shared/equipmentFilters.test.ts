@@ -269,7 +269,10 @@ describe('stock sweep', () => {
 		const preview = await caller.equipment.equipmentItem.previewStockSweep({ type: 'SKI' })
 		const { count } = await caller.equipment.equipmentItem.archiveUnchecked({ type: 'SKI' })
 
-		expect(preview.map((item) => item.label)).toEqual(['Atomic Kids 170', 'Atomic Adult 170'])
+		expect(preview.map(({ label, length }) => ({ label, length }))).toEqual([
+			{ label: 'Atomic Kids', length: 170 },
+			{ label: 'Atomic Adult', length: 170 },
+		])
 		expect(count).toBe(2)
 		expect(await listSkiModels({})).toEqual(['Checked'])
 	})
