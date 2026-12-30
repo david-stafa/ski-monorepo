@@ -4,6 +4,7 @@ import {
 	reservationInputSchema,
 	seasonPickupDate,
 	seasonReturnDeadline,
+	updateReservationInputSchema,
 } from '@ski-blazek/api/schemas'
 import { Button } from '@ski-blazek/ui/components/button'
 import { toast } from '@ski-blazek/ui/components/toast'
@@ -115,13 +116,16 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 		},
 
 		onSubmit: async ({ value, meta }) => {
-			const input = reservationInputSchema.parse(value)
 			let reservationId: string
 			if (reservation) {
 				reservationId = reservation.id
-				await updateReservation.mutateAsync({ ...input, id: reservationId })
+				// updatedAt comes from the form's values, not from `reservation`: a
+				// refetch replaces that one while the user is still editing
+				await updateReservation.mutateAsync(
+					updateReservationInputSchema.parse({ ...value, id: reservationId })
+				)
 			} else {
-				const created = await createReservation.mutateAsync(input)
+				const created = await createReservation.mutateAsync(reservationInputSchema.parse(value))
 				reservationId = created.reservation.id
 			}
 
