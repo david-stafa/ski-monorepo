@@ -1,4 +1,5 @@
 import { TableCell, TableRow } from '@ski-blazek/ui/components/table'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ski-blazek/ui/components/tooltip'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
@@ -33,23 +34,29 @@ export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: Reservati
 				<ReservationActions reservation={reservation} />
 			</TableCell>
 			<TableCell>
-				{onOpen ? (
-					// no handler of its own: its click reaches the row, which opens the drawer
-					<button type="button" className={nameClass} title={reservation.name}>
-						{reservation.name}
-					</button>
-				) : (
-					<Link
-						to="/reservation/$reservationId"
-						params={{ reservationId: reservation.id }}
-						// or the row would open it a second time
-						onClick={(event) => event.stopPropagation()}
+				{/* not a `title` attribute: Sentry records those with every click (ADR-0002) */}
+				<Tooltip>
+					<TooltipTrigger
+						delay={500}
 						className={nameClass}
-						title={reservation.name}
+						render={
+							onOpen ? (
+								// no handler of its own: its click reaches the row, which opens the drawer
+								<button type="button" />
+							) : (
+								<Link
+									to="/reservation/$reservationId"
+									params={{ reservationId: reservation.id }}
+									// or the row would open it a second time
+									onClick={(event) => event.stopPropagation()}
+								/>
+							)
+						}
 					>
 						{reservation.name}
-					</Link>
-				)}
+					</TooltipTrigger>
+					<TooltipContent>{reservation.name}</TooltipContent>
+				</Tooltip>
 				{reservation.seasonal && (
 					<span className="ml-2">
 						<PropertyTag>Sezónní</PropertyTag>
