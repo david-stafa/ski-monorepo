@@ -3,11 +3,12 @@ import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 } from '@ski-blazek/ui/components/dialog'
 import { useBlocker } from '@tanstack/react-router'
-import { LoaderIcon, PencilIcon } from 'lucide-react'
+import { LoaderIcon } from 'lucide-react'
 import { useRef } from 'react'
 
 type UnsavedChangesDialogProps = {
@@ -18,7 +19,6 @@ type UnsavedChangesDialogProps = {
 	hasUnsavedChanges: () => boolean
 	title: string
 	description: string
-	saveLabel: string
 	/** Also true for a save started from the form itself. */
 	isSaving: boolean
 	/** Resolves to whether it was saved; if not, the user stays on the form. */
@@ -33,11 +33,10 @@ export const UnsavedChangesDialog = ({
 	hasUnsavedChanges,
 	title,
 	description,
-	saveLabel,
 	isSaving,
 	onSave,
 }: UnsavedChangesDialogProps) => {
-	// the first button is the red one, so Enter has to be pointed at saving
+	// discarding comes first, so Enter has to be pointed at saving
 	const saveRef = useRef<HTMLButtonElement>(null)
 	const blocker = useBlocker({
 		// only search params changing keeps the form, and what's in it, on screen
@@ -66,48 +65,29 @@ export const UnsavedChangesDialog = ({
 				if (!open && !isSaving) stay()
 			}}
 		>
-			<DialogContent
-				initialFocus={saveRef}
-				showCloseButton={false}
-				className="gap-7 sm:gap-8 sm:p-8"
-			>
-				<div className="flex items-center gap-3 sm:gap-4">
-					<span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-warning/15 sm:size-12">
-						<PencilIcon className="size-5" />
-					</span>
-					<DialogHeader className="min-w-0 gap-1.5">
-						<DialogTitle className="text-base leading-snug sm:text-lg sm:leading-snug">
-							{title}
-						</DialogTitle>
-						<DialogDescription>{description}</DialogDescription>
-					</DialogHeader>
-				</div>
-
-				<div className="grid grid-cols-2 gap-3">
+			<DialogContent initialFocus={saveRef} showCloseButton={false}>
+				<DialogHeader>
+					<DialogTitle>{title}</DialogTitle>
+					<DialogDescription>{description}</DialogDescription>
+				</DialogHeader>
+				<DialogFooter>
+					{/* apart from the other two, so it isn't clicked by mistake */}
 					<Button
-						size="lg"
-						variant="destructive"
-						className="h-11"
+						variant="ghost"
+						className="text-destructive hover:text-destructive sm:mr-auto"
 						disabled={isSaving}
 						onClick={leave}
 					>
-						Zahodit
+						Zahodit změny
 					</Button>
-					{/* one word each: half a phone dialog has no room for more */}
-					<Button size="lg" variant="outline" className="h-11" disabled={isSaving} onClick={stay}>
+					<Button variant="outline" disabled={isSaving} onClick={stay}>
 						Zůstat
 					</Button>
-					<Button
-						ref={saveRef}
-						size="lg"
-						className="col-span-2 h-11"
-						disabled={isSaving}
-						onClick={saveAndLeave}
-					>
+					<Button ref={saveRef} disabled={isSaving} onClick={saveAndLeave}>
 						{isSaving && <LoaderIcon className="animate-spin" />}
-						{saveLabel}
+						Uložit a odejít
 					</Button>
-				</div>
+				</DialogFooter>
 			</DialogContent>
 		</Dialog>
 	)
