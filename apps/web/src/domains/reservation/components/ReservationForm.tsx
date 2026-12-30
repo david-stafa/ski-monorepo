@@ -6,22 +6,38 @@ import {
 	seasonReturnDeadline,
 } from '@ski-blazek/api/schemas'
 import { Button } from '@ski-blazek/ui/components/button'
+import { toast } from '@ski-blazek/ui/components/toast'
 import { TypographyH1 } from '@ski-blazek/ui/components/typography'
+import { useStore } from '@tanstack/react-form'
 import { useNavigate } from '@tanstack/react-router'
-import { FileTextIcon, UserPlusIcon } from 'lucide-react'
+import { FileTextIcon, UserPlusIcon, UserXIcon } from 'lucide-react'
 import { useState } from 'react'
 import { DateRangeField } from '~/components/form/DateRangeField'
+import { EditedField } from '~/components/form/EditedField'
 import { useAppForm, withForm } from '~/components/form/SharedFormFields'
+import { UnsavedChangesDialog } from '~/components/form/UnsavedChangesDialog'
+import { notifyError } from '~/lib/notify'
 import { createEmptyPerson } from '../helpers/createEmptyPerson'
 import { getPersonEditLocks } from '../helpers/getPersonEditLocks'
+import {
+	countChanges,
+	countUnsavedChanges,
+	getReservationEdits,
+	withoutTakenGear,
+} from '../helpers/getReservationEdits'
 import {
 	type InitialValuesProps,
 	initialValues,
 	type ReservationFormValues,
 } from '../helpers/initialValues'
 import { useCreateReservation, useUpdateReservation } from '../reservationQueries'
+import { useGearLabel } from '../useGearLabel'
+import { EditCountBadge } from './EditCountBadge'
 import { FormSection } from './FormSection'
 import { PersonFormCard } from './PersonFormCard'
+
+// false when saving on the way to another page, which then opens instead
+const defaultMeta = { openDetail: true }
 
 type ReservationFormProps = {
 	reservation?: ReservationDetail
@@ -48,6 +64,7 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 
 	const form = useAppForm({
 		defaultValues,
+		onSubmitMeta: defaultMeta,
 		validators: {
 			onChange: reservationInputSchema,
 		},
@@ -92,31 +109,101 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 			},
 		},
 
-		onSubmit: async ({ value }) => {
-			// An edit writes back to the row it was loaded from and leaves the
-			// edit screen, so there is nothing to reset.
+		onSubmit: async ({ value, meta }) => {
 			const input = reservationInputSchema.parse(value)
+			let reservationId: string
 			if (reservation) {
-				await updateReservation.mutateAsync({ ...input, id: reservation.id })
-				await navigate({
-					to: '/reservation/$reservationId',
-					params: { reservationId: reservation.id },
-				})
+				reservationId = reservation.id
+				await updateReservation.mutateAsync({ ...input, id: reservationId })
 			} else {
 				const created = await createReservation.mutateAsync(input)
+				reservationId = created.reservation.id
+			}
 
-				await navigate({
-					to: '/reservation/$reservationId',
-					params: { reservationId: created.reservation.id },
-				})
+			if (meta.openDetail) {
+				await navigate({ to: '/reservation/$reservationId', params: { reservationId } })
 			}
 		},
 	})
 
-	const submitLabel = isEdit ? 'Uložit změny' : 'Vytvořit rezervaci'
+	const gearLabel = useGearLabel(reservation)
+	const values = useStore(form.store, (state) => state.values)
+	// null on create: there is nothing saved to compare with
+	const edits = reservation ? getReservationEdits(reservation, values, gearLabel) : null
+	const originals = edits?.originals ?? {}
+
+	const revertField = (path: string) => {
+		// the path is built at runtime, so its value type can't be checked here
+		form.setFieldValue(path as 'name', originals[path]?.value as string)
+	}
+
+	const restorePerson = (person: ReservationDetail['people'][number]) => {
+		setPersonKeys((keys) => [...keys, person.id])
+		form.pushFieldValue('people', withoutTakenGear(person, values.people))
+	}
+
+	const discardEdits = () => {
+		if (!reservation || !edits) return
+		const discarded = { values, personKeys }
+		setPersonKeys(reservation.people.map(({ id }) => id))
+		form.reset()
+		// one click drops every edit, so it can be taken back
+		toast.add({
+			title: `Zahozeno: ${countChanges(edits.total)}`,
+			timeout: 8000,
+			actionProps: {
+				children: 'Zpět',
+				onClick: () => {
+					setPersonKeys(discarded.personKeys)
+					form.reset(discarded.values, { keepDefaultValues: true })
+				},
+			},
+		})
+	}
+
+	const hasEdits = edits !== null && edits.total > 0
+	const nothingToSave = edits !== null && edits.total === 0
+
+	const hasUnsavedChanges = () => {
+		// saving navigates to the detail page from inside onSubmit
+		if (form.state.isSubmitting) return false
+		return edits ? edits.total > 0 : !form.state.isDefaultValue
+	}
+
+	const saveBeforeLeaving = async () => {
+		try {
+			await form.handleSubmit({ openDetail: false })
+		} catch {
+			// the mutation has already shown its own error
+			return false
+		}
+		if (!form.state.isValid) {
+			notifyError('Rezervaci nejde uložit', 'Opravte údaje označené červeně.')
+		}
+		return form.state.isSubmitSuccessful
+	}
+
+	const getSubmitLabel = () => {
+		if (!edits) return 'Vytvořit rezervaci'
+		if (edits.total === 0) return 'Žádné změny'
+		// accusative: "Uložit 1 změnu"
+		return `Uložit ${countChanges(edits.total).replace('změna', 'změnu')}`
+	}
+	const submitLabel = getSubmitLabel()
 
 	return (
 		<div className="flex flex-col gap-4">
+			<UnsavedChangesDialog
+				hasUnsavedChanges={hasUnsavedChanges}
+				title={edits ? 'Uložit změny před odchodem?' : 'Rezervace ještě není vytvořená'}
+				description={
+					edits
+						? `Máte ${countUnsavedChanges(edits.total)}.`
+						: 'Když odejdete, vyplněné údaje se ztratí.'
+				}
+				saveLabel={edits ? 'Uložit a odejít' : 'Vytvořit a odejít'}
+				onSave={saveBeforeLeaving}
+			/>
 			<TypographyH1>{isEdit ? 'Upravit rezervaci' : 'Vytvořit rezervaci'}</TypographyH1>
 
 			<form
@@ -137,6 +224,7 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 								size={30}
 							/>
 							<span className="text-lg font-medium">Základní údaje</span>
+							<EditCountBadge count={edits?.baseCount ?? 0} />
 						</div>
 						<div className="divide-y">
 							<FormSection title="Termín">
@@ -162,30 +250,39 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 							</FormSection>
 							<FormSection title="Kontakt">
 								<div className="grid gap-3 @sm:grid-cols-2">
-									<form.AppField
-										name="name"
-										children={(field) => (
-											<field.TextField label="Jméno" placeholder="Zadejte jméno" />
-										)}
-									/>
-									<form.AppField
-										name="phoneNumber"
-										children={(field) => (
-											<field.TextField
-												label="Telefon"
-												placeholder="123 456 789"
-												type="tel"
-												inputMode="tel"
-											/>
-										)}
-									/>
+									<EditedField original={originals.name} onRevert={() => revertField('name')}>
+										<form.AppField
+											name="name"
+											children={(field) => (
+												<field.TextField label="Jméno" placeholder="Zadejte jméno" />
+											)}
+										/>
+									</EditedField>
+									<EditedField
+										original={originals.phoneNumber}
+										onRevert={() => revertField('phoneNumber')}
+									>
+										<form.AppField
+											name="phoneNumber"
+											children={(field) => (
+												<field.TextField
+													label="Telefon"
+													placeholder="123 456 789"
+													type="tel"
+													inputMode="tel"
+												/>
+											)}
+										/>
+									</EditedField>
 								</div>
-								<form.AppField
-									name="note"
-									children={(field) => (
-										<field.TextAreaField label="Poznámka" placeholder="Zadejte poznámku" />
-									)}
-								/>
+								<EditedField original={originals.note} onRevert={() => revertField('note')}>
+									<form.AppField
+										name="note"
+										children={(field) => (
+											<field.TextAreaField label="Poznámka" placeholder="Zadejte poznámku" />
+										)}
+									/>
+								</EditedField>
 							</FormSection>
 						</div>
 					</section>
@@ -194,8 +291,18 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 					<div className="hidden flex-col gap-3 rounded-2xl border bg-muted/40 p-4 xl:flex">
 						<ReservationSummary form={form} compact={false} />
 						<form.AppForm>
-							<form.SubscribeButton label={submitLabel} size="lg" className="w-full" />
+							<form.SubscribeButton
+								label={submitLabel}
+								size="lg"
+								className="w-full"
+								disabled={nothingToSave}
+							/>
 						</form.AppForm>
+						{hasEdits && (
+							<Button type="button" variant="ghost" size="lg" onClick={discardEdits}>
+								Zahodit
+							</Button>
+						)}
 					</div>
 				</div>
 
@@ -228,9 +335,20 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 											isSaved={saved !== undefined}
 											lockedSlots={lockedSlots}
 											excludeReservationId={reservation?.id}
+											originals={originals}
+											editCount={edits?.people[i]?.count ?? 0}
+											isNew={edits?.people[i]?.isNew ?? false}
+											onRevert={revertField}
 										/>
 									)
 								})}
+								{edits?.removedPeople.map((person) => (
+									<RemovedPersonRow
+										key={person.id}
+										name={person.name || 'Osoba bez jména'}
+										onRestore={() => restorePerson(person)}
+									/>
+								))}
 								<Button
 									onClick={addPerson}
 									type="button"
@@ -249,16 +367,39 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 				{/* sticks to the bottom of the screen while the form is scrolled */}
 				<div className="sticky bottom-0 -mx-2 flex items-center gap-3 border-t bg-background/95 px-3 py-3 backdrop-blur md:-mx-4 md:px-4 xl:hidden">
 					<div className="min-w-0 flex-1">
-						<ReservationSummary form={form} compact />
+						{/* a phone has no room for the counts next to both buttons */}
+						{hasEdits ? (
+							<Button type="button" variant="ghost" size="lg" onClick={discardEdits}>
+								Zahodit
+							</Button>
+						) : (
+							<ReservationSummary form={form} compact />
+						)}
 					</div>
 					<form.AppForm>
-						<form.SubscribeButton label={submitLabel} size="lg" />
+						<form.SubscribeButton label={submitLabel} size="lg" disabled={nothingToSave} />
 					</form.AppForm>
 				</div>
 			</form>
 		</div>
 	)
 }
+
+/** Someone saved on the reservation who gets cancelled on save. */
+const RemovedPersonRow = ({ name, onRestore }: { name: string; onRestore: () => void }) => (
+	<div className="flex items-center gap-3 rounded-2xl border border-dashed border-destructive/50 px-4 py-3">
+		<UserXIcon className="size-5 shrink-0 text-destructive" />
+		<div className="min-w-0 flex-1">
+			<s className="font-medium">{name}</s>
+			<p className="text-sm text-muted-foreground">
+				Po uložení bude osoba zrušena a její vybavení se uvolní.
+			</p>
+		</div>
+		<Button type="button" variant="outline" size="sm" onClick={onRestore}>
+			Vrátit zpět
+		</Button>
+	</div>
+)
 
 /** How many people and how much gear the reservation holds so far. */
 const ReservationSummary = withForm({
