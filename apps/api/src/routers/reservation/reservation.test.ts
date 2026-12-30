@@ -1130,3 +1130,54 @@ describe('update rules', () => {
 		expect(form.people.map((person) => person.name)).toEqual(['Adam', 'Zuzana'])
 	})
 })
+
+describe('two staff editing the same reservation', () => {
+	it('a save from a form opened before a colleague saved is refused, changing nothing', async () => {
+		const id = await createTestReservation([{}])
+		const openedForm = await caller.reservation.getForEdit({ id })
+		await caller.reservation.update({ ...openedForm, phoneNumber: '777000000' })
+		const saved = await caller.reservation.getForEdit({ id })
+
+		await expect(
+			caller.reservation.update({ ...openedForm, note: 'Přijdou později' })
+		).rejects.toMatchObject({
+			code: 'CONFLICT',
+			message: 'Rezervaci mezitím změnil někdo jiný. Obnovte stránku a zkuste to znovu.',
+		})
+
+		expect(await caller.reservation.getForEdit({ id })).toEqual(saved)
+	})
+
+	it('a person a colleague added meanwhile stays, and so does their gear', async () => {
+		const ski = await createTestSki()
+		const id = await createTestReservation([{}])
+		const openedForm = await caller.reservation.getForEdit({ id })
+		const [person] = openedForm.people
+		if (!person) throw new Error('The reservation has no person')
+		await caller.reservation.update({
+			...openedForm,
+			people: [
+				person,
+				{ ...person, id: undefined, name: 'Added', equipment: { ...person.equipment, SKI: ski } },
+			],
+		})
+
+		await expect(
+			caller.reservation.update({ ...openedForm, note: 'Přijdou později' })
+		).rejects.toMatchObject({ code: 'CONFLICT' })
+
+		const form = await caller.reservation.getForEdit({ id })
+		expect(form.people.find(({ name }) => name === 'Added')?.equipment.SKI).toBe(ski)
+		expect(await isSkiAvailable(ski, '2027-01-10', '2027-01-15')).toBe(false)
+	})
+
+	it('saving twice in a row works when the form is opened again in between', async () => {
+		const id = await createTestReservation([{}])
+		const first = await caller.reservation.getForEdit({ id })
+		await caller.reservation.update({ ...first, note: 'První' })
+		const second = await caller.reservation.getForEdit({ id })
+		await caller.reservation.update({ ...second, note: 'Druhá' })
+
+		expect((await caller.reservation.getForEdit({ id })).note).toBe('Druhá')
+	})
+})
