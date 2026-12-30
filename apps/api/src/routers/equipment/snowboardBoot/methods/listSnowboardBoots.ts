@@ -22,6 +22,7 @@ export const listSnowboardBoots = async ({
 	archivedFilter,
 	genderFilter,
 	kidsFilter,
+	boaFilter,
 }: GetSnowboardBootInput) => {
 	const searchWhere: Prisma.SnowboardBootWhereInput = search
 		? {
@@ -39,6 +40,7 @@ export const listSnowboardBoots = async ({
 		...searchWhere,
 		gender: genderWhere(genderFilter),
 		isKids: propertyWhere(kidsFilter),
+		isBoa: propertyWhere(boaFilter),
 		equipmentItem: { ...checkedWhere(checkedFilter), ...archivedWhere(archivedFilter) },
 	}
 

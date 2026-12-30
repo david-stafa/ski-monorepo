@@ -56,6 +56,18 @@ const VIP: FilterOption<PropertyFilter>[] = [
 	{ value: 'without', label: 'Bez VIP' },
 ]
 
+const BOA: FilterOption<PropertyFilter>[] = [
+	{ value: 'all', label: 'Všechny' },
+	{ value: 'only', label: 'Pouze s BOA' },
+	{ value: 'without', label: 'Bez BOA' },
+]
+
+const GOGGLES: FilterOption<PropertyFilter>[] = [
+	{ value: 'all', label: 'Všechny' },
+	{ value: 'only', label: 'Pouze s brýlemi' },
+	{ value: 'without', label: 'Bez brýlí' },
+]
+
 type EquipmentFilterButtonProps = {
 	/** The `SortField`, first in the popup. */
 	sortField: ReactNode
@@ -112,6 +124,24 @@ export const EquipmentFilterButton = ({
 				options={VIP}
 				value={filters.vipFilter}
 				onValueChange={(vipFilter) => onFiltersChange({ vipFilter })}
+			/>
+		)}
+		{filters.boaFilter && (
+			<FilterSelect
+				id="boaFilter"
+				label="BOA"
+				options={BOA}
+				value={filters.boaFilter}
+				onValueChange={(boaFilter) => onFiltersChange({ boaFilter })}
+			/>
+		)}
+		{filters.gogglesFilter && (
+			<FilterSelect
+				id="gogglesFilter"
+				label="Brýle"
+				options={GOGGLES}
+				value={filters.gogglesFilter}
+				onValueChange={(gogglesFilter) => onFiltersChange({ gogglesFilter })}
 			/>
 		)}
 		<FilterSelect

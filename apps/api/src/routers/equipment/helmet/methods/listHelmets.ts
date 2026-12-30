@@ -8,6 +8,7 @@ import {
 	checkedWhere,
 	genderWhere,
 	lastCheckedOrderBy,
+	propertyWhere,
 } from '../../_shared/lib/equipmentListQuery'
 
 export const listHelmets = async ({
@@ -19,6 +20,7 @@ export const listHelmets = async ({
 	checkedFilter,
 	archivedFilter,
 	genderFilter,
+	gogglesFilter,
 }: GetHelmetInput) => {
 	const searchWhere: Prisma.HelmetWhereInput = search
 		? {
@@ -35,6 +37,7 @@ export const listHelmets = async ({
 	const where: Prisma.HelmetWhereInput = {
 		...searchWhere,
 		gender: genderWhere(genderFilter),
+		withIntegratedGoggles: propertyWhere(gogglesFilter),
 		equipmentItem: { ...checkedWhere(checkedFilter), ...archivedWhere(archivedFilter) },
 	}
 

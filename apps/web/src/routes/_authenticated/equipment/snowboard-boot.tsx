@@ -59,7 +59,6 @@ const SORT_COLUMNS: SortColumn<GetSnowboardBootInput['orderBy']>[] = [
 	SORT_BY_BRAND,
 	SORT_BY_MODEL,
 	SORT_BY_LENGTH,
-	{ value: 'isBoa', label: 'BOA systém', asc: 'nejdříve bez', desc: 'nejdříve s BOA' },
 ]
 
 function RouteComponent() {
@@ -119,11 +118,12 @@ function RouteComponent() {
 								identity={formatArticleNumber(item.equipmentItem)}
 								brand={item.brand}
 								model={item.model}
-								facts={`${item.length} mp${item.isBoa ? ' · BOA' : ''}`}
+								facts={`${item.length} mp`}
 								tags={
 									<EquipmentPropertyTags
 										gender={item.gender}
 										isKids={item.isKids}
+										isBoa={item.isBoa}
 										fallback={null}
 									/>
 								}
@@ -171,12 +171,6 @@ function RouteComponent() {
 								>
 									Délka
 								</TableHeadSortable>
-								<TableHeadSortable
-									sorted={orderBy === 'isBoa' ? orderDirection : false}
-									onClick={() => handleFilterClick('isBoa')}
-								>
-									BOA systém
-								</TableHeadSortable>
 								<TableHead>Vlastnosti</TableHead>
 							</TableRow>
 						</TableHeader>
@@ -222,9 +216,12 @@ function RouteComponent() {
 									<TableCell>{item.brand}</TableCell>
 									<TableCell>{item.model ? item.model : '—'}</TableCell>
 									<TableCell>{item.length}</TableCell>
-									<TableCell>{item.isBoa ? 'Ano' : '—'}</TableCell>
 									<TableCell>
-										<EquipmentPropertyTags gender={item.gender} isKids={item.isKids} />
+										<EquipmentPropertyTags
+											gender={item.gender}
+											isKids={item.isKids}
+											isBoa={item.isBoa}
+										/>
 									</TableCell>
 								</TableRow>
 							))}

@@ -9,7 +9,9 @@ import type {
 	SnowboardDetail,
 } from '~/domains/equipment/_shared/types'
 import { formatCircumference, helmetSizeLabel } from '~/domains/equipment/helmet/helmetOptions'
+import { BoaBadge } from './BoaBadge'
 import { GenderBadge } from './GenderBadge'
+import { GogglesBadge } from './GogglesBadge'
 import { KidsBadge } from './KidsBadge'
 import { LengthBadge } from './LengthBadge'
 import { OldBadge } from './OldBadge'
@@ -94,7 +96,7 @@ export const SnowboardBootBadges = ({
 } & HideSizeProp) => (
 	<div className="flex flex-row gap-1">
 		{!hideSize && <LengthBadge length={boot.length} unit="mp" />}
-		{boot.isBoa && <PropertyTag>BOA</PropertyTag>}
+		{boot.isBoa && <BoaBadge />}
 		{boot.isKids && boot.length > 22 && <KidsBadge />}
 		{boot.gender === 'FEMALE' && <GenderBadge gender="FEMALE" isKid={boot.isKids} />}
 	</div>
@@ -120,7 +122,7 @@ export const HelmetBadges = ({
 					{formatCircumference(helmet.circumferenceMin, helmet.circumferenceMax)}
 				</PropertyTag>
 			)}
-			{helmet.withIntegratedGoggles && <PropertyTag>S brýlemi</PropertyTag>}
+			{helmet.withIntegratedGoggles && <GogglesBadge />}
 			{helmet.gender === 'FEMALE' && <GenderBadge gender="FEMALE" />}
 		</div>
 	)

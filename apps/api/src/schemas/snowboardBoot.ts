@@ -28,11 +28,12 @@ export const getSnowboardBootInputSchema = paginationSchema
 	.extend({
 		search: z.string().optional(),
 		orderBy: z
-			.enum(['articleNumber', 'length', 'brand', 'model', 'isBoa', 'lastCheckedAt'])
+			.enum(['articleNumber', 'length', 'brand', 'model', 'lastCheckedAt'])
 			.default('articleNumber'),
 		orderDirection: z.enum(['asc', 'desc']).default('asc'),
 		genderFilter: genderFilterSchema,
 		kidsFilter: propertyFilterSchema,
+		boaFilter: propertyFilterSchema,
 	})
 	.extend(stockCheckFilterSchema.shape)
 	.extend(archivedFilterSchema.shape)

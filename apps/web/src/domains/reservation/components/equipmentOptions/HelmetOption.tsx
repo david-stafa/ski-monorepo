@@ -1,4 +1,5 @@
 import { PropertyTag } from '~/components/ui/PropertyTag'
+import { GogglesBadge } from '~/domains/equipment/_shared/components/badges/GogglesBadge'
 import { colorLabel } from '~/domains/equipment/_shared/helpers/colorOptions'
 import type { HelmetDetail } from '~/domains/equipment/_shared/types'
 import { formatCircumference, helmetSizeLabel } from '~/domains/equipment/helmet/helmetOptions'
@@ -12,7 +13,7 @@ export const HelmetOption = ({ article, helmet }: { article: string; helmet: Hel
 	return (
 		<OptionRow
 			article={article}
-			flags={helmet.withIntegratedGoggles ? <PropertyTag>S brýlemi</PropertyTag> : undefined}
+			flags={helmet.withIntegratedGoggles ? <GogglesBadge /> : undefined}
 		>
 			{helmet.size && <PropertyTag>{helmetSizeLabel(helmet.size)}</PropertyTag>}
 			<OptionName brand={helmet.brand} model={helmet.model} />

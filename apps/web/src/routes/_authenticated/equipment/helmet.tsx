@@ -59,12 +59,6 @@ const SORT_COLUMNS: SortColumn<GetHelmetInput['orderBy']>[] = [
 	SORT_BY_COLOR,
 	{ value: 'size', label: 'Velikost', asc: 'od nejmenší', desc: 'od největší' },
 	{ value: 'circumferenceMin', label: 'Obvod', asc: 'od nejmenšího', desc: 'od největšího' },
-	{
-		value: 'withIntegratedGoggles',
-		label: 'Integrované brýle',
-		asc: 'nejdříve bez',
-		desc: 'nejdříve s nimi',
-	},
 ]
 
 function RouteComponent() {
@@ -127,11 +121,16 @@ function RouteComponent() {
 									item.circumferenceMin !== null &&
 										formatCircumference(item.circumferenceMin, item.circumferenceMax),
 									item.color && colorLabel(item.color),
-									item.withIntegratedGoggles && 'Integrované brýle',
 								]
 									.filter(Boolean)
 									.join(' · ')}
-								tags={<EquipmentPropertyTags gender={item.gender} fallback={null} />}
+								tags={
+									<EquipmentPropertyTags
+										gender={item.gender}
+										hasGoggles={item.withIntegratedGoggles}
+										fallback={null}
+									/>
+								}
 								actions={<HelmetActions defaultValues={item} />}
 								isInventory={isInventory}
 								lastCheckedAt={item.equipmentItem.lastCheckedAt}
@@ -188,12 +187,6 @@ function RouteComponent() {
 								>
 									Barva
 								</TableHeadSortable>
-								<TableHeadSortable
-									sorted={orderBy === 'withIntegratedGoggles' ? orderDirection : false}
-									onClick={() => handleFilterClick('withIntegratedGoggles')}
-								>
-									Integrované brýle
-								</TableHeadSortable>
 								<TableHead>Vlastnosti</TableHead>
 							</TableRow>
 						</TableHeader>
@@ -243,9 +236,11 @@ function RouteComponent() {
 										{formatCircumference(item.circumferenceMin, item.circumferenceMax)}
 									</TableCell>
 									<TableCell>{colorLabel(item.color)}</TableCell>
-									<TableCell>{item.withIntegratedGoggles ? 'Ano' : '—'}</TableCell>
 									<TableCell>
-										<EquipmentPropertyTags gender={item.gender} />
+										<EquipmentPropertyTags
+											gender={item.gender}
+											hasGoggles={item.withIntegratedGoggles}
+										/>
 									</TableCell>
 								</TableRow>
 							))}

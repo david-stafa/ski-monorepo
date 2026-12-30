@@ -174,6 +174,65 @@ describe('the other lists', () => {
 		expect(women.helmets.map((item) => item.model)).toEqual(['Women'])
 		expect(unisex.helmets.map((item) => item.model)).toEqual(['Unisex'])
 	})
+
+	it('filters snowboard boots by BOA, also together with search', async () => {
+		const boot = { length: 26.5, isKids: false, gender: null }
+		const create = caller.equipment.snowboardBoot.create
+		await create({ ...boot, brand: 'Burton', model: 'Burton BOA', isBoa: true })
+		await create({ ...boot, brand: 'Burton', model: 'Burton laces', isBoa: false })
+		await create({ ...boot, brand: 'Salomon', model: 'Salomon BOA', isBoa: true })
+
+		const listModels = async (
+			filters: Parameters<typeof caller.equipment.snowboardBoot.list>[0]
+		) => {
+			const { snowboardBoots } = await caller.equipment.snowboardBoot.list({
+				orderBy: 'model',
+				...filters,
+			})
+			return snowboardBoots.map((item) => item.model)
+		}
+
+		expect(await listModels({})).toEqual(['Burton BOA', 'Burton laces', 'Salomon BOA'])
+		expect(await listModels({ boaFilter: 'only' })).toEqual(['Burton BOA', 'Salomon BOA'])
+		expect(await listModels({ boaFilter: 'without' })).toEqual(['Burton laces'])
+		expect(await listModels({ boaFilter: 'only', search: 'burton' })).toEqual(['Burton BOA'])
+	})
+
+	it('filters helmets by built-in goggles, also together with search', async () => {
+		const helmet = {
+			size: null,
+			circumferenceMin: null,
+			circumferenceMax: null,
+			color: 'black',
+			description: null,
+			gender: null,
+		}
+		const create = caller.equipment.helmet.create
+		await create({ ...helmet, brand: 'Uvex', model: 'Uvex goggles', withIntegratedGoggles: true })
+		await create({ ...helmet, brand: 'Uvex', model: 'Uvex plain', withIntegratedGoggles: false })
+		await create({ ...helmet, brand: 'Head', model: 'Head goggles', withIntegratedGoggles: true })
+
+		const listModels = async (filters: Parameters<typeof caller.equipment.helmet.list>[0]) => {
+			const { helmets } = await caller.equipment.helmet.list({ orderBy: 'model', ...filters })
+			return helmets.map((item) => item.model)
+		}
+
+		expect(await listModels({})).toEqual(['Head goggles', 'Uvex goggles', 'Uvex plain'])
+		expect(await listModels({ gogglesFilter: 'only' })).toEqual(['Head goggles', 'Uvex goggles'])
+		expect(await listModels({ gogglesFilter: 'without' })).toEqual(['Uvex plain'])
+		expect(await listModels({ gogglesFilter: 'only', search: 'uvex' })).toEqual(['Uvex goggles'])
+	})
+
+	it('refuses to sort by BOA or built-in goggles', async () => {
+		await expect(
+			// @ts-expect-error not a sort column any more
+			caller.equipment.snowboardBoot.list({ orderBy: 'isBoa' })
+		).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+		await expect(
+			// @ts-expect-error not a sort column any more
+			caller.equipment.helmet.list({ orderBy: 'withIntegratedGoggles' })
+		).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+	})
 })
 
 describe('searching by a number', () => {

@@ -14,6 +14,8 @@ export type EquipmentFilters = {
 	kidsFilter?: PropertyFilter
 	oldFilter?: PropertyFilter
 	vipFilter?: PropertyFilter
+	boaFilter?: PropertyFilter
+	gogglesFilter?: PropertyFilter
 }
 
 /** What an equipment list shows before anyone filters it. Sorting, page size
@@ -28,6 +30,8 @@ export const NO_EQUIPMENT_FILTERS: EquipmentFilters = {
 	kidsFilter: undefined,
 	oldFilter: undefined,
 	vipFilter: undefined,
+	boaFilter: undefined,
+	gogglesFilter: undefined,
 }
 
 /** How many filters in the "Filtry" popup are on. The search has its own field. */
@@ -39,6 +43,8 @@ export const countEquipmentFilters = (filters: EquipmentFilters) =>
 		(filters.kidsFilter ?? 'all') !== 'all',
 		(filters.oldFilter ?? 'all') !== 'all',
 		(filters.vipFilter ?? 'all') !== 'all',
+		(filters.boaFilter ?? 'all') !== 'all',
+		(filters.gogglesFilter ?? 'all') !== 'all',
 	].filter(Boolean).length
 
 export const hasEquipmentFilters = (filters: EquipmentFilters) =>

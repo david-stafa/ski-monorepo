@@ -9,6 +9,6 @@ import { z } from 'zod'
 export const genderFilterSchema = z.enum(['all', 'MALE', 'FEMALE', 'UNISEX']).default('all')
 export type GenderFilter = z.infer<typeof genderFilterSchema>
 
-/** For a yes/no property: older, VIP, kids. */
+/** For a yes/no property: older, VIP, kids, BOA, built-in goggles. */
 export const propertyFilterSchema = z.enum(['all', 'only', 'without']).default('all')
 export type PropertyFilter = z.infer<typeof propertyFilterSchema>

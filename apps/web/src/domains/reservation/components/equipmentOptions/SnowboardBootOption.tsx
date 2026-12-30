@@ -1,4 +1,4 @@
-import { PropertyTag } from '~/components/ui/PropertyTag'
+import { BoaBadge } from '~/domains/equipment/_shared/components/badges/BoaBadge'
 import { KidsBadge } from '~/domains/equipment/_shared/components/badges/KidsBadge'
 import { LengthBadge } from '~/domains/equipment/_shared/components/badges/LengthBadge'
 import type { SnowboardBootDetail } from '~/domains/equipment/_shared/types'
@@ -15,7 +15,7 @@ export const SnowboardBootOption = ({
 		article={article}
 		flags={
 			<>
-				{boot.isBoa && <PropertyTag>BOA</PropertyTag>}
+				{boot.isBoa && <BoaBadge />}
 				{boot.isKids && <KidsBadge />}
 			</>
 		}
