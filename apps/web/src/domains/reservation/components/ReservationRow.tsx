@@ -1,6 +1,5 @@
 import { TableCell, TableRow } from '@ski-blazek/ui/components/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ski-blazek/ui/components/tooltip'
-import { cn } from '@ski-blazek/ui/lib/utils'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import { PropertyTag } from '~/components/ui/PropertyTag'
@@ -29,7 +28,7 @@ export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: Reservati
 		navigate({ to: '/reservation/$reservationId', params: { reservationId: reservation.id } })
 
 	return (
-		<TableRow className={cn('cursor-pointer', onOpen && 'h-14')} onClick={onOpen ?? openDetail}>
+		<TableRow className="cursor-pointer" onClick={onOpen ?? openDetail}>
 			<TableCell>
 				{/* not a `title` attribute: Sentry records those with every click (ADR-0002) */}
 				<Tooltip>

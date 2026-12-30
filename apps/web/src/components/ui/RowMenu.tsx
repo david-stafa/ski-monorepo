@@ -16,11 +16,12 @@ export const RowMenuHead = () => (
 	</TableHead>
 )
 
-/** The last cell of a row, with its "⋯" menu. */
+/** The last cell of a row, with its "⋯" menu. Its height keeps the rows of
+ * every list equally tall, whatever badges or tags they hold. */
 export const RowMenuCell = ({ children }: { children: ReactNode }) => (
 	<TableCell
 		// inherits the row's colour, such as the one on hover, and passes it to `after`
-		className={cn(stickyClass, 'bg-inherit py-0 text-right after:bg-inherit')}
+		className={cn(stickyClass, 'h-14 bg-inherit py-0 text-right after:bg-inherit')}
 		// the menu and its dialogs, not a click on the row
 		onClick={(event) => event.stopPropagation()}
 	>

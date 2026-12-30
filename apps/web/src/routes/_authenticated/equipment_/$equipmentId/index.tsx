@@ -158,7 +158,7 @@ function RouteComponent() {
 										key={item.id}
 										// Past reservations stay listed but step back behind the coming ones.
 										className={cn(
-											'cursor-pointer',
+											'h-14 cursor-pointer',
 											item.endDate < today && 'text-muted-foreground'
 										)}
 										onClick={() =>
