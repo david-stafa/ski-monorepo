@@ -55,6 +55,16 @@ export const updateReservation = async (data: UpdateReservationInput) => {
 			throw new TRPCError({ code: 'CONFLICT', message: 'Vrácenou rezervaci nelze upravit' })
 		}
 
+		// The form sends the whole reservation, so saving over a newer one would undo
+		// it. Every edit writes the reservation row, so updatedAt always moves; a
+		// status step moves it too, and also blocks the save.
+		if (existing.updatedAt.getTime() !== data.updatedAt.getTime()) {
+			throw new TRPCError({
+				code: 'CONFLICT',
+				message: 'Rezervaci mezitím změnil někdo jiný. Obnovte stránku a zkuste to znovu.',
+			})
+		}
+
 		// A person id in the payload must belong to this reservation — without the
 		// check a hand-crafted request could retarget someone else's row.
 		const existingPeople = new Map(existing.people.map((person) => [person.id, person]))

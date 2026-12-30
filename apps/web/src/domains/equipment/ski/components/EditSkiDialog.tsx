@@ -11,7 +11,7 @@ type EditSkiDialogProps = {
 
 export const EditSkiDialog = ({ open, onOpenChange, defaultValues }: EditSkiDialogProps) => {
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
+		<Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
 			<DialogContent className={equipmentDialogClassName}>
 				<DialogHeader>
 					<DialogTitle>Upravit lyže</DialogTitle>
