@@ -14,7 +14,7 @@
 		"@ski-blazek/auth": "workspace:*",
 		"@ski-blazek/db": "workspace:*",
 		"@ski-blazek/ui": "workspace:*",
-		"@tailwindcss/vite": "^4.3.0",
+		"@tailwindcss/vite": "^4.3.5",
 		"@tanstack/react-form": "^1.33.5",
 		"@tanstack/react-query": "^5.102.8",
 		"@tanstack/react-router": "^1.170.32",
