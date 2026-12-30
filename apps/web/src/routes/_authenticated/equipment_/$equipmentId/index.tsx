@@ -55,7 +55,7 @@ function RouteComponent() {
 		equipmentItem.snowboardBoot ??
 		equipmentItem.helmet
 
-	// Bookings come newest first, so the last one not yet over is the next one.
+	// Reservations come newest first, so the last one not yet over is the next one.
 	const today = startOfDay(new Date())
 	const upcoming = reservations.filter((item) => item.endDate >= today)
 	const nextReservation = upcoming.at(-1)
@@ -123,7 +123,7 @@ function RouteComponent() {
 						{reservations.map((item) => (
 							<CompactRow
 								key={item.id}
-								// Past bookings step back here too.
+								// Past reservations step back here too.
 								className={item.endDate < today ? 'text-muted-foreground' : undefined}
 								title={
 									<Link
@@ -166,7 +166,7 @@ function RouteComponent() {
 								reservations.map((item) => (
 									<TableRow
 										key={item.id}
-										// Past bookings stay listed but step back behind the coming ones.
+										// Past reservations stay listed but step back behind the coming ones.
 										className={cn(
 											'cursor-pointer',
 											item.endDate < today && 'text-muted-foreground'

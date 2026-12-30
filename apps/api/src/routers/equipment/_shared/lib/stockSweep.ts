@@ -32,13 +32,16 @@ export type SweepPreviewRow = Prisma.EquipmentItemGetPayload<{
 }>
 
 /**
- * One human-readable line per item — "Atomic Bent 165". The five satellites are
- * mutually exclusive, so at most one of them is non-null.
+ * One human-readable line per item — "Lange RX 26.5". The five satellites are
+ * mutually exclusive, so at most one of them is non-null. Skis and snowboards
+ * come without their length, which the preview sends on its own.
  */
 export const sweepItemLabel = (item: SweepPreviewRow) => {
-	const gear = item.ski ?? item.snowboard ?? item.skiBoot ?? item.snowboardBoot
+	const board = item.ski ?? item.snowboard
+	if (board) return [board.brand, board.model].filter(Boolean).join(' ')
 
-	if (gear) return [gear.brand, gear.model, gear.length].filter(Boolean).join(' ')
+	const boot = item.skiBoot ?? item.snowboardBoot
+	if (boot) return [boot.brand, boot.model, boot.length].filter(Boolean).join(' ')
 
 	if (item.helmet)
 		return [item.helmet.brand, item.helmet.model, item.helmet.size].filter(Boolean).join(' ')

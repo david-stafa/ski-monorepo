@@ -20,6 +20,38 @@ _Avoid_: Short-term reservation, non-seasonal reservation, normal reservation
 The date seasonal equipment is due back, currently the end of March in the Season.
 _Avoid_: Season end
 
+**Equipment item**:
+One physical piece the shop owns and rents out: a pair of skis, a snowboard, a pair of ski or snowboard boots, or a helmet. Two pieces of the same brand and model are two equipment items.
+_Avoid_: Product, article, stock unit
+
+**Article number**:
+The number that tells pieces of one type apart. On boots and helmets it is on a sticker, and staff look them up by it. Boots are numbered separately for each whole size, so `26.86` is the 86th size-26 boot, and a 26.5 counts as a 26. Skis and snowboards have a number only in the app: nothing on them carries it.
+_Avoid_: ID, serial number, code
+
+**Identity**:
+What staff look a piece up by in the store: the length for skis and snowboards, the article number for boots and helmets. It comes first wherever a piece is shown.
+_Avoid_: Label, main attribute
+
+**Property**:
+Something about a piece that helps staff choose the right one and that they can filter the lists by ("Vlastnosti"): gender, kids, older, VIP, BOA or built-in goggles. It says what the piece is, never what has to be done with it, so it is not a Status or a Flag. Only what applies is shown.
+_Avoid_: Flag, attribute, badge
+
+**Unisex**:
+Equipment with no gender set, which is most of the stock. It is the absence of a property, so nothing is shown for it.
+_Avoid_: Neutral, universal
+
+**Stock check**:
+The yearly count (inventura) in which staff tick off every piece they find. A piece is checked when it was ticked, or added, in the current Season, so everything becomes unchecked again on 1 May.
+_Avoid_: Audit, inventory count
+
+**Archived**:
+Equipment the shop no longer rents out. It keeps its reservation history but cannot be reserved, and its article number is free for another piece. It can be made active again; if its number has been taken in the meantime, it gets a new one. The code calls it `retired`. The opposite is Active.
+_Avoid_: Deactivated, disabled
+
+**Deleted**:
+Equipment removed for good, for pieces entered by mistake. Only a piece that has never been on a reservation can be deleted; any other is archived.
+_Avoid_: Archived, removed
+
 **Reservation item**:
 One piece of equipment booked for one person in a reservation. It is the unit the shop actually handles: each item is prepared, picked up and returned on its own.
 _Avoid_: Booking, line, rental item
@@ -46,6 +78,10 @@ The equipment is back in the shop. Returned equipment can be booked again immedi
 The equipment will not go out on this reservation. Only something that is still Booked or Prepared can be cancelled. Once the equipment has been picked up, it can only end as Returned, even if it comes back early.
 _Avoid_: Deleted, removed
 
+**Flag**:
+Something staff have to act on, worked out from the status and the reservation's dates: Prep today, Late prep, Missed pickup or Overdue. A flag always implies the status, so it is shown instead of it.
+_Avoid_: Warning, alert, tag
+
 **Overdue**:
 A reservation item still Picked up after its reservation's end date has passed. On the end date itself the item is due, not overdue; it becomes overdue the next day. A person with no reservation items (renting only accessories) is overdue on the same terms, since their accessories are still out. A person or reservation is overdue when any of its items or people is, so one child's skis still out keep the whole family overdue after the parents have returned theirs. Seasonal reservations follow the same rule, since their end date is the season return deadline. Equipment that was never picked up is not overdue; it is a Late prep or a Missed pickup instead.
 _Avoid_: Late, past due, unreturned
@@ -68,3 +104,7 @@ _Avoid_: Overall status, summary status
 **Accessories**:
 Poles, goggles, back protection and ski or boot covers rented to a person. They have no status of their own; they go out and come back with the person.
 _Avoid_: Extras, add-ons
+
+**Counter pages**:
+The three lists staff work through at the counter, one for each step: Příprava (to prepare), Výdej (to hand out) and Vrácení (to take back). Each shows one week, plus whatever is still waiting from before it, and moves items only by its own step.
+_Avoid_: Sheets, queues

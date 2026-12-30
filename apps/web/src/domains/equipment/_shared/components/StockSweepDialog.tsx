@@ -10,29 +10,17 @@ import { IdentityTag } from './badges/IdentityTag'
 
 type SweepItem = Outputs['equipment']['equipmentItem']['previewStockSweep'][number]
 
-/** The API sends each piece as one line that ends with its length, e.g.
- * "Atomic Bent 165", so skis and snowboards get theirs from there. */
-const splitLength = (label: string) => {
-	const lastSpace = label.lastIndexOf(' ')
-	return { length: Number(label.slice(lastSpace + 1)), name: label.slice(0, lastSpace) }
-}
-
 /** The sweep's rows as staff look the gear up: skis and snowboards by length,
  * shortest first like in their list, the rest by number. */
-const toRows = (items: SweepItem[], leadsWithLength: boolean) => {
-	if (!leadsWithLength) {
-		return items.map((item) => ({
+const toRows = (items: SweepItem[]) =>
+	items
+		// boots and helmets have no length here, so they stay in the API's order
+		.toSorted((a, b) => (a.length ?? 0) - (b.length ?? 0))
+		.map((item) => ({
 			id: item.id,
-			identity: formatArticleNumber(item),
+			identity: item.length === null ? formatArticleNumber(item) : `${item.length} cm`,
 			name: item.label,
 		}))
-	}
-
-	return items
-		.map((item) => ({ id: item.id, ...splitLength(item.label) }))
-		.sort((a, b) => a.length - b.length)
-		.map(({ id, length, name }) => ({ id, identity: `${length} cm`, name }))
-}
 
 type StockSweepDialogProps = {
 	open: boolean
@@ -58,7 +46,7 @@ export const StockSweepDialog = ({ open, onOpenChange, type }: StockSweepDialogP
 	})
 
 	const leadsWithLength = type === 'SKI' || type === 'SNOWBOARD'
-	const rows = toRows(items, leadsWithLength)
+	const rows = toRows(items)
 
 	return (
 		<ConfirmDialog
