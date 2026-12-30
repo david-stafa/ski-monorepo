@@ -11,6 +11,8 @@ type EquipmentPropertyTagsProps = {
 	isKids?: boolean
 	isOld?: boolean
 	isVIP?: boolean
+	/** Shown when nothing applies. */
+	fallback?: string | null
 }
 
 /** The "Vlastnosti" cell of an equipment list: only what applies to the piece. */
@@ -19,11 +21,12 @@ export const EquipmentPropertyTags = ({
 	isKids = false,
 	isOld = false,
 	isVIP = false,
+	fallback = '—',
 }: EquipmentPropertyTagsProps) => {
-	if (!gender && !isKids && !isOld && !isVIP) return '—'
+	if (!gender && !isKids && !isOld && !isVIP) return fallback
 
 	return (
-		<span className="flex gap-1">
+		<span className="flex flex-wrap gap-1 md:flex-nowrap">
 			{gender && <GenderBadge gender={gender} isKid={isKids} />}
 			{isKids && <KidsBadge />}
 			{isOld && <OldBadge />}

@@ -8,6 +8,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@ski-blazek/ui/components/table'
+import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
 import { useQuery } from '@tanstack/react-query'
 import { addWeeks, isAfter, parseISO } from 'date-fns'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
@@ -16,6 +17,7 @@ import { Panel } from '~/components/ui/Panel'
 import { formatDate, toDateString } from '~/lib/format'
 import { trpc } from '~/lib/trpc'
 import type { Fitting } from '../fitting.types'
+import { FittingCompactWeek } from './FittingCompactWeek'
 import { FittingDayGroup } from './FittingDayGroup'
 
 const COLUMN_COUNT = 5
@@ -47,6 +49,7 @@ const groupByDate = (fittings: Fitting[]) => {
  * this app's own reservations, which cover the rental itself.
  */
 export const FittingWeekCard = () => {
+	const isMobile = useIsMobile()
 	// `undefined` asks the feed for the current week, so the day it rolls over is
 	// decided in the upstream app's timezone rather than in the browser's.
 	const [week, setWeek] = useState<string | undefined>(undefined)
@@ -76,7 +79,8 @@ export const FittingWeekCard = () => {
 					</p>
 				</div>
 
-				<div className="flex items-center gap-1">
+				{/* on a phone each button is 36px and reacts to taps on 44px */}
+				<div className="flex items-center gap-1 max-md:gap-2 max-md:[&_button]:relative max-md:[&_button]:size-9 max-md:[&_button]:after:absolute max-md:[&_button]:after:-inset-1">
 					<Button
 						variant="ghost"
 						size="icon-sm"
@@ -100,6 +104,8 @@ export const FittingWeekCard = () => {
 			<Panel>
 				{isError ? (
 					<p className="py-8 text-center text-sm text-muted-foreground">{error.message}</p>
+				) : isMobile ? (
+					<FittingCompactWeek days={data && groupByDate(data.reservations)} />
 				) : (
 					<Table>
 						<TableHeader>

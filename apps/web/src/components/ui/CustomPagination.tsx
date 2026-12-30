@@ -60,8 +60,9 @@ export const CustomPagination = ({
 
 	return (
 		<Pagination aria-label="Stránkování">
-			{/* no gaps on a phone, where up to nine buttons share one row */}
-			<PaginationContent className="gap-0 sm:gap-1">
+			{/* no gaps on a phone, where up to nine buttons share one row; the invisible
+			    `after` makes them easier to tap only up and down, so they don't overlap */}
+			<PaginationContent className="gap-0 sm:gap-1 [&_a]:relative [&_a]:after:absolute [&_a]:after:inset-x-0 [&_a]:after:-inset-y-1">
 				{/* Previous page */}
 				<PaginationItem>
 					<PaginationLink

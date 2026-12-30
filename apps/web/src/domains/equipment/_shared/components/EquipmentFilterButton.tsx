@@ -12,6 +12,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@ski-blazek/ui/components/select'
+import type { ReactNode } from 'react'
 import { FilterField, FilterPopover } from '~/components/ui/FilterPopover'
 import { countEquipmentFilters, type EquipmentFilters } from '../helpers/equipmentFilters'
 
@@ -56,6 +57,8 @@ const VIP: FilterOption<PropertyFilter>[] = [
 ]
 
 type EquipmentFilterButtonProps = {
+	/** The `SortField`, first in the popup. */
+	sortField: ReactNode
 	/** A property filter that is missing isn't offered: the type doesn't have it. */
 	filters: EquipmentFilters
 	onFiltersChange: (filters: Partial<EquipmentFilters>) => void
@@ -69,12 +72,14 @@ type EquipmentFilterButtonProps = {
  * past — so this is how you go and look at it.
  */
 export const EquipmentFilterButton = ({
+	sortField,
 	filters,
 	onFiltersChange,
 	onClear,
 	isInventura,
 }: EquipmentFilterButtonProps) => (
 	<FilterPopover activeCount={countEquipmentFilters(filters)} onClear={onClear}>
+		{sortField}
 		<FilterSelect
 			id="genderFilter"
 			label="Pohlaví"

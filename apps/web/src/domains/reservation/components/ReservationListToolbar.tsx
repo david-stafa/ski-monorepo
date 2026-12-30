@@ -1,10 +1,12 @@
 import type { ReservationKindFilter } from '@ski-blazek/api/schemas'
+import type { ReactNode } from 'react'
 import { DateRangeFilter } from '~/components/ui/DateRangeFilter'
 import { SearchField } from '~/components/ui/SearchField'
 import type { DateRangeStrings } from '~/lib/dateRange'
 import { ReservationFilters } from './ReservationFilters'
 
 type ReservationListToolbarProps = {
+	sortField: ReactNode
 	from: string
 	to: string
 	onRangeChange: (range: DateRangeStrings) => void
@@ -18,6 +20,7 @@ type ReservationListToolbarProps = {
 /** The toolbar of the counter pages (prep, pick-up, return): date window,
  * search and filters. Stacked on small screens, one row from xl up. */
 export const ReservationListToolbar = ({
+	sortField,
 	from,
 	to,
 	onRangeChange,
@@ -36,7 +39,12 @@ export const ReservationListToolbar = ({
 				placeholder="Hledat jméno nebo telefon..."
 				onSearch={onSearch}
 			/>
-			<ReservationFilters kind={kind} onKindChange={onKindChange} onClear={onClearFilters} />
+			<ReservationFilters
+				sortField={sortField}
+				kind={kind}
+				onKindChange={onKindChange}
+				onClear={onClearFilters}
+			/>
 		</div>
 	</div>
 )

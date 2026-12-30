@@ -92,7 +92,8 @@ const DrawerBody = ({ reservationId, step }: { reservationId: string; step: Shee
 	return (
 		<>
 			<SheetHeader className="border-b py-4 md:py-6">
-				<div className="flex items-center gap-2">
+				{/* on a phone each button is 36px and reacts to taps on 44px */}
+				<div className="flex items-center gap-2 max-md:[&_button]:relative max-md:[&_button]:size-9 max-md:[&_button]:after:absolute max-md:[&_button]:after:-inset-1">
 					<SheetTitle className="min-w-0">{reservation.name}</SheetTitle>
 					<DropdownMenu>
 						<DropdownMenuTrigger
@@ -130,12 +131,12 @@ const DrawerBody = ({ reservationId, step }: { reservationId: string; step: Shee
 						<XIcon />
 					</SheetClose>
 				</div>
-				<SheetDescription className="flex flex-row gap-4 text-sm">
-					<span className="flex items-center gap-1">
+				<SheetDescription className="flex flex-row flex-wrap gap-x-4 gap-y-1 text-sm">
+					<span className="flex items-center gap-1 whitespace-nowrap">
 						<PhoneIcon size={14} />
 						<PhoneNumber phone={reservation.phoneNumber} />
 					</span>
-					<span className="flex items-center gap-1">
+					<span className="flex items-center gap-1 whitespace-nowrap">
 						<CalendarIcon size={14} />
 						{formatWeekdayRange(reservation.startDate, reservation.endDate)}
 					</span>

@@ -8,10 +8,12 @@ import {
 	TableHeader,
 	TableRow,
 } from '@ski-blazek/ui/components/table'
+import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { startOfDay } from 'date-fns'
+import { CompactList, CompactRow } from '~/components/ui/CompactRow'
 import { PageHeader } from '~/components/ui/PageHeader'
 import { Panel } from '~/components/ui/Panel'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
@@ -37,6 +39,7 @@ export const Route = createFileRoute('/_authenticated/equipment_/$equipmentId/')
 function RouteComponent() {
 	const { equipmentId } = Route.useParams()
 	const navigate = useNavigate()
+	const isMobile = useIsMobile()
 
 	const {
 		data: { equipmentItem, reservations },
@@ -111,57 +114,93 @@ function RouteComponent() {
 
 			<h2 className="text-base font-semibold">Historie rezervací</h2>
 			<Panel>
-				<Table>
-					<TableHeader>
-						<TableRow>
-							<TableHead>Jméno</TableHead>
-							<TableHead>Stav</TableHead>
-							<TableHead>Termín</TableHead>
-							<TableHead>Telefon</TableHead>
-						</TableRow>
-					</TableHeader>
-					<TableBody>
-						{reservations.length === 0 ? (
+				{isMobile && reservations.length === 0 ? (
+					<p className="px-4 py-14 text-center text-sm text-muted-foreground">
+						Toto vybavení zatím nebylo rezervováno.
+					</p>
+				) : isMobile ? (
+					<CompactList>
+						{reservations.map((item) => (
+							<CompactRow
+								key={item.id}
+								// Past bookings step back here too.
+								className={item.endDate < today ? 'text-muted-foreground' : undefined}
+								title={
+									<Link
+										to="/reservation/$reservationId"
+										params={{ reservationId: item.reservation.id }}
+										className="truncate font-semibold"
+									>
+										{item.reservation.name}
+									</Link>
+								}
+								badge={<ReservationStatusBadge status={item.status} />}
+							>
+								<p className="text-muted-foreground">
+									{formatWeekdayRange(item.startDate, item.endDate)}
+								</p>
+								<div className="self-end">
+									<PhoneNumber phone={item.reservation.phoneNumber} withIcon />
+								</div>
+							</CompactRow>
+						))}
+					</CompactList>
+				) : (
+					<Table>
+						<TableHeader>
 							<TableRow>
-								<TableCell colSpan={4} className="h-40 text-center text-muted-foreground">
-									Toto vybavení zatím nebylo rezervováno.
-								</TableCell>
+								<TableHead>Jméno</TableHead>
+								<TableHead>Stav</TableHead>
+								<TableHead>Termín</TableHead>
+								<TableHead>Telefon</TableHead>
 							</TableRow>
-						) : (
-							reservations.map((item) => (
-								<TableRow
-									key={item.id}
-									// Past bookings stay listed but step back behind the coming ones.
-									className={cn('cursor-pointer', item.endDate < today && 'text-muted-foreground')}
-									onClick={() =>
-										navigate({
-											to: '/reservation/$reservationId',
-											params: { reservationId: item.reservation.id },
-										})
-									}
-								>
-									<TableCell className="font-medium">
-										<Link
-											to="/reservation/$reservationId"
-											params={{ reservationId: item.reservation.id }}
-											// or the row would open it a second time
-											onClick={(event) => event.stopPropagation()}
-										>
-											{item.reservation.name}
-										</Link>
-									</TableCell>
-									<TableCell>
-										<ReservationStatusBadge status={item.status} />
-									</TableCell>
-									<TableCell>{formatWeekdayRange(item.startDate, item.endDate)}</TableCell>
-									<TableCell>
-										<PhoneNumber phone={item.reservation.phoneNumber} />
+						</TableHeader>
+						<TableBody>
+							{reservations.length === 0 ? (
+								<TableRow>
+									<TableCell colSpan={4} className="h-40 text-center text-muted-foreground">
+										Toto vybavení zatím nebylo rezervováno.
 									</TableCell>
 								</TableRow>
-							))
-						)}
-					</TableBody>
-				</Table>
+							) : (
+								reservations.map((item) => (
+									<TableRow
+										key={item.id}
+										// Past bookings stay listed but step back behind the coming ones.
+										className={cn(
+											'cursor-pointer',
+											item.endDate < today && 'text-muted-foreground'
+										)}
+										onClick={() =>
+											navigate({
+												to: '/reservation/$reservationId',
+												params: { reservationId: item.reservation.id },
+											})
+										}
+									>
+										<TableCell className="font-medium">
+											<Link
+												to="/reservation/$reservationId"
+												params={{ reservationId: item.reservation.id }}
+												// or the row would open it a second time
+												onClick={(event) => event.stopPropagation()}
+											>
+												{item.reservation.name}
+											</Link>
+										</TableCell>
+										<TableCell>
+											<ReservationStatusBadge status={item.status} />
+										</TableCell>
+										<TableCell>{formatWeekdayRange(item.startDate, item.endDate)}</TableCell>
+										<TableCell>
+											<PhoneNumber phone={item.reservation.phoneNumber} />
+										</TableCell>
+									</TableRow>
+								))
+							)}
+						</TableBody>
+					</Table>
+				)}
 			</Panel>
 		</div>
 	)

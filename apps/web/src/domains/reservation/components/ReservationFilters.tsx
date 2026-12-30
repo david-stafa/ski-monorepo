@@ -8,6 +8,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@ski-blazek/ui/components/select'
+import type { ReactNode } from 'react'
 import { DateFilter } from '~/components/ui/DateFilter'
 import { FilterField, FilterPopover } from '~/components/ui/FilterPopover'
 import { RESERVATION_STATUS_META, RESERVATION_STATUS_OPTIONS } from '../helpers/reservationStatus'
@@ -19,6 +20,8 @@ const KIND_ITEMS: { value: ReservationKindFilter; label: string }[] = [
 ]
 
 type ReservationFiltersProps = {
+	/** The `SortField`, first in the popup. */
+	sortField: ReactNode
 	kind: ReservationKindFilter
 	onKindChange: (kind: ReservationKindFilter) => void
 	/** Leave both status props out on a page whose status is fixed (prep).
@@ -42,6 +45,7 @@ const inDropdownOrder = (statuses: ReservationStatus[]) =>
 	)
 
 export const ReservationFilters = ({
+	sortField,
 	kind,
 	onKindChange,
 	statuses,
@@ -56,6 +60,8 @@ export const ReservationFilters = ({
 
 	return (
 		<FilterPopover activeCount={activeCount} onClear={onClear}>
+			{sortField}
+
 			{onStatusesChange && (
 				<FilterField label="Stav" htmlFor="status">
 					<Select

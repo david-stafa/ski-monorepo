@@ -13,9 +13,12 @@ import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { CompactList } from '~/components/ui/CompactRow'
 import { ListPanel } from '~/components/ui/ListPanel'
+import type { SortColumn } from '~/components/ui/SortField'
 import { EquipmentPropertyTags } from '~/domains/equipment/_shared/components/badges/EquipmentPropertyTags'
 import { IdentityTag } from '~/domains/equipment/_shared/components/badges/IdentityTag'
+import { EquipmentCompactRow } from '~/domains/equipment/_shared/components/EquipmentCompactRow'
 import { EquipmentHeader } from '~/domains/equipment/_shared/components/EquipmentHeader'
 import { EquipmentLink } from '~/domains/equipment/_shared/components/EquipmentLink'
 import { StockCheckCheckbox } from '~/domains/equipment/_shared/components/StockCheckCheckbox'
@@ -25,6 +28,13 @@ import {
 	NO_EQUIPMENT_FILTERS,
 } from '~/domains/equipment/_shared/helpers/equipmentFilters'
 import { equipmentSearchSchema } from '~/domains/equipment/_shared/helpers/equipmentSearchSchema'
+import {
+	SORT_BY_ARTICLE_NUMBER,
+	SORT_BY_BRAND,
+	SORT_BY_COLOR,
+	SORT_BY_LENGTH,
+	SORT_BY_MODEL,
+} from '~/domains/equipment/_shared/helpers/equipmentSort'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import { AddSkiBootButton } from '~/domains/equipment/skiBoot/components/AddSkiBootButton'
 import { SkiBootActions } from '~/domains/equipment/skiBoot/components/SkiBootActions'
@@ -41,6 +51,14 @@ export const Route = createFileRoute('/_authenticated/equipment/ski-boot')({
 	},
 	component: RouteComponent,
 })
+
+const SORT_COLUMNS: SortColumn<GetSkiBootInput['orderBy']>[] = [
+	SORT_BY_ARTICLE_NUMBER,
+	SORT_BY_BRAND,
+	SORT_BY_MODEL,
+	SORT_BY_LENGTH,
+	SORT_BY_COLOR,
+]
 
 function RouteComponent() {
 	const { filters, setFilters } = useFilters(Route.id)
@@ -69,6 +87,7 @@ function RouteComponent() {
 				label={isMobile ? 'Lyžáky' : 'Lyžařské boty'}
 				type={EquipmentItemType.SKI_BOOT}
 				addButton={<AddSkiBootButton />}
+				sortColumns={SORT_COLUMNS}
 				filters={filters}
 				setFilters={setFilters}
 			/>
@@ -88,102 +107,128 @@ function RouteComponent() {
 					isFiltered ? () => setFilters({ ...NO_EQUIPMENT_FILTERS, page: 1 }) : undefined
 				}
 			>
-				<Table>
-					<TableHeader>
-						<TableRow>
-							{isInventory && (
-								<TableHeadSortable
-									sorted={orderBy === 'lastCheckedAt' ? orderDirection : false}
-									onClick={() => handleFilterClick('lastCheckedAt')}
-									className="w-28"
-								>
-									Inventura
-								</TableHeadSortable>
-							)}
-							<TableHead>Akce</TableHead>
-							<TableHeadSortable
-								sorted={orderBy === 'articleNumber' ? orderDirection : false}
-								onClick={() => handleFilterClick('articleNumber')}
-							>
-								Číslo
-							</TableHeadSortable>
-							<TableHeadSortable
-								sorted={orderBy === 'brand' ? orderDirection : false}
-								onClick={() => handleFilterClick('brand')}
-							>
-								Značka
-							</TableHeadSortable>
-							<TableHeadSortable
-								sorted={orderBy === 'model' ? orderDirection : false}
-								onClick={() => handleFilterClick('model')}
-							>
-								Model
-							</TableHeadSortable>
-							<TableHeadSortable
-								sorted={orderBy === 'length' ? orderDirection : false}
-								onClick={() => handleFilterClick('length')}
-							>
-								Délka
-							</TableHeadSortable>
-							<TableHeadSortable
-								sorted={orderBy === 'color' ? orderDirection : false}
-								onClick={() => handleFilterClick('color')}
-							>
-								Barva
-							</TableHeadSortable>
-							<TableHead>Vlastnosti</TableHead>
-						</TableRow>
-					</TableHeader>
-					<TableBody>
+				{isMobile ? (
+					<CompactList>
 						{data.skiBoots.map((item) => (
-							<TableRow
+							<EquipmentCompactRow
 								key={item.id}
-								onClick={() =>
-									navigate({
-										to: '/equipment/$equipmentId',
-										params: { equipmentId: item.equipmentItemId },
-									})
+								equipmentItemId={item.equipmentItemId}
+								type={EquipmentItemType.SKI_BOOT}
+								identity={formatArticleNumber(item.equipmentItem)}
+								brand={item.brand}
+								model={item.model}
+								facts={`${item.length} mp · ${colorLabel(item.color)}`}
+								tags={
+									<EquipmentPropertyTags
+										gender={item.gender}
+										isKids={item.isKids}
+										fallback={null}
+									/>
 								}
-								className={cn(
-									'cursor-pointer',
-									isInventory &&
-										isChecked(item.equipmentItem.lastCheckedAt) &&
-										'bg-success/10 hover:bg-success/15'
-								)}
-							>
-								{isInventory && (
-									// its own control, not a click on the row
-									<TableCell onClick={(event) => event.stopPropagation()}>
-										<StockCheckCheckbox
-											equipmentItemId={item.equipmentItemId}
-											lastCheckedAt={item.equipmentItem.lastCheckedAt}
-											type={EquipmentItemType.SKI_BOOT}
-										/>
-									</TableCell>
-								)}
-								<TableCell
-									className="flex items-center gap-2"
-									// its menu and dialogs, not a click on the row
-									onClick={(event) => event.stopPropagation()}
-								>
-									<SkiBootActions defaultValues={item} />
-								</TableCell>
-								<TableCell>
-									<EquipmentLink equipmentItemId={item.equipmentItemId}>
-										<IdentityTag>{formatArticleNumber(item.equipmentItem)}</IdentityTag>
-									</EquipmentLink>
-								</TableCell>
-								<TableCell>{item.brand}</TableCell>
-								<TableCell>{item.model ? item.model : '—'}</TableCell>
-								<TableCell>{item.length}</TableCell>
-								<TableCell>{colorLabel(item.color)}</TableCell>
-								<TableCell>
-									<EquipmentPropertyTags gender={item.gender} isKids={item.isKids} />
-								</TableCell>
-							</TableRow>
+								actions={<SkiBootActions defaultValues={item} />}
+								isInventory={isInventory}
+								lastCheckedAt={item.equipmentItem.lastCheckedAt}
+							/>
 						))}
-					</TableBody>
-				</Table>
+					</CompactList>
+				) : (
+					<Table>
+						<TableHeader>
+							<TableRow>
+								{isInventory && (
+									<TableHeadSortable
+										sorted={orderBy === 'lastCheckedAt' ? orderDirection : false}
+										onClick={() => handleFilterClick('lastCheckedAt')}
+										className="w-28"
+									>
+										Inventura
+									</TableHeadSortable>
+								)}
+								<TableHead>Akce</TableHead>
+								<TableHeadSortable
+									sorted={orderBy === 'articleNumber' ? orderDirection : false}
+									onClick={() => handleFilterClick('articleNumber')}
+								>
+									Číslo
+								</TableHeadSortable>
+								<TableHeadSortable
+									sorted={orderBy === 'brand' ? orderDirection : false}
+									onClick={() => handleFilterClick('brand')}
+								>
+									Značka
+								</TableHeadSortable>
+								<TableHeadSortable
+									sorted={orderBy === 'model' ? orderDirection : false}
+									onClick={() => handleFilterClick('model')}
+								>
+									Model
+								</TableHeadSortable>
+								<TableHeadSortable
+									sorted={orderBy === 'length' ? orderDirection : false}
+									onClick={() => handleFilterClick('length')}
+								>
+									Délka
+								</TableHeadSortable>
+								<TableHeadSortable
+									sorted={orderBy === 'color' ? orderDirection : false}
+									onClick={() => handleFilterClick('color')}
+								>
+									Barva
+								</TableHeadSortable>
+								<TableHead>Vlastnosti</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{data.skiBoots.map((item) => (
+								<TableRow
+									key={item.id}
+									onClick={() =>
+										navigate({
+											to: '/equipment/$equipmentId',
+											params: { equipmentId: item.equipmentItemId },
+										})
+									}
+									className={cn(
+										'cursor-pointer',
+										isInventory &&
+											isChecked(item.equipmentItem.lastCheckedAt) &&
+											'bg-success/10 hover:bg-success/15'
+									)}
+								>
+									{isInventory && (
+										// its own control, not a click on the row
+										<TableCell onClick={(event) => event.stopPropagation()}>
+											<StockCheckCheckbox
+												equipmentItemId={item.equipmentItemId}
+												lastCheckedAt={item.equipmentItem.lastCheckedAt}
+												type={EquipmentItemType.SKI_BOOT}
+											/>
+										</TableCell>
+									)}
+									<TableCell
+										className="flex items-center gap-2"
+										// its menu and dialogs, not a click on the row
+										onClick={(event) => event.stopPropagation()}
+									>
+										<SkiBootActions defaultValues={item} />
+									</TableCell>
+									<TableCell>
+										<EquipmentLink equipmentItemId={item.equipmentItemId}>
+											<IdentityTag>{formatArticleNumber(item.equipmentItem)}</IdentityTag>
+										</EquipmentLink>
+									</TableCell>
+									<TableCell>{item.brand}</TableCell>
+									<TableCell>{item.model ? item.model : '—'}</TableCell>
+									<TableCell>{item.length}</TableCell>
+									<TableCell>{colorLabel(item.color)}</TableCell>
+									<TableCell>
+										<EquipmentPropertyTags gender={item.gender} isKids={item.isKids} />
+									</TableCell>
+								</TableRow>
+							))}
+						</TableBody>
+					</Table>
+				)}
 			</ListPanel>
 		</div>
 	)

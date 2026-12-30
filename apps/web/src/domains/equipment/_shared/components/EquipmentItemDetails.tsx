@@ -45,7 +45,8 @@ export const EquipmentItemDetails = ({
 
 	return (
 		<div className="flex w-full min-w-0 flex-col gap-2">
-			<div className="flex items-start justify-between gap-3 md:items-center">
+			{/* on a phone the aside goes below a name that leaves it no room */}
+			<div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 md:flex-nowrap md:items-center">
 				{linked ? (
 					<Link
 						to="/equipment/$equipmentId"
@@ -57,7 +58,7 @@ export const EquipmentItemDetails = ({
 				) : (
 					<div className={nameClassName}>{name}</div>
 				)}
-				<div className="shrink-0">{aside}</div>
+				<div className="ml-auto shrink-0">{aside}</div>
 			</div>
 			<div className={cn('flex flex-wrap items-center gap-2', muted && 'opacity-60')}>
 				<span className="text-sm text-muted-foreground">{EQUIPMENT_TYPE_LABELS[item.type]}</span>

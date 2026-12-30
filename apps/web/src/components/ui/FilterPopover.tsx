@@ -32,6 +32,8 @@ export const FilterPopover = ({ activeCount, onClear, children }: FilterPopoverP
 					<Button
 						variant="outline"
 						size={isMobile && !isActive ? 'icon' : 'default'}
+						// the invisible `after` makes the 36px button react to taps on 44px
+						className="relative after:absolute after:-inset-1"
 						aria-label={isActive ? `Filtry, zapnuté: ${activeCount}` : 'Filtry'}
 					/>
 				}
@@ -44,7 +46,7 @@ export const FilterPopover = ({ activeCount, onClear, children }: FilterPopoverP
 					</Badge>
 				)}
 			</PopoverTrigger>
-			<PopoverContent align="start" className="w-80 gap-2.5 p-3.5">
+			<PopoverContent align="start" className="w-80 max-w-[calc(100vw-1rem)] gap-2.5 p-3.5">
 				{children}
 				{isActive && (
 					<>
