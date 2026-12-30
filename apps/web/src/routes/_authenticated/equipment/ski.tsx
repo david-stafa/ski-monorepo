@@ -13,7 +13,7 @@ import { cn } from '@ski-blazek/ui/lib/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
-import { CustomItemPerPageSelect, CustomPagination } from '~/components/ui/CustomPagination'
+import { ListPanel } from '~/components/ui/ListPanel'
 import { GenderBadge } from '~/domains/equipment/_shared/components/badges/GenderBadge'
 import { KidsBadge } from '~/domains/equipment/_shared/components/badges/KidsBadge'
 import { OldBadge } from '~/domains/equipment/_shared/components/badges/OldBadge'
@@ -21,6 +21,10 @@ import { VipBadge } from '~/domains/equipment/_shared/components/badges/VipBadge
 import { EquipmentHeader } from '~/domains/equipment/_shared/components/EquipmentHeader'
 import { EquipmentLink } from '~/domains/equipment/_shared/components/EquipmentLink'
 import { StockCheckCheckbox } from '~/domains/equipment/_shared/components/StockCheckCheckbox'
+import {
+	hasEquipmentFilters,
+	NO_EQUIPMENT_FILTERS,
+} from '~/domains/equipment/_shared/helpers/equipmentFilters'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import { AddSkiButton } from '~/domains/equipment/ski/components/AddSkiButton'
 import { SkiActions } from '~/domains/equipment/ski/components/SkiActions'
@@ -55,6 +59,7 @@ function RouteComponent() {
 	const navigate = useNavigate()
 
 	const isInventory = Boolean(filters.inventory)
+	const isFiltered = hasEquipmentFilters(filters)
 	const defaultSearch = getSkiInputSchema.parse({})
 
 	const handleFilterClick = (nextOrderBy: GetSkiInput['orderBy']) => {
@@ -91,78 +96,81 @@ function RouteComponent() {
 			/>
 
 			{/*  Table  */}
-			<Table>
-				<TableHeader>
-					<TableRow>
-						{isInventory && (
-							<TableHeadSortable
-								sorted={orderBy === 'lastCheckedAt' ? orderDirection : false}
-								onClick={() => handleFilterClick('lastCheckedAt')}
-								className="w-28"
-							>
-								Inventura
-							</TableHeadSortable>
-						)}
-						<TableHead>Akce</TableHead>
-						<TableHeadSortable
-							sorted={orderBy === 'articleNumber' ? orderDirection : false}
-							onClick={() => handleFilterClick('articleNumber')}
-						>
-							Číslo
-						</TableHeadSortable>
-						<TableHeadSortable
-							sorted={orderBy === 'brand' ? orderDirection : false}
-							onClick={() => handleFilterClick('brand')}
-						>
-							Značka
-						</TableHeadSortable>
-						<TableHeadSortable
-							sorted={orderBy === 'model' ? orderDirection : false}
-							onClick={() => handleFilterClick('model')}
-						>
-							Model
-						</TableHeadSortable>
-						<TableHeadSortable
-							sorted={orderBy === 'length' ? orderDirection : false}
-							onClick={() => handleFilterClick('length')}
-						>
-							Délka
-						</TableHeadSortable>
-						<TableHeadSortable
-							sorted={orderBy === 'gender' ? orderDirection : false}
-							onClick={() => handleFilterClick('gender')}
-						>
-							Pohlaví
-						</TableHeadSortable>
-						<TableHeadSortable
-							sorted={orderBy === 'isOld' ? orderDirection : false}
-							onClick={() => handleFilterClick('isOld')}
-						>
-							Starší
-						</TableHeadSortable>
-						<TableHeadSortable
-							sorted={orderBy === 'isVIP' ? orderDirection : false}
-							onClick={() => handleFilterClick('isVIP')}
-						>
-							VIP
-						</TableHeadSortable>
-						<TableHeadSortable
-							sorted={orderBy === 'isKids' ? orderDirection : false}
-							onClick={() => handleFilterClick('isKids')}
-						>
-							Dětské
-						</TableHeadSortable>
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{data.skis.length === 0 ? (
+			<ListPanel
+				page={page}
+				itemsPerPage={itemsPerPage}
+				totalCount={data.totalCount}
+				onItemsPerPageChange={(itemsPerPage) => setFilters({ itemsPerPage, page: 1 })}
+				emptyText={isFiltered ? 'Žádné lyže neodpovídají filtrům.' : 'Žádné lyže nebyly nalezeny.'}
+				onClearFilters={
+					isFiltered ? () => setFilters({ ...NO_EQUIPMENT_FILTERS, page: 1 }) : undefined
+				}
+			>
+				<Table>
+					<TableHeader>
 						<TableRow>
-							<TableCell colSpan={isInventory ? 10 : 9} className="h-50 text-center">
-								Žádné lyže nebyly nalezeny.
-							</TableCell>
+							{isInventory && (
+								<TableHeadSortable
+									sorted={orderBy === 'lastCheckedAt' ? orderDirection : false}
+									onClick={() => handleFilterClick('lastCheckedAt')}
+									className="w-28"
+								>
+									Inventura
+								</TableHeadSortable>
+							)}
+							<TableHead>Akce</TableHead>
+							<TableHeadSortable
+								sorted={orderBy === 'articleNumber' ? orderDirection : false}
+								onClick={() => handleFilterClick('articleNumber')}
+							>
+								Číslo
+							</TableHeadSortable>
+							<TableHeadSortable
+								sorted={orderBy === 'brand' ? orderDirection : false}
+								onClick={() => handleFilterClick('brand')}
+							>
+								Značka
+							</TableHeadSortable>
+							<TableHeadSortable
+								sorted={orderBy === 'model' ? orderDirection : false}
+								onClick={() => handleFilterClick('model')}
+							>
+								Model
+							</TableHeadSortable>
+							<TableHeadSortable
+								sorted={orderBy === 'length' ? orderDirection : false}
+								onClick={() => handleFilterClick('length')}
+							>
+								Délka
+							</TableHeadSortable>
+							<TableHeadSortable
+								sorted={orderBy === 'gender' ? orderDirection : false}
+								onClick={() => handleFilterClick('gender')}
+							>
+								Pohlaví
+							</TableHeadSortable>
+							<TableHeadSortable
+								sorted={orderBy === 'isOld' ? orderDirection : false}
+								onClick={() => handleFilterClick('isOld')}
+							>
+								Starší
+							</TableHeadSortable>
+							<TableHeadSortable
+								sorted={orderBy === 'isVIP' ? orderDirection : false}
+								onClick={() => handleFilterClick('isVIP')}
+							>
+								VIP
+							</TableHeadSortable>
+							<TableHeadSortable
+								sorted={orderBy === 'isKids' ? orderDirection : false}
+								onClick={() => handleFilterClick('isKids')}
+							>
+								Dětské
+							</TableHeadSortable>
 						</TableRow>
-					) : (
-						data.skis.map((item) => (
+					</TableHeader>
+					<TableBody>
+						{data.skis.map((item) => (
 							<TableRow
 								key={item.id}
 								onClick={() =>
@@ -210,29 +218,10 @@ function RouteComponent() {
 								<TableCell>{item.isVIP ? <VipBadge /> : '—'}</TableCell>
 								<TableCell>{item.isKids ? <KidsBadge /> : '—'}</TableCell>
 							</TableRow>
-						))
-					)}
-				</TableBody>
-			</Table>
-
-			<div className="flex items-center justify-between">
-				{/*  Pagination   */}
-				<CustomPagination
-					currentPage={page}
-					itemsCount={data.totalCount}
-					itemsPerPage={itemsPerPage}
-				/>
-				{/*  Item per page select  */}
-				<CustomItemPerPageSelect
-					itemsPerPage={itemsPerPage}
-					onValueChange={(value) => {
-						setFilters({
-							itemsPerPage: Number(value),
-							page: 1,
-						})
-					}}
-				/>
-			</div>
+						))}
+					</TableBody>
+				</Table>
+			</ListPanel>
 		</div>
 	)
 }

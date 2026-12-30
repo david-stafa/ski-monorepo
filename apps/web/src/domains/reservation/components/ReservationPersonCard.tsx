@@ -11,6 +11,7 @@ import {
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { ArrowRightIcon, BanIcon, EllipsisVerticalIcon, Undo2Icon } from 'lucide-react'
 import { useState } from 'react'
+import { Panel } from '~/components/ui/Panel'
 import { EquipmentItemDetails } from '~/domains/equipment/_shared/components/EquipmentItemDetails'
 import { getPersonAccessories } from '../helpers/getPersonAccessories'
 import { LEVEL_LABELS } from '../helpers/levelMeta'
@@ -51,16 +52,11 @@ export const ReservationPersonCard = ({ person }: { person: ReservationPerson })
 	)
 
 	return (
-		<div
-			className={cn(
-				'overflow-clip rounded-2xl border bg-background',
-				person.status === 'CANCELLED' && 'opacity-60'
-			)}
-		>
+		<Panel className={cn(person.status === 'CANCELLED' && 'opacity-60')}>
 			<div className="flex min-h-12 flex-wrap items-center gap-2 bg-muted/40 px-3 py-4">
 				<GenderIcon gender={person.gender} />
 				<div className="flex flex-col gap-0.5">
-					<span className="text-lg font-medium">{person.name}</span>
+					<span className="text-base font-semibold">{person.name}</span>
 					<span className="text-sm text-muted-foreground">
 						{person.age} let · {person.height} cm · {person.weight} kg
 						{person.level && ` · ${LEVEL_LABELS[person.level]}`}
@@ -121,7 +117,7 @@ export const ReservationPersonCard = ({ person }: { person: ReservationPerson })
 			)}
 
 			<CancelPersonDialog open={cancelOpen} onOpenChange={setCancelOpen} person={person} />
-		</div>
+		</Panel>
 	)
 }
 

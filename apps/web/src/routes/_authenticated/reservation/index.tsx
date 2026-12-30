@@ -2,7 +2,6 @@ import type { GetReservationsInput } from '@ski-blazek/api/schemas'
 import {
 	Table,
 	TableBody,
-	TableCell,
 	TableHead,
 	TableHeader,
 	TableHeadSortable,
@@ -10,7 +9,7 @@ import {
 } from '@ski-blazek/ui/components/table'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { CustomItemPerPageSelect, CustomPagination } from '~/components/ui/CustomPagination'
+import { ListPanel } from '~/components/ui/ListPanel'
 import { PageHeader } from '~/components/ui/PageHeader'
 import { ResetFiltersButton } from '~/components/ui/ResetFiltersButton'
 import { SearchField } from '~/components/ui/SearchField'
@@ -70,6 +69,17 @@ function RouteComponent() {
 		setFilters,
 		resetFilters,
 	} = useFilters(Route.id)
+
+	const isFiltered = Boolean(search || statuses?.length || from || to) || kind !== 'all'
+	const clearFilters = () =>
+		setFilters({
+			search: undefined,
+			statuses: undefined,
+			kind: 'all',
+			from: undefined,
+			to: undefined,
+			page: 1,
+		})
 
 	const handleFilterClick = (nextOrderBy: GetReservationsInput['orderBy']) => {
 		setFilters({
@@ -143,73 +153,57 @@ function RouteComponent() {
 			</div>
 
 			{/*  Table  */}
-			<Table>
-				<TableHeader>
-					<TableRow>
-						<TableHead>Akce</TableHead>
-						<TableHeadSortable
-							sorted={orderBy === 'name' ? orderDirection : false}
-							onClick={() => handleFilterClick('name')}
-						>
-							Jméno
-						</TableHeadSortable>
-						<TableHead>Stav</TableHead>
-						<TableHeadSortable
-							sorted={orderBy === 'startDate' ? orderDirection : false}
-							onClick={() => handleFilterClick('startDate')}
-						>
-							Od
-						</TableHeadSortable>
-						<TableHeadSortable
-							sorted={orderBy === 'endDate' ? orderDirection : false}
-							onClick={() => handleFilterClick('endDate')}
-						>
-							Do
-						</TableHeadSortable>
-						<TableHead>Telefon</TableHead>
-						<TableHead>Osoby</TableHead>
-						<TableHead>Vybavení</TableHead>
-						<TableHeadSortable
-							sorted={orderBy === 'createdAt' ? orderDirection : false}
-							onClick={() => handleFilterClick('createdAt')}
-						>
-							Vytvořeno
-						</TableHeadSortable>
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{data.reservations.length === 0 ? (
+			<ListPanel
+				page={page}
+				itemsPerPage={itemsPerPage}
+				totalCount={data.totalCount}
+				onItemsPerPageChange={(itemsPerPage) => setFilters({ itemsPerPage, page: 1 })}
+				emptyText={
+					isFiltered ? 'Žádné rezervace neodpovídají filtrům.' : 'Žádné rezervace nebyly nalezeny.'
+				}
+				onClearFilters={isFiltered ? clearFilters : undefined}
+			>
+				<Table>
+					<TableHeader>
 						<TableRow>
-							<TableCell colSpan={9} className="h-50 text-center">
-								Žádné rezervace nebyly nalezeny.
-							</TableCell>
+							<TableHead>Akce</TableHead>
+							<TableHeadSortable
+								sorted={orderBy === 'name' ? orderDirection : false}
+								onClick={() => handleFilterClick('name')}
+							>
+								Jméno
+							</TableHeadSortable>
+							<TableHead>Stav</TableHead>
+							<TableHeadSortable
+								sorted={orderBy === 'startDate' ? orderDirection : false}
+								onClick={() => handleFilterClick('startDate')}
+							>
+								Od
+							</TableHeadSortable>
+							<TableHeadSortable
+								sorted={orderBy === 'endDate' ? orderDirection : false}
+								onClick={() => handleFilterClick('endDate')}
+							>
+								Do
+							</TableHeadSortable>
+							<TableHead>Telefon</TableHead>
+							<TableHead>Osoby</TableHead>
+							<TableHead>Vybavení</TableHead>
+							<TableHeadSortable
+								sorted={orderBy === 'createdAt' ? orderDirection : false}
+								onClick={() => handleFilterClick('createdAt')}
+							>
+								Vytvořeno
+							</TableHeadSortable>
 						</TableRow>
-					) : (
-						data.reservations.map((item) => (
+					</TableHeader>
+					<TableBody>
+						{data.reservations.map((item) => (
 							<ReservationRow reservation={item} key={item.id} showCreatedAt />
-						))
-					)}
-				</TableBody>
-			</Table>
-
-			<div className="flex items-center justify-between">
-				{/*  Pagination  */}
-				<CustomPagination
-					currentPage={page}
-					itemsCount={data.totalCount}
-					itemsPerPage={itemsPerPage}
-				/>
-				{/*  Item per page select  */}
-				<CustomItemPerPageSelect
-					itemsPerPage={itemsPerPage}
-					onValueChange={(value) => {
-						setFilters({
-							itemsPerPage: Number(value),
-							page: 1,
-						})
-					}}
-				/>
-			</div>
+						))}
+					</TableBody>
+				</Table>
+			</ListPanel>
 		</div>
 	)
 }

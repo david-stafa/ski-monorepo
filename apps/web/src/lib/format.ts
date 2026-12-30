@@ -58,3 +58,7 @@ export const phoneHref = (phone: string): string => {
 	const local = czechDigits(phone)
 	return local ? `tel:+420${local}` : `tel:${phone.replace(/[^\d+]/g, '')}`
 }
+
+/** "položka / položky / položek" for a count. */
+export const itemsWord = (count: number) =>
+	count === 1 ? 'položka' : count >= 2 && count <= 4 ? 'položky' : 'položek'

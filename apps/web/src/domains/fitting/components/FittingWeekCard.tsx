@@ -1,12 +1,4 @@
 import { Button } from '@ski-blazek/ui/components/button'
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@ski-blazek/ui/components/card'
 import { Skeleton } from '@ski-blazek/ui/components/skeleton'
 import {
 	Table,
@@ -20,6 +12,7 @@ import { useQuery } from '@tanstack/react-query'
 import { addWeeks, isAfter, parseISO } from 'date-fns'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useState } from 'react'
+import { Panel } from '~/components/ui/Panel'
 import { formatDate, toDateString } from '~/lib/format'
 import { trpc } from '~/lib/trpc'
 import type { Fitting } from '../fitting.types'
@@ -72,16 +65,18 @@ export const FittingWeekCard = () => {
 	const canGoBack = !!data && isAfter(parseISO(data.week.from), new Date())
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>Zkoušení</CardTitle>
-				<CardDescription>
-					{data
-						? `${formatDate(parseISO(data.week.from))} – ${formatDate(parseISO(data.week.to))}`
-						: 'Načítám týden…'}
-				</CardDescription>
+		<section className="flex flex-col gap-3">
+			<div className="flex items-center justify-between gap-2">
+				<div className="flex flex-wrap items-baseline gap-x-3">
+					<h2 className="text-base font-semibold">Zkoušení</h2>
+					<p className="text-sm text-muted-foreground">
+						{data
+							? `${formatDate(parseISO(data.week.from))} – ${formatDate(parseISO(data.week.to))}`
+							: 'Načítám týden…'}
+					</p>
+				</div>
 
-				<CardAction className="flex items-center gap-1">
+				<div className="flex items-center gap-1">
 					<Button
 						variant="ghost"
 						size="icon-sm"
@@ -99,10 +94,10 @@ export const FittingWeekCard = () => {
 					>
 						<ChevronRightIcon className="size-4" />
 					</Button>
-				</CardAction>
-			</CardHeader>
+				</div>
+			</div>
 
-			<CardContent>
+			<Panel>
 				{isError ? (
 					<p className="py-8 text-center text-sm text-muted-foreground">{error.message}</p>
 				) : (
@@ -144,7 +139,7 @@ export const FittingWeekCard = () => {
 						</TableBody>
 					</Table>
 				)}
-			</CardContent>
-		</Card>
+			</Panel>
+		</section>
 	)
 }

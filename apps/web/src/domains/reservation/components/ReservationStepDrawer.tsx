@@ -28,11 +28,11 @@ import {
 	XIcon,
 } from 'lucide-react'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
-import { formatWeekdayRange } from '~/lib/format'
+import { formatWeekdayRange, itemsWord } from '~/lib/format'
 import { trpc } from '~/lib/trpc'
 import { NEXT_STEP_ACTION_LABELS, RESERVATION_STATUS_META } from '../helpers/reservationStatus'
 import type { SheetStep } from '../helpers/sheetSteps'
-import { getPersonUnits, itemsWord, statusRank } from '../helpers/stepUnits'
+import { getPersonUnits, statusRank } from '../helpers/stepUnits'
 import { useBulkStep } from '../reservationQueries'
 import { Note } from './Note'
 import { StepPersonBlock } from './StepPersonBlock'

@@ -13,6 +13,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { startOfDay } from 'date-fns'
 import { PageHeader } from '~/components/ui/PageHeader'
+import { Panel } from '~/components/ui/Panel'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import { EquipmentFlagBadges } from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
 import { EquipmentDetailActions } from '~/domains/equipment/_shared/components/EquipmentDetailActions'
@@ -108,8 +109,8 @@ function RouteComponent() {
 				/>
 			</dl>
 
-			<h2 className="text-xl font-semibold tracking-tight">Historie rezervací</h2>
-			<div className="overflow-hidden rounded-xl border">
+			<h2 className="text-base font-semibold">Historie rezervací</h2>
+			<Panel>
 				<Table>
 					<TableHeader>
 						<TableRow>
@@ -161,7 +162,7 @@ function RouteComponent() {
 						)}
 					</TableBody>
 				</Table>
-			</div>
+			</Panel>
 		</div>
 	)
 }
@@ -173,9 +174,9 @@ type FactProps = {
 }
 
 const Fact = ({ label, value, hint }: FactProps) => (
-	<div className="rounded-xl border px-4 py-3">
+	<Panel className="px-4 py-3">
 		<dt className="text-xs text-muted-foreground">{label}</dt>
 		<dd className="mt-1 truncate text-lg font-semibold">{value}</dd>
 		{hint && <dd className="truncate text-sm text-muted-foreground">{hint}</dd>}
-	</div>
+	</Panel>
 )

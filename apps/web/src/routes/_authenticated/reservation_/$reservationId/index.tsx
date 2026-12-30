@@ -29,9 +29,9 @@ import {
 	NEXT_STEP_ACTION_LABELS,
 	RESERVATION_STATUS_META,
 } from '~/domains/reservation/helpers/reservationStatus'
-import { getPersonUnits, itemsWord } from '~/domains/reservation/helpers/stepUnits'
+import { getPersonUnits } from '~/domains/reservation/helpers/stepUnits'
 import { useBulkStep } from '~/domains/reservation/reservationQueries'
-import { formatWeekdayRange } from '~/lib/format'
+import { formatWeekdayRange, itemsWord } from '~/lib/format'
 import { trpc } from '~/lib/trpc'
 
 export const Route = createFileRoute('/_authenticated/reservation_/$reservationId/')({

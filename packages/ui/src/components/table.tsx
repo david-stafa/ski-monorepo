@@ -6,7 +6,7 @@ import type * as React from 'react'
 
 function Table({ className, ...props }: React.ComponentProps<'table'>) {
 	return (
-		<div data-slot="table-container" className="relative w-full overflow-x-auto">
+		<div data-slot="table-container" className="relative w-full overflow-x-auto -outline-offset-2">
 			<table
 				data-slot="table"
 				className={cn('w-full caption-bottom text-sm', className)}
@@ -17,7 +17,13 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
-	return <thead data-slot="table-header" className={cn('[&_tr]:border-b', className)} {...props} />
+	return (
+		<thead
+			data-slot="table-header"
+			className={cn('bg-muted/50 [&_tr]:border-b', className)}
+			{...props}
+		/>
+	)
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
@@ -58,7 +64,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
 		<th
 			data-slot="table-head"
 			className={cn(
-				'h-12 px-3 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0',
+				'h-10 px-3 text-left align-middle font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0',
 				className
 			)}
 			{...props}
@@ -105,7 +111,7 @@ function TableHeadSortable({
 			data-slot="table-head"
 			aria-sort={sorted ? (sorted === 'asc' ? 'ascending' : 'descending') : undefined}
 			className={cn(
-				'h-12 p-0 text-left align-middle font-medium whitespace-nowrap text-foreground select-none',
+				'h-10 p-0 text-left align-middle font-medium whitespace-nowrap text-muted-foreground select-none',
 				className
 			)}
 			{...props}
@@ -113,7 +119,7 @@ function TableHeadSortable({
 			<button
 				type="button"
 				onClick={onClick}
-				className="flex h-12 w-full cursor-pointer items-center rounded-lg px-3 -outline-offset-4"
+				className="flex h-10 w-full cursor-pointer items-center rounded-lg px-3 -outline-offset-4"
 			>
 				{children}
 				<ArrowUpDownIcon
