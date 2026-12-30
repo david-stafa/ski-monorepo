@@ -18,6 +18,7 @@ import { CustomItemPerPageSelect, CustomPagination } from '~/components/ui/Custo
 import { GenderBadge } from '~/domains/equipment/_shared/components/badges/GenderBadge'
 import { KidsBadge } from '~/domains/equipment/_shared/components/badges/KidsBadge'
 import { EquipmentHeader } from '~/domains/equipment/_shared/components/EquipmentHeader'
+import { EquipmentLink } from '~/domains/equipment/_shared/components/EquipmentLink'
 import { StockCheckCheckbox } from '~/domains/equipment/_shared/components/StockCheckCheckbox'
 import { colorLabel } from '~/domains/equipment/_shared/helpers/colorOptions'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
@@ -192,7 +193,11 @@ function RouteComponent() {
 								>
 									<SkiBootActions defaultValues={item} />
 								</TableCell>
-								<TableCell>{formatArticleNumber(item.equipmentItem)}</TableCell>
+								<TableCell>
+									<EquipmentLink equipmentItemId={item.equipmentItemId}>
+										{formatArticleNumber(item.equipmentItem)}
+									</EquipmentLink>
+								</TableCell>
 								<TableCell>{item.brand}</TableCell>
 								<TableCell>{item.model ? item.model : '—'}</TableCell>
 								<TableCell>{item.length}</TableCell>

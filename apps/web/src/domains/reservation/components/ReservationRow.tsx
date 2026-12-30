@@ -1,7 +1,7 @@
 import { Badge } from '@ski-blazek/ui/components/badge'
 import { TableCell, TableRow } from '@ski-blazek/ui/components/table'
 import { cn } from '@ski-blazek/ui/lib/utils'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import { formatDate } from '~/lib/format'
 import type { ReservationListItem } from '../reservation.types'
@@ -19,6 +19,8 @@ type ReservationRowProps = {
 	showCreatedAt?: boolean
 }
 
+const nameClass = 'inline-block max-w-56 cursor-pointer truncate align-middle font-medium'
+
 export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: ReservationRowProps) => {
 	const navigate = useNavigate()
 	const openDetail = () =>
@@ -31,12 +33,23 @@ export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: Reservati
 				<ReservationActions reservation={reservation} />
 			</TableCell>
 			<TableCell>
-				<span
-					className="inline-block max-w-56 truncate align-middle font-medium"
-					title={reservation.name}
-				>
-					{reservation.name}
-				</span>
+				{onOpen ? (
+					// no handler of its own: its click reaches the row, which opens the drawer
+					<button type="button" className={nameClass} title={reservation.name}>
+						{reservation.name}
+					</button>
+				) : (
+					<Link
+						to="/reservation/$reservationId"
+						params={{ reservationId: reservation.id }}
+						// or the row would open it a second time
+						onClick={(event) => event.stopPropagation()}
+						className={nameClass}
+						title={reservation.name}
+					>
+						{reservation.name}
+					</Link>
+				)}
 				{reservation.seasonal && (
 					<Badge variant="outline" className="ml-2">
 						Sezónní

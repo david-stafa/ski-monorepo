@@ -11,7 +11,7 @@ import {
 import { TypographyH1 } from '@ski-blazek/ui/components/typography'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { startOfDay } from 'date-fns'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import { EquipmentFlagBadges } from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
@@ -145,7 +145,16 @@ function RouteComponent() {
 										})
 									}
 								>
-									<TableCell className="font-medium">{item.reservation.name}</TableCell>
+									<TableCell className="font-medium">
+										<Link
+											to="/reservation/$reservationId"
+											params={{ reservationId: item.reservation.id }}
+											// or the row would open it a second time
+											onClick={(event) => event.stopPropagation()}
+										>
+											{item.reservation.name}
+										</Link>
+									</TableCell>
 									<TableCell>
 										<ReservationStatusBadge status={item.status} />
 									</TableCell>
