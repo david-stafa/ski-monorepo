@@ -34,7 +34,7 @@ export const useUpdateSkiBoot = () =>
 				queryClient.invalidateQueries({
 					queryKey: trpc.equipment.equipmentItem.findReservations.pathKey(),
 				})
-				notifySuccess('Lyžařská bot upravena', 'Lyžařská bot byla úspěšně upravena.')
+				notifySuccess('Lyžařská bota upravena', 'Lyžařská bota byla úspěšně upravena.')
 			},
 			onError: (error) => notifyError(error.message, 'Nepodařilo se upravit lyžařskou botu.'),
 		})

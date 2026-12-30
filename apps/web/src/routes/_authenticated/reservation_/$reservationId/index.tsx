@@ -18,6 +18,7 @@ import {
 	PlusCircleIcon,
 } from 'lucide-react'
 import { useState } from 'react'
+import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import { CancelReservationDialog } from '~/domains/reservation/components/CancelReservationDialog'
 import { FlagBadges } from '~/domains/reservation/components/FlagBadges'
 import { Note } from '~/domains/reservation/components/Note'
@@ -30,7 +31,7 @@ import {
 } from '~/domains/reservation/helpers/reservationStatus'
 import { getPersonUnits, itemsWord } from '~/domains/reservation/helpers/stepUnits'
 import { useBulkStep } from '~/domains/reservation/reservationQueries'
-import { formatPhone, formatWeekdayRange } from '~/lib/format'
+import { formatWeekdayRange } from '~/lib/format'
 import { trpc } from '~/lib/trpc'
 
 export const Route = createFileRoute('/_authenticated/reservation_/$reservationId/')({
@@ -75,7 +76,7 @@ function RouteComponent() {
 						<FlagBadges flags={reservation} />
 					</div>
 					<p className="text-muted-foreground">
-						{formatPhone(reservation.phoneNumber)} ·{' '}
+						<PhoneNumber phone={reservation.phoneNumber} /> ·{' '}
 						{formatWeekdayRange(reservation.startDate, reservation.endDate)}
 					</p>
 				</div>

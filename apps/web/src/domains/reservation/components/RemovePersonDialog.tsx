@@ -50,7 +50,7 @@ export const RemovePersonDialog = ({
 					<DialogClose render={<Button variant="outline" />}>Zpět</DialogClose>
 					<Button variant="destructive" onClick={handleRemove}>
 						<TrashIcon className="size-4" />
-						Smazat osobu
+						Odebrat osobu
 					</Button>
 				</DialogFooter>
 			</DialogContent>

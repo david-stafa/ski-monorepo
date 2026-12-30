@@ -43,7 +43,7 @@ export const RetireDialog = ({
 				</DialogHeader>
 				{children}
 				<DialogFooter>
-					<DialogClose render={<Button variant="outline" />}>Zrušit</DialogClose>
+					<DialogClose render={<Button variant="outline" />}>Zpět</DialogClose>
 					<Button variant="warning" onClick={handleRetire}>
 						<ArchiveIcon className="size-4" />
 						Archivovat

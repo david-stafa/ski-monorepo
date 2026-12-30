@@ -10,7 +10,7 @@ export function FieldInfo({ field }: { field: { state: { meta: AnyFieldMeta } } 
 					{field.state.meta.errors.map((error) => error.message).join(' ')}
 				</em>
 			) : null}
-			{field.state.meta.isValidating ? 'Validating...' : null}
+			{field.state.meta.isValidating ? 'Ověřuji…' : null}
 		</>
 	)
 }

@@ -9,7 +9,7 @@ import { TriangleAlertIcon } from 'lucide-react'
 
 type Flags = { prepToday: boolean; latePrep: boolean; missedPickup: boolean; overdue: boolean }
 
-const PrepTodayBadge = () => <Badge variant="info">Připravit dnes</Badge>
+const PrepTodayBadge = () => <Badge variant="blue">Připravit dnes</Badge>
 
 type BehindBadgeProps = {
 	label: string

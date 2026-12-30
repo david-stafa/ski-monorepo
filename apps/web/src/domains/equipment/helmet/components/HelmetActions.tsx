@@ -34,7 +34,9 @@ export const HelmetActions = ({ defaultValues }: HelmetActionsProps) => {
 	return (
 		<>
 			<DropdownMenu>
-				<DropdownMenuTrigger render={<Button variant="default" size="icon-sm" />}>
+				<DropdownMenuTrigger
+					render={<Button variant="ghost" size="icon-sm" aria-label="Další akce" />}
+				>
 					<EllipsisVerticalIcon />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent>

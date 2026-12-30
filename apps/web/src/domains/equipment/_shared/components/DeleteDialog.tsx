@@ -43,7 +43,7 @@ export const DeleteDialog = ({
 				</DialogHeader>
 				{children}
 				<DialogFooter>
-					<DialogClose render={<Button variant="outline" />}>Zrušit</DialogClose>
+					<DialogClose render={<Button variant="outline" />}>Zpět</DialogClose>
 					<Button variant="destructive" onClick={handleDelete}>
 						<Trash2Icon className="size-4" />
 						Smazat

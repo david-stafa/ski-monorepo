@@ -27,7 +27,8 @@ import {
 	PhoneIcon,
 	XIcon,
 } from 'lucide-react'
-import { formatPhone, formatWeekdayRange } from '~/lib/format'
+import { PhoneNumber } from '~/components/ui/PhoneNumber'
+import { formatWeekdayRange } from '~/lib/format'
 import { trpc } from '~/lib/trpc'
 import { NEXT_STEP_ACTION_LABELS, RESERVATION_STATUS_META } from '../helpers/reservationStatus'
 import type { SheetStep } from '../helpers/sheetSteps'
@@ -132,7 +133,7 @@ const DrawerBody = ({ reservationId, step }: { reservationId: string; step: Shee
 				<SheetDescription className="flex flex-row gap-4 text-sm">
 					<span className="flex items-center gap-1">
 						<PhoneIcon size={14} />
-						{formatPhone(reservation.phoneNumber)}
+						<PhoneNumber phone={reservation.phoneNumber} />
 					</span>
 					<span className="flex items-center gap-1">
 						<CalendarIcon size={14} />

@@ -4,7 +4,7 @@ import { HistoryIcon } from 'lucide-react'
 export const OldBadge = () => {
 	return (
 		<Badge variant="outline">
-			<HistoryIcon />
+			<HistoryIcon className="text-muted-foreground" />
 			Starší
 		</Badge>
 	)

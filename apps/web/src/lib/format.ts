@@ -33,12 +33,28 @@ export const formatWeekdayRange = (from: Date, to: Date) => {
  */
 export const toDateString = (d: Date) => format(d, 'yyyy-MM-dd')
 
-export const formatPhone = (phone: string): string => {
+/** The nine digits of a Czech number, or null when it is not one. */
+const czechDigits = (phone: string): string | null => {
 	const digits = phone.replace(/\D/g, '')
-
 	const local = digits.length === 12 && digits.startsWith('420') ? digits.slice(3) : digits
+	return local.length === 9 ? local : null
+}
 
-	if (local.length !== 9) return phone
+export const formatPhone = (phone: string): string => {
+	const local = czechDigits(phone)
+	if (!local) return phone
 
 	return `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`
+}
+
+/**
+ * The link that opens the phone's dialer.
+ *
+ * @example
+ * phoneHref('602 111 555') // 'tel:+420602111555'
+ * phoneHref('+49 151 23456789') // 'tel:+4915123456789'
+ */
+export const phoneHref = (phone: string): string => {
+	const local = czechDigits(phone)
+	return local ? `tel:+420${local}` : `tel:${phone.replace(/[^\d+]/g, '')}`
 }

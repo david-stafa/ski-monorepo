@@ -101,7 +101,7 @@ function TableHeadSortable({
 		<th
 			data-slot="table-head"
 			className={cn(
-				'h-10 cursor-pointer px-2 text-left align-middle font-medium whitespace-nowrap text-foreground select-none [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+				'h-12 cursor-pointer px-3 text-left align-middle font-medium whitespace-nowrap text-foreground select-none [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
 				className
 			)}
 			{...props}

@@ -3,8 +3,8 @@ import { BabyIcon } from 'lucide-react'
 
 export const KidsBadge = () => {
 	return (
-		<Badge variant="violet">
-			<BabyIcon />
+		<Badge variant="outline">
+			<BabyIcon className="text-violet-600 dark:text-violet-400" />
 			Dětské
 		</Badge>
 	)

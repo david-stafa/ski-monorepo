@@ -11,22 +11,22 @@ export const GenderBadge = ({
 }) => {
 	if (gender === Gender.MALE) {
 		return (
-			<Badge variant="blue">
-				<MarsIcon />
-				{isKid ? 'Klučíčí' : 'Pánské'}
+			<Badge variant="outline">
+				<MarsIcon className="text-blue-600 dark:text-blue-400" />
+				{isKid ? 'Klučičí' : 'Pánské'}
 			</Badge>
 		)
 	} else if (gender === Gender.FEMALE) {
 		return (
-			<Badge variant="pink">
-				<VenusIcon />
+			<Badge variant="outline">
+				<VenusIcon className="text-pink-600 dark:text-pink-400" />
 				{isKid ? 'Dívčí' : 'Dámské'}
 			</Badge>
 		)
 	} else {
 		return (
-			<Badge variant="secondary">
-				<CircleSmallIcon />
+			<Badge variant="outline">
+				<CircleSmallIcon className="text-muted-foreground" />
 				Unisex
 			</Badge>
 		)

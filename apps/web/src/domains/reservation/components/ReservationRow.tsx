@@ -2,6 +2,7 @@ import { Badge } from '@ski-blazek/ui/components/badge'
 import { TableCell, TableRow } from '@ski-blazek/ui/components/table'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { useNavigate } from '@tanstack/react-router'
+import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import { formatDate } from '~/lib/format'
 import type { ReservationListItem } from '../reservation.types'
 import { FlagsOrStatus } from './FlagBadges'
@@ -51,7 +52,9 @@ export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: Reservati
 			</TableCell>
 			<TableCell>{formatDate(reservation.startDate)}</TableCell>
 			<TableCell>{formatDate(reservation.endDate)}</TableCell>
-			<TableCell>{reservation.phoneNumber}</TableCell>
+			<TableCell>
+				<PhoneNumber phone={reservation.phoneNumber} />
+			</TableCell>
 			<TableCell>{reservation._count.people}</TableCell>
 			<TableCell>{reservation._count.reservationItems}</TableCell>
 			{showCreatedAt && <TableCell>{formatDate(reservation.createdAt)}</TableCell>}
