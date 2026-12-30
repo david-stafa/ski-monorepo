@@ -1,5 +1,6 @@
 import type { Prisma } from '@ski-blazek/db/browser'
 import type { ArchivedFilter } from '../../../../schemas/equipmentItem'
+import type { GenderFilter, PropertyFilter } from '../../../../schemas/equipmentProperty'
 import { seasonStart } from '../../../../schemas/season'
 import type { CheckedFilter } from '../../../../schemas/stockCheck'
 
@@ -116,4 +117,20 @@ export const archivedWhere = (filter: ArchivedFilter): Prisma.EquipmentItemWhere
 	if (filter === 'archived') return { retiredAt: { not: null } }
 
 	return {}
+}
+
+/**
+ * Values for the property columns, which sit on each type's own table. To
+ * Prisma `undefined` means "don't filter", while `null` matches unisex.
+ */
+export const genderWhere = (filter: GenderFilter) => {
+	if (filter === 'all') return undefined
+
+	return filter === 'UNISEX' ? null : filter
+}
+
+export const propertyWhere = (filter: PropertyFilter) => {
+	if (filter === 'all') return undefined
+
+	return filter === 'only'
 }

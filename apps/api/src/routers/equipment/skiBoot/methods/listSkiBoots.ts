@@ -7,7 +7,9 @@ import {
 	articleNumberSearchFilter,
 	bootLengthSearch,
 	checkedWhere,
+	genderWhere,
 	lastCheckedOrderBy,
+	propertyWhere,
 } from '../../_shared/lib/equipmentListQuery'
 
 export const listSkiBoots = async ({
@@ -18,6 +20,8 @@ export const listSkiBoots = async ({
 	search,
 	checkedFilter,
 	archivedFilter,
+	genderFilter,
+	kidsFilter,
 }: GetSkiBootInput) => {
 	const searchWhere: Prisma.SkiBootWhereInput = search
 		? {
@@ -31,9 +35,11 @@ export const listSkiBoots = async ({
 			}
 		: {}
 
-	/*  Inventura filter, AND-ed on top of the search.  */
+	/*  The filters, AND-ed on top of the search.  */
 	const where: Prisma.SkiBootWhereInput = {
 		...searchWhere,
+		gender: genderWhere(genderFilter),
+		isKids: propertyWhere(kidsFilter),
 		equipmentItem: { ...checkedWhere(checkedFilter), ...archivedWhere(archivedFilter) },
 	}
 
