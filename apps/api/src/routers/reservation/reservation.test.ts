@@ -1067,6 +1067,25 @@ describe('update rules', () => {
 		expect(await isSkiAvailable(skiId, '2027-01-10', '2027-01-15')).toBe(true)
 	})
 
+	it('removing the first person cancels only them and frees their gear', async () => {
+		const firstSkiId = await createTestSki()
+		const secondSkiId = await createTestSki()
+		const id = await createTestReservation([{ SKI: firstSkiId }, { SKI: secondSkiId }])
+		const form = await caller.reservation.getForEdit({ id })
+
+		await caller.reservation.update({
+			...form,
+			people: form.people.filter((person) => person.name !== 'Person 1'),
+		})
+
+		const reservation = await caller.reservation.get({ id })
+		expect(reservation.status).toBe('BOOKED')
+		const statuses = reservation.people.map((person) => [person.name, person.status])
+		expect(Object.fromEntries(statuses)).toEqual({ 'Person 1': 'CANCELLED', 'Person 2': 'BOOKED' })
+		expect(await isSkiAvailable(firstSkiId, '2027-01-10', '2027-01-15')).toBe(true)
+		expect(await isSkiAvailable(secondSkiId, '2027-01-10', '2027-01-15')).toBe(false)
+	})
+
 	it('adding an item to a Picked up person rolls them and the reservation back to Booked', async () => {
 		const skiId = await createTestSki()
 		const boardId = await createTestSnowboard()
