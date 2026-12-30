@@ -4,6 +4,7 @@ import { BanIcon, TrashIcon } from 'lucide-react'
 import { useState } from 'react'
 import { EditedField, EditedToggle } from '~/components/form/EditedField'
 import { withForm } from '~/components/form/SharedFormFields'
+import { Panel } from '~/components/ui/Panel'
 import type { PersonFormValues } from '../helpers/createEmptyPerson'
 import { GENDER_OPTIONS } from '../helpers/genderMeta'
 import type { OriginalValue } from '../helpers/getReservationEdits'
@@ -14,6 +15,7 @@ import { personLabel } from '../helpers/personLabel'
 import { poleOptions } from '../helpers/poleOptions'
 import { EditBadge } from './EditBadge'
 import { EquipmentComboboxField } from './EquipmentComboboxField'
+import { FormCardHeader } from './FormCardHeader'
 import { FormSection } from './FormSection'
 import { GenderIcon } from './GenderIcon'
 import { RemovePersonDialog } from './RemovePersonDialog'
@@ -79,8 +81,8 @@ export const PersonFormCard = withForm({
 				{({ startDate, endDate, takenIds }) => (
 					// @container: the grids below reflow on the card's own width, which
 					// shrinks next to the sticky sidebar on wide screens
-					<div className="@container overflow-clip rounded-2xl border bg-background">
-						<div className="flex items-center gap-3 border-b bg-muted/40 px-3 py-3 md:px-4">
+					<Panel className="@container">
+						<FormCardHeader>
 							<form.Subscribe
 								selector={(state) => state.values.people[index]?.gender}
 								children={(gender) => <GenderIcon gender={gender ?? 'MALE'} />}
@@ -89,9 +91,9 @@ export const PersonFormCard = withForm({
 								selector={(state) => state.values.people[index]?.name}
 								children={(name) => (
 									<div className="flex min-w-0 flex-col">
-										<span className="truncate text-lg leading-tight font-medium">
+										<h2 className="truncate text-base leading-tight font-semibold">
 											{personLabel(name, index)}
-										</span>
+										</h2>
 										{/* once named, the number moves down here */}
 										{name && (
 											<span className="text-xs text-muted-foreground">Osoba {index + 1}</span>
@@ -132,7 +134,7 @@ export const PersonFormCard = withForm({
 								isSaved={isSaved}
 								onRemove={onRemove}
 							/>
-						</div>
+						</FormCardHeader>
 
 						<div className="divide-y">
 							<FormSection title="Osobní údaje">
@@ -141,7 +143,7 @@ export const PersonFormCard = withForm({
 									<div className="col-span-6 @4xl:col-span-1">
 										<EditedField {...edited('name')}>
 											<form.AppField name={`people[${index}].name`}>
-												{(subField) => <subField.TextField label="Jméno" placeholder="Jméno" />}
+												{(subField) => <subField.TextField label="Jméno" />}
 											</form.AppField>
 										</EditedField>
 									</div>
@@ -149,9 +151,7 @@ export const PersonFormCard = withForm({
 									<div className="col-span-2 @4xl:col-span-1">
 										<EditedField {...edited('age')}>
 											<form.AppField name={`people[${index}].age`}>
-												{(subField) => (
-													<subField.NumberField label="Věk" placeholder="Věk" inputMode="numeric" />
-												)}
+												{(subField) => <subField.NumberField label="Věk" inputMode="numeric" />}
 											</form.AppField>
 										</EditedField>
 									</div>
@@ -160,11 +160,7 @@ export const PersonFormCard = withForm({
 										<EditedField {...edited('weight')}>
 											<form.AppField name={`people[${index}].weight`}>
 												{(subField) => (
-													<subField.NumberField
-														label="Váha (kg)"
-														placeholder="Váha"
-														inputMode="numeric"
-													/>
+													<subField.NumberField label="Váha (kg)" inputMode="numeric" />
 												)}
 											</form.AppField>
 										</EditedField>
@@ -174,11 +170,7 @@ export const PersonFormCard = withForm({
 										<EditedField {...edited('height')}>
 											<form.AppField name={`people[${index}].height`}>
 												{(subField) => (
-													<subField.NumberField
-														label="Výška (cm)"
-														placeholder="Výška"
-														inputMode="numeric"
-													/>
+													<subField.NumberField label="Výška (cm)" inputMode="numeric" />
 												)}
 											</form.AppField>
 										</EditedField>
@@ -190,7 +182,7 @@ export const PersonFormCard = withForm({
 												{(subField) => (
 													<subField.SelectField
 														label="Pohlaví"
-														placeholder="Vyberte pohlaví"
+														placeholder="Vyberte..."
 														className="w-full"
 														options={GENDER_OPTIONS}
 														withoutNoneOption
@@ -217,7 +209,7 @@ export const PersonFormCard = withForm({
 								</div>
 							</FormSection>
 
-							<FormSection title="Lyže">
+							<FormSection>
 								<div className="grid gap-3 @xl:grid-cols-[1fr_1fr_10rem]">
 									<EditedField {...edited('equipment.SKI')}>
 										<form.AppField name={`people[${index}].equipment.SKI`}>
@@ -266,7 +258,7 @@ export const PersonFormCard = withForm({
 								</div>
 							</FormSection>
 
-							<FormSection title="Snowboard">
+							<FormSection>
 								<div className="grid gap-3 @xl:grid-cols-2">
 									<EditedField {...edited('equipment.SNOWBOARD')}>
 										<form.AppField name={`people[${index}].equipment.SNOWBOARD`}>
@@ -303,7 +295,7 @@ export const PersonFormCard = withForm({
 								</div>
 							</FormSection>
 
-							<FormSection title="Helma a brýle">
+							<FormSection>
 								<div className="grid gap-3 @xl:grid-cols-[1fr_10rem]">
 									<EditedField {...edited('equipment.HELMET')}>
 										<form.AppField name={`people[${index}].equipment.HELMET`}>
@@ -337,7 +329,7 @@ export const PersonFormCard = withForm({
 								</div>
 							</FormSection>
 
-							<FormSection title="Doplňky a poznámka">
+							<FormSection title="Doplňky">
 								<div className="flex flex-wrap gap-2">
 									<EditedToggle {...edited('skiCover')}>
 										<form.AppField name={`people[${index}].skiCover`}>
@@ -355,6 +347,9 @@ export const PersonFormCard = withForm({
 										</form.AppField>
 									</EditedToggle>
 								</div>
+							</FormSection>
+
+							<FormSection>
 								<EditedField {...edited('note')}>
 									<form.AppField name={`people[${index}].note`}>
 										{(subField) => (
@@ -367,7 +362,7 @@ export const PersonFormCard = withForm({
 								</EditedField>
 							</FormSection>
 						</div>
-					</div>
+					</Panel>
 				)}
 			</form.Subscribe>
 		)

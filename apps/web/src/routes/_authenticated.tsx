@@ -23,6 +23,7 @@ import {
 	SidebarRail,
 	SidebarTrigger,
 } from '@ski-blazek/ui/components/sidebar'
+import { cn } from '@ski-blazek/ui/lib/utils'
 import { createFileRoute, Link, Outlet, redirect, useRouteContext } from '@tanstack/react-router'
 import {
 	CalendarDays,
@@ -60,6 +61,10 @@ export const Route = createFileRoute('/_authenticated')({
 // `data-status` is set by the router's Link on the page you are on
 const activeLinkClass =
 	'data-[status=active]:bg-primary/10 data-[status=active]:font-medium data-[status=active]:text-primary dark:data-[status=active]:bg-primary/60 dark:data-[status=active]:text-primary-foreground data-[status=active]:[&>svg]:text-current'
+
+// the form has its own blue button, for saving
+const quietOnFormClass =
+	'data-[status=active]:border-border data-[status=active]:bg-background data-[status=active]:text-foreground data-[status=active]:hover:bg-muted'
 
 function AuthenticatedLayout() {
 	return (
@@ -99,7 +104,7 @@ export function AppSidebar() {
 						<SidebarMenu>
 							<SidebarMenuSubItem>
 								<Button
-									className="mb-1 w-full"
+									className={cn('mb-1 w-full', quietOnFormClass)}
 									variant="default"
 									size="default"
 									nativeButton={false}
