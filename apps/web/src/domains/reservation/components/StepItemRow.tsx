@@ -60,8 +60,7 @@ export const StepItemRow = ({ item, step }: StepItemRowProps) => {
 								<Button
 									variant="outline"
 									size="sm"
-									// 36px on a phone, and the invisible `after` reacts to taps on 44px
-									className="max-md:relative max-md:h-9 max-md:after:absolute max-md:after:-inset-1"
+									className="max-md:tap-target max-md:h-9"
 									disabled={advance.isPending}
 									onClick={() => advance.mutate({ id: item.id, from: item.status })}
 								>

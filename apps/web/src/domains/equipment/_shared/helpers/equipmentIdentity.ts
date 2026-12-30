@@ -1,9 +1,13 @@
-import type { AvailableItem } from '~/domains/equipment/_shared/types'
+import type { EquipmentItemType } from '@ski-blazek/db/browser'
+import type { EquipmentRow } from '../types'
 import { formatArticleNumber } from './formatArticleNumber'
 
-/** What staff look a piece up by in the store. Skis and snowboards have a
- * number only in the app, nothing on them carries it, so theirs is the length. */
-export const equipmentIdentity = (item: AvailableItem) => {
-	const board = item.ski ?? item.snowboard
-	return board ? `${board.length} cm` : formatArticleNumber(item)
-}
+/** Skis and snowboards have a number only in the app, nothing on them carries
+ * it, so staff look them up by length. */
+export const leadsWithLength = (type: EquipmentItemType) => type === 'SKI' || type === 'SNOWBOARD'
+
+/** What staff look a piece up by in the store: its length or its number. */
+export const equipmentIdentity = ({ type, row }: EquipmentRow) =>
+	leadsWithLength(type) && 'length' in row
+		? `${row.length} cm`
+		: formatArticleNumber(row.equipmentItem)

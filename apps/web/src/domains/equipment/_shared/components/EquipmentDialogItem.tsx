@@ -1,36 +1,23 @@
-import type { EquipmentItemType } from '@ski-blazek/db/browser'
-import type { ReactNode } from 'react'
 import { Panel } from '~/components/ui/Panel'
+import { equipmentIdentity } from '../helpers/equipmentIdentity'
 import { EQUIPMENT_TYPE_LABELS } from '../helpers/equipmentLabels'
+import type { EquipmentRow } from '../types'
+import { EquipmentPropertyTags } from './badges/EquipmentPropertyTags'
+import { EquipmentSizeTags } from './badges/EquipmentSizeTags'
 import { IdentityTag } from './badges/IdentityTag'
 
-type EquipmentDialogItemProps = {
-	type: EquipmentItemType
-	/** Length of skis and snowboards, number of boots and helmets. */
-	identity: string
-	brand: string
-	model: string | null
-	/** The badges. */
-	children?: ReactNode
-}
-
 /** The piece a dialog asks about, laid out like the rows it was picked from. */
-export const EquipmentDialogItem = ({
-	type,
-	identity,
-	brand,
-	model,
-	children,
-}: EquipmentDialogItemProps) => (
+export const EquipmentDialogItem = ({ equipment }: { equipment: EquipmentRow }) => (
 	<Panel className="flex flex-col gap-2 bg-transparent px-3.5 py-3">
 		<div className="flex flex-wrap items-center gap-2">
-			<IdentityTag>{identity}</IdentityTag>
-			<span className="font-medium">{brand}</span>
-			{model && <span className="text-muted-foreground">{model}</span>}
+			<IdentityTag>{equipmentIdentity(equipment)}</IdentityTag>
+			<span className="font-medium">{equipment.row.brand}</span>
+			{equipment.row.model && <span className="text-muted-foreground">{equipment.row.model}</span>}
 		</div>
-		<div className="flex flex-wrap items-center gap-2">
-			<span className="text-muted-foreground">{EQUIPMENT_TYPE_LABELS[type]}</span>
-			{children}
+		<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+			<span className="text-muted-foreground">{EQUIPMENT_TYPE_LABELS[equipment.type]}</span>
+			<EquipmentSizeTags equipment={equipment} />
+			<EquipmentPropertyTags equipment={equipment} />
 		</div>
 	</Panel>
 )

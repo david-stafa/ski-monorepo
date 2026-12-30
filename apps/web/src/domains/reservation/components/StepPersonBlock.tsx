@@ -112,7 +112,7 @@ export const StepPersonBlock = ({ person, step }: StepPersonBlockProps) => {
 					<span className="flex items-center gap-2">
 						<GenderIcon gender={person.gender} size={12} />
 						<span className="min-w-0 text-base font-semibold">{person.name}</span>
-						<span className="ml-auto flex shrink-0 items-center gap-1 max-md:[&_button]:relative max-md:[&_button]:size-9 max-md:[&_button]:after:absolute max-md:[&_button]:after:-inset-1">
+						<span className="ml-auto flex shrink-0 items-center gap-1 max-md:[&_button]:tap-target max-md:[&_button]:size-9">
 							{cancellable && (
 								<DropdownMenu>
 									<DropdownMenuTrigger

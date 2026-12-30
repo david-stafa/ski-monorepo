@@ -1,3 +1,4 @@
+import type { EquipmentItemType } from '@ski-blazek/db/browser'
 import { Button } from '@ski-blazek/ui/components/button'
 import {
 	Dialog,
@@ -9,26 +10,28 @@ import {
 import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
 import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
-import { equipmentDialogClassName } from '../../_shared/components/EquipmentForm'
-import { SnowboardBootForm } from './SnowboardBootForm'
+import { EQUIPMENT_TEXTS } from '../helpers/equipmentTexts'
+import { equipmentDialogClassName } from './EquipmentForm'
+import { EquipmentTypeForm } from './EquipmentTypeForm'
 
-export const AddSnowboardBootButton = () => {
+export const AddEquipmentButton = ({ type }: { type: EquipmentItemType }) => {
 	const [open, setOpen] = useState(false)
 	const isMobile = useIsMobile()
+	const { addButton, addTitle } = EQUIPMENT_TEXTS[type]
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen} disablePointerDismissal>
 			<DialogTrigger
-				render={<Button size={isMobile ? 'icon' : 'default'} aria-label="Přidat boty" />}
+				render={<Button size={isMobile ? 'icon' : 'default'} aria-label={addButton} />}
 			>
 				<PlusIcon />
-				{!isMobile && 'Přidat boty'}
+				{!isMobile && addButton}
 			</DialogTrigger>
 			<DialogContent className={equipmentDialogClassName}>
 				<DialogHeader>
-					<DialogTitle>Přidat snowboardové boty</DialogTitle>
+					<DialogTitle>{addTitle}</DialogTitle>
 				</DialogHeader>
-				<SnowboardBootForm close={() => setOpen(false)} />
+				<EquipmentTypeForm type={type} close={() => setOpen(false)} />
 			</DialogContent>
 		</Dialog>
 	)

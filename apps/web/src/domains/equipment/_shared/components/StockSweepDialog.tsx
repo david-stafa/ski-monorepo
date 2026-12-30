@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArchiveIcon } from 'lucide-react'
 import { ConfirmDialog } from '~/components/ui/ConfirmDialog'
 import { Panel } from '~/components/ui/Panel'
+import { leadsWithLength } from '~/domains/equipment/_shared/helpers/equipmentIdentity'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import { type Outputs, trpc } from '~/lib/trpc'
 import { useArchiveUnchecked } from '../queries/equipmentQueries'
@@ -45,7 +46,6 @@ export const StockSweepDialog = ({ open, onOpenChange, type }: StockSweepDialogP
 		enabled: open,
 	})
 
-	const leadsWithLength = type === 'SKI' || type === 'SNOWBOARD'
 	const rows = toRows(items)
 
 	return (
@@ -58,7 +58,7 @@ export const StockSweepDialog = ({ open, onOpenChange, type }: StockSweepDialogP
 					: 'Archivovat nezkontrolované?'
 			}
 			// Archiving releases the number, which matters only where it's on the gear
-			description={`Jsou tu i kusy, které filtry v seznamu právě skrývají. Historie rezervací zůstane${leadsWithLength ? '' : ' a čísla se uvolní pro nové kusy'}. Jednotlivé kusy můžete kdykoli znovu aktivovat.`}
+			description={`Jsou tu i kusy, které filtry v seznamu právě skrývají. Historie rezervací zůstane${leadsWithLength(type) ? '' : ' a čísla se uvolní pro nové kusy'}. Jednotlivé kusy můžete kdykoli znovu aktivovat.`}
 			confirmLabel={items.length > 0 ? `Archivovat ${items.length}` : 'Archivovat'}
 			confirmIcon={<ArchiveIcon />}
 			confirmDisabled={items.length === 0}

@@ -1,4 +1,4 @@
-import { type GetReservationsInput, getReservationsInputSchema } from '@ski-blazek/api/schemas'
+import { getReservationsInputSchema } from '@ski-blazek/api/schemas'
 import { z } from 'zod'
 import { getWeekRange } from '~/lib/dateRange'
 
@@ -21,31 +21,3 @@ export const pickUpSearchSchema = getReservationsInputSchema.omit({ statuses: tr
 })
 
 export type PickUpSearch = z.infer<typeof pickUpSearchSchema>
-
-/**
- * The `reservation.list` input for a given search. Fields are listed by hand so
- * a non-query param can't leak into `loaderDeps`, and so the loader and the
- * component build the same query key.
- * @see https://tanstack.com/router/latest/docs/guide/data-loading#using-loaderdeps-to-access-search-params
- */
-export const toListInput = ({
-	page,
-	itemsPerPage,
-	search,
-	from,
-	to,
-	dateMode,
-	kind,
-	orderBy,
-	orderDirection,
-}: PickUpSearch): GetReservationsInput => ({
-	page,
-	itemsPerPage,
-	search,
-	from,
-	to,
-	dateMode,
-	kind,
-	orderBy,
-	orderDirection,
-})

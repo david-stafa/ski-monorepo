@@ -10,14 +10,14 @@ import {
 import { colorOptions } from '../../_shared/helpers/colorOptions'
 import { formatArticleNumber } from '../../_shared/helpers/formatArticleNumber'
 import { adultGenderOptions } from '../../_shared/helpers/genderOptions'
-import type { HelmetFormValues } from '../helmet.types'
+import type { HelmetListItem } from '../helmet.types'
 import { helmetBrandOptions, helmetSizeOptions } from '../helmetOptions'
 import { useCreateHelmet, useUpdateHelmet } from '../helmetQueries'
 
 type FormType = CreateHelmetInput
 type HelmetFormProps = {
 	close: () => void
-	defaultValues?: HelmetFormValues
+	defaultValues?: HelmetListItem
 }
 
 export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
@@ -29,7 +29,7 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 		circumferenceMin: defaultValues?.circumferenceMin ?? null,
 		circumferenceMax: defaultValues?.circumferenceMax ?? null,
 		color: defaultValues?.color ?? '',
-		description: defaultValues?.description ?? '',
+		description: defaultValues?.description ?? null,
 		withIntegratedGoggles: defaultValues?.withIntegratedGoggles ?? false,
 		gender: defaultValues?.gender ?? null,
 	}

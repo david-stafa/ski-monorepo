@@ -39,10 +39,7 @@ export const CompactRow = ({ title, badge, menu, lead, children, className }: Co
 				</div>
 				{badge}
 				{menu && (
-					// a 36px button that reacts to taps on 44px
-					<div className="z-10 -mr-2 -ml-1 [&_button]:relative [&_button]:size-9 [&_button]:after:absolute [&_button]:after:-inset-1">
-						{menu}
-					</div>
+					<div className="z-10 -mr-2 -ml-1 [&_button]:tap-target [&_button]:size-9">{menu}</div>
 				)}
 			</div>
 			{children}

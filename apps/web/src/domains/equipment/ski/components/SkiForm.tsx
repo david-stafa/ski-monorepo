@@ -7,9 +7,9 @@ import {
 	type EquipmentFormMeta,
 	focusField,
 } from '../../_shared/components/EquipmentForm'
+import { GenderField } from '../../_shared/components/GenderField'
 import { boardName } from '../../_shared/helpers/boardName'
-import { adultGenderOptions, kidsGenderOptions } from '../../_shared/helpers/genderOptions'
-import type { SkiFormValues } from '../ski.types'
+import type { SkiListItem } from '../ski.types'
 import { skiBrandOptions, skiLengthOptions } from '../skiOptions'
 import { useCreateSki, useUpdateSki } from '../skiQueries'
 
@@ -19,7 +19,7 @@ type FormType = Omit<CreateSkiInput, 'length'> & { length: number | null }
 
 type SkiFormProps = {
 	close: () => void
-	defaultValues?: SkiFormValues
+	defaultValues?: SkiListItem
 }
 
 export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
@@ -121,21 +121,7 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 				</div>
 			</div>
 
-			<form.Subscribe
-				selector={(state) => state.values.isKids}
-				children={(isKids) => (
-					<form.AppField
-						name="gender"
-						children={(field) => (
-							<field.SegmentedField
-								label="Pohlaví"
-								options={isKids ? kidsGenderOptions : adultGenderOptions}
-								noneLabel="Unisex"
-							/>
-						)}
-					/>
-				)}
-			/>
+			<GenderField form={form} fields={{ gender: 'gender', isKids: 'isKids' }} />
 
 			<FormSection title="Označení">
 				<div className="flex flex-wrap gap-2">

@@ -1,10 +1,12 @@
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { Link } from '@tanstack/react-router'
-import { EquipmentItemBadges } from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
+import { EquipmentPropertyTags } from '~/domains/equipment/_shared/components/badges/EquipmentPropertyTags'
+import { EquipmentSizeTags } from '~/domains/equipment/_shared/components/badges/EquipmentSizeTags'
 import { IdentityTag } from '~/domains/equipment/_shared/components/badges/IdentityTag'
 import { EquipmentItemName } from '~/domains/equipment/_shared/components/EquipmentItemName'
 import { equipmentIdentity } from '~/domains/equipment/_shared/helpers/equipmentIdentity'
 import { EQUIPMENT_TYPE_LABELS } from '~/domains/equipment/_shared/helpers/equipmentLabels'
+import { toEquipmentRow } from '~/domains/equipment/_shared/helpers/toEquipmentRow'
 import type { AvailableItem } from '~/domains/equipment/_shared/types'
 
 type EquipmentItemDetailsProps = {
@@ -31,6 +33,7 @@ export const EquipmentItemDetails = ({
 	struck = false,
 	linked = false,
 }: EquipmentItemDetailsProps) => {
+	const equipment = toEquipmentRow(item)
 	const nameClassName = cn(
 		'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1',
 		muted && 'opacity-60',
@@ -38,7 +41,7 @@ export const EquipmentItemDetails = ({
 	)
 	const name = (
 		<>
-			<IdentityTag>{equipmentIdentity(item)}</IdentityTag>
+			{equipment && <IdentityTag>{equipmentIdentity(equipment)}</IdentityTag>}
 			<EquipmentItemName item={item} />
 		</>
 	)
@@ -60,9 +63,14 @@ export const EquipmentItemDetails = ({
 				)}
 				<div className="ml-auto shrink-0">{aside}</div>
 			</div>
-			<div className={cn('flex flex-wrap items-center gap-2', muted && 'opacity-60')}>
+			<div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', muted && 'opacity-60')}>
 				<span className="text-sm text-muted-foreground">{EQUIPMENT_TYPE_LABELS[item.type]}</span>
-				<EquipmentItemBadges item={item} />
+				{equipment && (
+					<>
+						<EquipmentSizeTags equipment={equipment} />
+						<EquipmentPropertyTags equipment={equipment} />
+					</>
+				)}
 			</div>
 		</div>
 	)

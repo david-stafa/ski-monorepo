@@ -1,35 +1,18 @@
-import {
-	type GetSnowboardBootInput,
-	getSnowboardBootInputSchema,
-	isChecked,
-} from '@ski-blazek/api/schemas'
+import { type GetSnowboardBootInput, getSnowboardBootInputSchema } from '@ski-blazek/api/schemas'
 import { EquipmentItemType } from '@ski-blazek/db/browser'
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableHeadSortable,
-	TableRow,
-} from '@ski-blazek/ui/components/table'
+import { Table, TableBody, TableCell } from '@ski-blazek/ui/components/table'
 import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
-import { cn } from '@ski-blazek/ui/lib/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { CompactList } from '~/components/ui/CompactRow'
-import { ListPanel } from '~/components/ui/ListPanel'
 import type { SortColumn } from '~/components/ui/SortField'
-import { EquipmentPropertyTags } from '~/domains/equipment/_shared/components/badges/EquipmentPropertyTags'
-import { IdentityTag } from '~/domains/equipment/_shared/components/badges/IdentityTag'
+import { SortHead } from '~/components/ui/SortHead'
+import { AddEquipmentButton } from '~/domains/equipment/_shared/components/AddEquipmentButton'
 import { EquipmentCompactRow } from '~/domains/equipment/_shared/components/EquipmentCompactRow'
 import { EquipmentHeader } from '~/domains/equipment/_shared/components/EquipmentHeader'
-import { EquipmentLink } from '~/domains/equipment/_shared/components/EquipmentLink'
-import { StockCheckCheckbox } from '~/domains/equipment/_shared/components/StockCheckCheckbox'
-import {
-	hasEquipmentFilters,
-	NO_EQUIPMENT_FILTERS,
-} from '~/domains/equipment/_shared/helpers/equipmentFilters'
+import { EquipmentListPanel } from '~/domains/equipment/_shared/components/EquipmentListPanel'
+import { EquipmentTableHeader } from '~/domains/equipment/_shared/components/EquipmentTableHeader'
+import { EquipmentTableRow } from '~/domains/equipment/_shared/components/EquipmentTableRow'
 import { equipmentSearchSchema } from '~/domains/equipment/_shared/helpers/equipmentSearchSchema'
 import {
 	SORT_BY_ARTICLE_NUMBER,
@@ -37,9 +20,6 @@ import {
 	SORT_BY_LENGTH,
 	SORT_BY_MODEL,
 } from '~/domains/equipment/_shared/helpers/equipmentSort'
-import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
-import { AddSnowboardBootButton } from '~/domains/equipment/snowboardBoot/components/AddSnowboardBootButton'
-import { SnowboardBootActions } from '~/domains/equipment/snowboardBoot/components/SnowboardBootActions'
 import { useFilters } from '~/hooks/useFilter'
 import { trpc } from '~/lib/trpc'
 
@@ -62,24 +42,11 @@ const SORT_COLUMNS: SortColumn<GetSnowboardBootInput['orderBy']>[] = [
 ]
 
 function RouteComponent() {
+	const isMobile = useIsMobile()
 	const { filters, setFilters } = useFilters(Route.id)
 	const { inventory, ...listInput } = filters
-	const { page, itemsPerPage, orderBy, orderDirection } = listInput
-	const navigate = useNavigate()
-	const isMobile = useIsMobile()
-
 	const isInventory = Boolean(inventory)
-	const isFiltered = hasEquipmentFilters(filters)
 
-	const handleFilterClick = (nextOrderBy: GetSnowboardBootInput['orderBy']) => {
-		setFilters({
-			orderBy: nextOrderBy,
-			orderDirection: nextOrderBy === orderBy && orderDirection === 'asc' ? 'desc' : 'asc',
-			page: 1,
-		})
-	}
-
-	/*  Get Snowboard Boot Query   */
 	const { data } = useSuspenseQuery(trpc.equipment.snowboardBoot.list.queryOptions(listInput))
 
 	return (
@@ -87,148 +54,54 @@ function RouteComponent() {
 			<EquipmentHeader
 				label={isMobile ? 'Snowb. boty' : 'Snowboardové boty'}
 				type={EquipmentItemType.SNOWBOARD_BOOT}
-				addButton={<AddSnowboardBootButton />}
+				addButton={<AddEquipmentButton type={EquipmentItemType.SNOWBOARD_BOOT} />}
 				sortColumns={SORT_COLUMNS}
 				filters={filters}
 				setFilters={setFilters}
 			/>
 
-			{/*  Table  */}
-			<ListPanel
-				page={page}
-				itemsPerPage={itemsPerPage}
+			<EquipmentListPanel
+				type={EquipmentItemType.SNOWBOARD_BOOT}
+				filters={filters}
+				setFilters={setFilters}
 				totalCount={data.totalCount}
-				onItemsPerPageChange={(itemsPerPage) => setFilters({ itemsPerPage, page: 1 })}
-				emptyText={
-					isFiltered
-						? 'Žádné snowboardové boty neodpovídají filtrům.'
-						: 'Žádné snowboardové boty nebyly nalezeny.'
-				}
-				onClearFilters={
-					isFiltered ? () => setFilters({ ...NO_EQUIPMENT_FILTERS, page: 1 }) : undefined
-				}
 			>
 				{isMobile ? (
 					<CompactList>
-						{data.snowboardBoots.map((item) => (
+						{data.snowboardBoots.map((row) => (
 							<EquipmentCompactRow
-								key={item.id}
-								equipmentItemId={item.equipmentItemId}
-								type={EquipmentItemType.SNOWBOARD_BOOT}
-								identity={formatArticleNumber(item.equipmentItem)}
-								brand={item.brand}
-								model={item.model}
-								facts={`${item.length} mp`}
-								tags={
-									<EquipmentPropertyTags
-										gender={item.gender}
-										isKids={item.isKids}
-										isBoa={item.isBoa}
-										fallback={null}
-									/>
-								}
-								actions={<SnowboardBootActions defaultValues={item} />}
+								key={row.id}
+								equipment={{ type: EquipmentItemType.SNOWBOARD_BOOT, row }}
+								facts={`${row.length} mp`}
 								isInventory={isInventory}
-								lastCheckedAt={item.equipmentItem.lastCheckedAt}
 							/>
 						))}
 					</CompactList>
 				) : (
 					<Table>
-						<TableHeader>
-							<TableRow>
-								{isInventory && (
-									<TableHeadSortable
-										sorted={orderBy === 'lastCheckedAt' ? orderDirection : false}
-										onClick={() => handleFilterClick('lastCheckedAt')}
-										className="w-28"
-									>
-										Inventura
-									</TableHeadSortable>
-								)}
-								<TableHead>Akce</TableHead>
-								<TableHeadSortable
-									sorted={orderBy === 'articleNumber' ? orderDirection : false}
-									onClick={() => handleFilterClick('articleNumber')}
-								>
-									Číslo
-								</TableHeadSortable>
-								<TableHeadSortable
-									sorted={orderBy === 'brand' ? orderDirection : false}
-									onClick={() => handleFilterClick('brand')}
-								>
-									Značka
-								</TableHeadSortable>
-								<TableHeadSortable
-									sorted={orderBy === 'model' ? orderDirection : false}
-									onClick={() => handleFilterClick('model')}
-								>
-									Model
-								</TableHeadSortable>
-								<TableHeadSortable
-									sorted={orderBy === 'length' ? orderDirection : false}
-									onClick={() => handleFilterClick('length')}
-								>
-									Délka
-								</TableHeadSortable>
-								<TableHead>Vlastnosti</TableHead>
-							</TableRow>
-						</TableHeader>
+						<EquipmentTableHeader
+							type={EquipmentItemType.SNOWBOARD_BOOT}
+							filters={filters}
+							setFilters={setFilters}
+						>
+							<SortHead column="length" filters={filters} setFilters={setFilters}>
+								Délka
+							</SortHead>
+						</EquipmentTableHeader>
 						<TableBody>
-							{data.snowboardBoots.map((item) => (
-								<TableRow
-									key={item.id}
-									onClick={() =>
-										navigate({
-											to: '/equipment/$equipmentId',
-											params: { equipmentId: item.equipmentItemId },
-										})
-									}
-									className={cn(
-										'cursor-pointer',
-										isInventory &&
-											isChecked(item.equipmentItem.lastCheckedAt) &&
-											'bg-success/10 hover:bg-success/15'
-									)}
+							{data.snowboardBoots.map((row) => (
+								<EquipmentTableRow
+									key={row.id}
+									equipment={{ type: EquipmentItemType.SNOWBOARD_BOOT, row }}
+									isInventory={isInventory}
 								>
-									{isInventory && (
-										// its own control, not a click on the row
-										<TableCell onClick={(event) => event.stopPropagation()}>
-											<StockCheckCheckbox
-												equipmentItemId={item.equipmentItemId}
-												lastCheckedAt={item.equipmentItem.lastCheckedAt}
-												type={EquipmentItemType.SNOWBOARD_BOOT}
-											/>
-										</TableCell>
-									)}
-									<TableCell
-										className="flex items-center gap-2"
-										// its menu and dialogs, not a click on the row
-										onClick={(event) => event.stopPropagation()}
-									>
-										<SnowboardBootActions defaultValues={item} />
-									</TableCell>
-									<TableCell>
-										<EquipmentLink equipmentItemId={item.equipmentItemId}>
-											<IdentityTag>{formatArticleNumber(item.equipmentItem)}</IdentityTag>
-										</EquipmentLink>
-									</TableCell>
-									<TableCell>{item.brand}</TableCell>
-									<TableCell>{item.model ? item.model : '—'}</TableCell>
-									<TableCell>{item.length}</TableCell>
-									<TableCell>
-										<EquipmentPropertyTags
-											gender={item.gender}
-											isKids={item.isKids}
-											isBoa={item.isBoa}
-										/>
-									</TableCell>
-								</TableRow>
+									<TableCell>{row.length}</TableCell>
+								</EquipmentTableRow>
 							))}
 						</TableBody>
 					</Table>
 				)}
-			</ListPanel>
+			</EquipmentListPanel>
 		</div>
 	)
 }

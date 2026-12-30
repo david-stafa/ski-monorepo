@@ -72,7 +72,7 @@ Every row has one status spot. It shows **the row's flags if it has any, otherwi
 
 | Surface                                   | Level       | Status spot                                                                                                                               |
 | ----------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| List row (all four pages)                 | reservation | the status column, 3rd after the actions and the name; flags stacked, otherwise the status badge                                          |
+| List row (all four pages)                 | reservation | the status column, 2nd after the name; flags stacked, otherwise the status badge                                                          |
 | Phone list row (all four pages)           | reservation | on the right of the name: its one flag, otherwise the status badge. With more than one flag they go on a line of their own under the name |
 | Detail page header                        | reservation | not a status spot: all flags beside the name, the status in the stepper below                                                             |
 | Detail person card                        | person      | only when moved by hand (no active gear, accessories only): flags, otherwise the person's status. With gear the item rows carry it        |
