@@ -157,6 +157,7 @@ function RouteComponent() {
 									<TableRow
 										key={item.id}
 										// Past reservations stay listed but step back behind the coming ones.
+										// As tall as the rows of the lists, which get their height from RowMenuCell.
 										className={cn(
 											'h-14 cursor-pointer',
 											item.endDate < today && 'text-muted-foreground'

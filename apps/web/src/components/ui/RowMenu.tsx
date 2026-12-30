@@ -16,8 +16,9 @@ export const RowMenuHead = () => (
 	</TableHead>
 )
 
-/** The last cell of a row, with its "⋯" menu. Its height keeps the rows of
- * every list equally tall, whatever badges or tags they hold. */
+/** The last cell of a row, with its "⋯" menu. Its height is the least a
+ * row gets, so rows with and without a badge or tag match. Stacked flags still
+ * make a row taller. */
 export const RowMenuCell = ({ children }: { children: ReactNode }) => (
 	<TableCell
 		// inherits the row's colour, such as the one on hover, and passes it to `after`
