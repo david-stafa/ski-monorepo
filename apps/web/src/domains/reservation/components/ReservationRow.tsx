@@ -2,7 +2,7 @@ import { Badge } from '@ski-blazek/ui/components/badge'
 import { TableCell, TableRow } from '@ski-blazek/ui/components/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ski-blazek/ui/components/tooltip'
 import { cn } from '@ski-blazek/ui/lib/utils'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import { formatDate } from '~/lib/format'
 import type { ReservationListItem } from '../reservation.types'
@@ -20,6 +20,8 @@ type ReservationRowProps = {
 	showCreatedAt?: boolean
 }
 
+const nameClass = 'inline-block max-w-56 cursor-pointer truncate align-middle font-medium'
+
 export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: ReservationRowProps) => {
 	const navigate = useNavigate()
 	const openDetail = () =>
@@ -36,8 +38,20 @@ export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: Reservati
 				<Tooltip>
 					<TooltipTrigger
 						delay={500}
-						className="inline-block max-w-56 truncate align-middle font-medium"
-						render={<span />}
+						className={nameClass}
+						render={
+							onOpen ? (
+								// no handler of its own: its click reaches the row, which opens the drawer
+								<button type="button" />
+							) : (
+								<Link
+									to="/reservation/$reservationId"
+									params={{ reservationId: reservation.id }}
+									// or the row would open it a second time
+									onClick={(event) => event.stopPropagation()}
+								/>
+							)
+						}
 					>
 						{reservation.name}
 					</TooltipTrigger>

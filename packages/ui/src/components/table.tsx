@@ -86,7 +86,9 @@ function TableCaption({ className, ...props }: React.ComponentProps<'caption'>) 
 	)
 }
 
-type TableHeadSortableProps = React.ComponentProps<'th'> & {
+type TableHeadSortableProps = Omit<React.ComponentProps<'th'>, 'onClick'> & {
+	/** Called when the title is clicked or pressed with the keyboard. */
+	onClick?: () => void
 	/** Pass the column's sort direction when active, or `false` when inactive. */
 	sorted?: 'asc' | 'desc' | false
 }
@@ -95,18 +97,24 @@ function TableHeadSortable({
 	className,
 	children,
 	sorted = false,
+	onClick,
 	...props
 }: TableHeadSortableProps) {
 	return (
 		<th
 			data-slot="table-head"
+			aria-sort={sorted ? (sorted === 'asc' ? 'ascending' : 'descending') : undefined}
 			className={cn(
-				'h-12 cursor-pointer px-3 text-left align-middle font-medium whitespace-nowrap text-foreground select-none [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+				'h-12 p-0 text-left align-middle font-medium whitespace-nowrap text-foreground select-none',
 				className
 			)}
 			{...props}
 		>
-			<div className="flex items-center">
+			<button
+				type="button"
+				onClick={onClick}
+				className="flex h-12 w-full cursor-pointer items-center rounded-lg px-3 -outline-offset-4"
+			>
 				{children}
 				<ArrowUpDownIcon
 					className={cn(
@@ -115,7 +123,7 @@ function TableHeadSortable({
 						!sorted && 'text-muted-foreground'
 					)}
 				/>
-			</div>
+			</button>
 		</th>
 	)
 }
