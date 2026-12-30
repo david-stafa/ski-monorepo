@@ -1,6 +1,6 @@
 import type { EquipmentItemType } from '@ski-blazek/db/browser'
 import { Button } from '@ski-blazek/ui/components/button'
-import { TrashIcon } from 'lucide-react'
+import { BanIcon, TrashIcon } from 'lucide-react'
 import { useState } from 'react'
 import { EditedField, EditedToggle } from '~/components/form/EditedField'
 import { withForm } from '~/components/form/SharedFormFields'
@@ -24,8 +24,12 @@ export const PersonFormCard = withForm({
 	props: {
 		index: 0,
 		onRemove: () => {},
-		// false once they hold gear that has been picked up (see getPersonEditLocks)
+		// false once they hold gear that has been picked up (see getPersonEditLocks),
+		// and for the only person left
 		canRemove: true,
+		// true for the only person left, while the reservation can still be cancelled
+		canCancelReservation: false,
+		onCancelReservation: () => {},
 		// already stored on the reservation, so removing them cancels them on save
 		isSaved: false,
 		// slots whose gear has been picked up or returned: shown, but not changeable
@@ -43,6 +47,8 @@ export const PersonFormCard = withForm({
 		index,
 		onRemove,
 		canRemove,
+		canCancelReservation,
+		onCancelReservation,
 		isSaved,
 		lockedSlots,
 		excludeReservationId,
@@ -94,7 +100,7 @@ export const PersonFormCard = withForm({
 								)}
 							/>
 							<EditBadge count={editCount} isNew={isNew} />
-							{index > 0 && canRemove && (
+							{canRemove && (
 								<Button
 									type="button"
 									variant="ghost"
@@ -105,6 +111,18 @@ export const PersonFormCard = withForm({
 									<TrashIcon />
 									<span className="hidden sm:inline">Odebrat</span>
 									<span className="sr-only sm:hidden">Odebrat osobu</span>
+								</Button>
+							)}
+							{canCancelReservation && (
+								<Button
+									type="button"
+									variant="ghost"
+									size="sm"
+									className="ml-auto text-muted-foreground hover:text-destructive"
+									onClick={onCancelReservation}
+								>
+									<BanIcon />
+									<span className="sr-only sm:not-sr-only">Zrušit rezervaci</span>
 								</Button>
 							)}
 							<RemovePersonDialog

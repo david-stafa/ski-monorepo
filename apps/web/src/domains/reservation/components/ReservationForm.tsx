@@ -1,4 +1,5 @@
 import {
+	canCancel,
 	createEmptyEquipment,
 	type ReservationDetail,
 	reservationInputSchema,
@@ -35,6 +36,7 @@ import {
 } from '../helpers/initialValues'
 import { useCreateReservation, useUpdateReservation } from '../reservationQueries'
 import { useGearLabel } from '../useGearLabel'
+import { CancelReservationDialog } from './CancelReservationDialog'
 import { EditBadge } from './EditBadge'
 import { FormSection } from './FormSection'
 import { PersonFormCard } from './PersonFormCard'
@@ -65,8 +67,10 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 		defaultValues.people.map((person) => person.id ?? crypto.randomUUID())
 	)
 
+	// also true once the reservation is cancelled: nothing is left to save.
 	// a ref, because leaving right after the save happens before a re-render
 	const isSaved = useRef(false)
+	const [cancelOpen, setCancelOpen] = useState(false)
 
 	const form = useAppForm({
 		defaultValues,
@@ -196,6 +200,26 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 		return form.state.isSubmitSuccessful
 	}
 
+	// what is saved, not what is in the form: cancelling also covers people
+	// removed here but not saved yet
+	const savedItemStatuses =
+		reservation?.people.flatMap((person) => Object.values(person.slotStatuses)) ?? []
+	const cancellable =
+		reservation !== undefined &&
+		canCancel(reservation.status, [
+			...reservation.people.map((person) => person.status),
+			...savedItemStatuses,
+		])
+
+	const openDetailAfterCancel = () => {
+		if (!reservation) return
+		isSaved.current = true
+		navigate({
+			to: '/reservation/$reservationId',
+			params: { reservationId: reservation.id },
+		})
+	}
+
 	const getSubmitLabel = () => {
 		if (!edits) return 'Vytvořit rezervaci'
 		if (edits.total === 0) return 'Žádné změny'
@@ -217,6 +241,25 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 				isSaving={isSaving}
 				onSave={saveBeforeLeaving}
 			/>
+			{reservation && (
+				<CancelReservationDialog
+					open={cancelOpen}
+					onOpenChange={setCancelOpen}
+					reservation={{
+						...reservation,
+						_count: {
+							people: reservation.people.length,
+							reservationItems: savedItemStatuses.length,
+						},
+					}}
+					note={
+						hasEdits
+							? 'Rezervace se zruší hned, ne až po uložení. Neuložené změny se zahodí.'
+							: 'Rezervace se zruší hned, ne až po uložení.'
+					}
+					onSuccess={openDetailAfterCancel}
+				/>
+			)}
 			<TypographyH1>{isEdit ? 'Upravit rezervaci' : 'Vytvořit rezervaci'}</TypographyH1>
 
 			<form
@@ -339,6 +382,8 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 							peopleField.removeValue(index)
 						}
 
+						const isOnlyPerson = peopleField.state.value.length === 1
+
 						return (
 							<div className="flex flex-col gap-4">
 								{peopleField.state.value.map((person, i) => {
@@ -350,7 +395,9 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 											form={form}
 											index={i}
 											onRemove={() => removePerson(i)}
-											canRemove={canRemove}
+											canRemove={canRemove && !isOnlyPerson}
+											canCancelReservation={isOnlyPerson && cancellable}
+											onCancelReservation={() => setCancelOpen(true)}
 											isSaved={saved !== undefined}
 											lockedSlots={lockedSlots}
 											excludeReservationId={reservation?.id}
