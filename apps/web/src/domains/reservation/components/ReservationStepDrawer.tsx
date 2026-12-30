@@ -29,11 +29,11 @@ import {
 	XIcon,
 } from 'lucide-react'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
-import { formatWeekdayRange } from '~/lib/format'
+import { formatWeekdayRange, itemsWord } from '~/lib/format'
 import { trpc } from '~/lib/trpc'
 import { NEXT_STEP_ACTION_LABELS, RESERVATION_STATUS_META } from '../helpers/reservationStatus'
 import type { SheetStep } from '../helpers/sheetSteps'
-import { getPersonUnits, itemsWord, statusRank } from '../helpers/stepUnits'
+import { getPersonUnits, statusRank } from '../helpers/stepUnits'
 import { useBulkStep } from '../reservationQueries'
 import { Note } from './Note'
 import { StepPersonBlock } from './StepPersonBlock'
@@ -96,8 +96,9 @@ const DrawerBody = ({ reservationId, step }: { reservationId: string; step: Shee
 	return (
 		<>
 			<SheetHeader className="border-b py-4 md:py-6">
-				<div className="flex items-center gap-2">
-					<SheetTitle className="text-lg">{reservation.name}</SheetTitle>
+				{/* on a phone each button is 36px and reacts to taps on 44px */}
+				<div className="flex items-center gap-2 max-md:[&_button]:relative max-md:[&_button]:size-9 max-md:[&_button]:after:absolute max-md:[&_button]:after:-inset-1">
+					<SheetTitle className="min-w-0">{reservation.name}</SheetTitle>
 					<DropdownMenu>
 						<DropdownMenuTrigger
 							render={
@@ -134,12 +135,12 @@ const DrawerBody = ({ reservationId, step }: { reservationId: string; step: Shee
 						<XIcon />
 					</SheetClose>
 				</div>
-				<SheetDescription className="flex flex-row gap-4 text-sm">
-					<span className="flex items-center gap-1">
+				<SheetDescription className="flex flex-row flex-wrap gap-x-4 gap-y-1 text-sm">
+					<span className="flex items-center gap-1 whitespace-nowrap">
 						<PhoneIcon size={14} />
 						<PhoneNumber phone={reservation.phoneNumber} />
 					</span>
-					<span className="flex items-center gap-1">
+					<span className="flex items-center gap-1 whitespace-nowrap">
 						<CalendarIcon size={14} />
 						{formatWeekdayRange(reservation.startDate, reservation.endDate)}
 					</span>

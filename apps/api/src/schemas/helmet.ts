@@ -1,6 +1,7 @@
 import { Gender, type Helmet, HelmetSize } from '@ski-blazek/db/browser'
 import { z } from 'zod'
 import { archivedFilterSchema } from './equipmentItem'
+import { genderFilterSchema, propertyFilterSchema } from './equipmentProperty'
 import { paginationSchema } from './pagination'
 import { stockCheckFilterSchema } from './stockCheck'
 
@@ -107,12 +108,12 @@ export const getHelmetInputSchema = paginationSchema
 				'size',
 				'circumferenceMin',
 				'color',
-				'withIntegratedGoggles',
-				'gender',
 				'lastCheckedAt',
 			])
 			.default('articleNumber'),
 		orderDirection: z.enum(['asc', 'desc']).default('asc'),
+		genderFilter: genderFilterSchema,
+		gogglesFilter: propertyFilterSchema,
 	})
 	.extend(stockCheckFilterSchema.shape)
 	.extend(archivedFilterSchema.shape)

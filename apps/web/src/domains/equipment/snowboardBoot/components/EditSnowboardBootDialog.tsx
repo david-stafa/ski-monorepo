@@ -18,7 +18,7 @@ export const EditSnowboardBootDialog = ({
 		<Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
 			<DialogContent className={equipmentDialogClassName}>
 				<DialogHeader>
-					<DialogTitle>Upravit snowboardovou botu</DialogTitle>
+					<DialogTitle>Upravit snowboardové boty</DialogTitle>
 				</DialogHeader>
 				<SnowboardBootForm close={() => onOpenChange(false)} defaultValues={defaultValues} />
 			</DialogContent>

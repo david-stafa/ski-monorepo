@@ -1,19 +1,26 @@
 import type { EquipmentItemType } from '@ski-blazek/db/browser'
-import { Button } from '@ski-blazek/ui/components/button'
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from '@ski-blazek/ui/components/dialog'
 import { useQuery } from '@tanstack/react-query'
-import { ArchiveIcon, TriangleAlertIcon } from 'lucide-react'
+import { ArchiveIcon } from 'lucide-react'
+import { ConfirmDialog } from '~/components/ui/ConfirmDialog'
+import { Panel } from '~/components/ui/Panel'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
-import { trpc } from '~/lib/trpc'
+import { type Outputs, trpc } from '~/lib/trpc'
 import { useArchiveUnchecked } from '../queries/equipmentQueries'
+import { IdentityTag } from './badges/IdentityTag'
+
+type SweepItem = Outputs['equipment']['equipmentItem']['previewStockSweep'][number]
+
+/** The sweep's rows as staff look the gear up: skis and snowboards by length,
+ * shortest first like in their list, the rest by number. */
+const toRows = (items: SweepItem[]) =>
+	items
+		// boots and helmets have no length here, so they stay in the API's order
+		.toSorted((a, b) => (a.length ?? 0) - (b.length ?? 0))
+		.map((item) => ({
+			id: item.id,
+			identity: item.length === null ? formatArticleNumber(item) : `${item.length} cm`,
+			name: item.label,
+		}))
 
 type StockSweepDialogProps = {
 	open: boolean
@@ -38,51 +45,44 @@ export const StockSweepDialog = ({ open, onOpenChange, type }: StockSweepDialogP
 		enabled: open,
 	})
 
-	const handleArchive = () => {
-		archiveUnchecked.mutate({ type })
-		onOpenChange(false)
-	}
+	const leadsWithLength = type === 'SKI' || type === 'SNOWBOARD'
+	const rows = toRows(items)
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent>
-				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2">
-						<TriangleAlertIcon className="size-5 text-warning" />
-						Archivovat nezkontrolované ({items.length})
-					</DialogTitle>
-					<DialogDescription>
-						Tyto kusy nebyly v letošní inventuře zkontrolovány. Archivací zůstanou zachovány
-						historické rezervace a jejich čísla se uvolní pro nové vybavení. Jednotlivé kusy můžete
-						kdykoli znovu aktivovat.
-					</DialogDescription>
-				</DialogHeader>
-
-				{isPending ? (
-					<p className="text-sm text-muted-foreground">Načítání…</p>
-				) : items.length === 0 ? (
-					<p className="text-sm">Všechny kusy jsou zkontrolované — není co archivovat.</p>
-				) : (
-					<ul className="max-h-72 divide-y overflow-y-auto rounded-md border text-sm">
-						{items.map((item) => (
-							<li key={item.id} className="flex items-center gap-3 px-3 py-1.5">
-								<span className="w-16 shrink-0 text-muted-foreground tabular-nums">
-									{formatArticleNumber(item)}
+		<ConfirmDialog
+			open={open}
+			onOpenChange={onOpenChange}
+			title={
+				items.length > 0
+					? `Archivovat ${items.length} nezkontrolovaných?`
+					: 'Archivovat nezkontrolované?'
+			}
+			// Archiving releases the number, which matters only where it's on the gear
+			description={`Jsou tu i kusy, které filtry v seznamu právě skrývají. Historie rezervací zůstane${leadsWithLength ? '' : ' a čísla se uvolní pro nové kusy'}. Jednotlivé kusy můžete kdykoli znovu aktivovat.`}
+			confirmLabel={items.length > 0 ? `Archivovat ${items.length}` : 'Archivovat'}
+			confirmIcon={<ArchiveIcon />}
+			confirmDisabled={items.length === 0}
+			onConfirm={() => archiveUnchecked.mutate({ type })}
+		>
+			{isPending ? (
+				<p className="text-muted-foreground">Načítání…</p>
+			) : rows.length === 0 ? (
+				<p>Všechny kusy jsou zkontrolované, není co archivovat.</p>
+			) : (
+				<Panel className="bg-transparent">
+					{/* The browser focuses a scrolling list; the panel would cut an outer outline */}
+					<ul className="max-h-[min(18rem,40dvh)] divide-y overflow-y-auto rounded-xl outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2">
+						{rows.map((row) => (
+							<li key={row.id} className="flex items-center gap-3 px-3.5 py-2">
+								<span className="w-18 shrink-0 tabular-nums">
+									<IdentityTag>{row.identity}</IdentityTag>
 								</span>
-								<span>{item.label}</span>
+								<span className="min-w-0 wrap-break-word">{row.name}</span>
 							</li>
 						))}
 					</ul>
-				)}
-
-				<DialogFooter>
-					<DialogClose render={<Button variant="outline" />}>Zpět</DialogClose>
-					<Button variant="warning" disabled={items.length === 0} onClick={handleArchive}>
-						<ArchiveIcon className="size-4" />
-						Archivovat {items.length}
-					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+				</Panel>
+			)}
+		</ConfirmDialog>
 	)
 }

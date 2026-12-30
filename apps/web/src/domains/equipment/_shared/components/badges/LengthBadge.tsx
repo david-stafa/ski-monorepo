@@ -1,4 +1,4 @@
-import { Badge } from '@ski-blazek/ui/components/badge'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 
 /**
  * The one measurement that decides whether a piece of gear fits. Skis and
@@ -7,7 +7,7 @@ import { Badge } from '@ski-blazek/ui/components/badge'
  * rather than assumed.
  */
 export const LengthBadge = ({ length, unit = 'cm' }: { length: number; unit?: 'cm' | 'mp' }) => (
-	<Badge variant="secondary" className="tabular-nums">
+	<PropertyTag>
 		{length} {unit}
-	</Badge>
+	</PropertyTag>
 )

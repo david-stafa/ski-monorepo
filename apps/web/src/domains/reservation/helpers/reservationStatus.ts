@@ -31,7 +31,7 @@ export const RESERVATION_STATUS_META: Record<
 	},
 	[ReservationStatus.CANCELLED]: {
 		label: 'Zrušeno',
-		variant: 'destructive',
+		variant: 'struck',
 	},
 }
 

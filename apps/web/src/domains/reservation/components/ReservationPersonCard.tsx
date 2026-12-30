@@ -11,6 +11,8 @@ import {
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { ArrowRightIcon, BanIcon, EllipsisVerticalIcon, Undo2Icon } from 'lucide-react'
 import { useState } from 'react'
+import { Panel } from '~/components/ui/Panel'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 import { EquipmentItemDetails } from '~/domains/equipment/_shared/components/EquipmentItemDetails'
 import { getPersonAccessories } from '../helpers/getPersonAccessories'
 import { LEVEL_LABELS } from '../helpers/levelMeta'
@@ -51,16 +53,11 @@ export const ReservationPersonCard = ({ person }: { person: ReservationPerson })
 	)
 
 	return (
-		<div
-			className={cn(
-				'overflow-clip rounded-2xl border bg-background',
-				person.status === 'CANCELLED' && 'opacity-60'
-			)}
-		>
+		<Panel className={cn(person.status === 'CANCELLED' && 'opacity-60')}>
 			<div className="flex min-h-12 flex-wrap items-center gap-2 bg-muted/40 px-3 py-4">
 				<GenderIcon gender={person.gender} />
 				<div className="flex flex-col gap-0.5">
-					<span className="text-lg font-medium">{person.name}</span>
+					<span className="text-base font-semibold">{person.name}</span>
 					<span className="text-sm text-muted-foreground">
 						{person.age} let · {person.height} cm · {person.weight} kg
 						{person.level && ` · ${LEVEL_LABELS[person.level]}`}
@@ -104,16 +101,11 @@ export const ReservationPersonCard = ({ person }: { person: ReservationPerson })
 			{/* no status or menu of their own: they go out and come back with the person */}
 			{accessories.length > 0 && (
 				<div className="flex flex-col gap-2 border-t px-4 py-3">
-					<p className="flex items-baseline gap-2 text-xs font-semibold tracking-wide text-muted-foreground">
-						DOPLŇKY
-					</p>
-					<ul className="flex flex-wrap gap-2">
+					<p className="text-xs font-semibold text-muted-foreground">Doplňky</p>
+					<ul className="flex flex-wrap gap-1">
 						{accessories.map((accessory) => (
-							<li
-								key={accessory}
-								className="flex items-center gap-1.5 rounded-md border bg-muted px-2.5 py-1.5 text-[13px] leading-none font-medium"
-							>
-								{accessory}
+							<li key={accessory} className="flex">
+								<PropertyTag>{accessory}</PropertyTag>
 							</li>
 						))}
 					</ul>
@@ -121,7 +113,7 @@ export const ReservationPersonCard = ({ person }: { person: ReservationPerson })
 			)}
 
 			<CancelPersonDialog open={cancelOpen} onOpenChange={setCancelOpen} person={person} />
-		</div>
+		</Panel>
 	)
 }
 

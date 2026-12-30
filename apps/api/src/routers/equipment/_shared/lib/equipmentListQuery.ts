@@ -1,13 +1,15 @@
 import type { Prisma } from '@ski-blazek/db/browser'
 import type { ArchivedFilter } from '../../../../schemas/equipmentItem'
+import type { GenderFilter, PropertyFilter } from '../../../../schemas/equipmentProperty'
 import { seasonStart } from '../../../../schemas/season'
 import type { CheckedFilter } from '../../../../schemas/stockCheck'
 
 /**
  * Search and sort helpers shared by the equipment lists. Article numbers live
- * on `EquipmentItem`, so every list reaches them through the same relation
- * filter — keeping the parsing here is what stops the five list methods from
- * disagreeing about what `26.86` means.
+ * on `EquipmentItem`, so the boot and helmet lists reach them through the same
+ * relation filter — keeping the parsing here is what stops them from disagreeing
+ * about what `26.86` means. Skis and snowboards go by length and don't show the
+ * number, so their search leaves it out.
  */
 
 type SortOrder = 'asc' | 'desc'
@@ -116,4 +118,20 @@ export const archivedWhere = (filter: ArchivedFilter): Prisma.EquipmentItemWhere
 	if (filter === 'archived') return { retiredAt: { not: null } }
 
 	return {}
+}
+
+/**
+ * Values for the property columns, which sit on each type's own table. To
+ * Prisma `undefined` means "don't filter", while `null` matches unisex.
+ */
+export const genderWhere = (filter: GenderFilter) => {
+	if (filter === 'all') return undefined
+
+	return filter === 'UNISEX' ? null : filter
+}
+
+export const propertyWhere = (filter: PropertyFilter) => {
+	if (filter === 'all') return undefined
+
+	return filter === 'only'
 }

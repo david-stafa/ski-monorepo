@@ -1,15 +1,7 @@
-import { Button } from '@ski-blazek/ui/components/button'
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from '@ski-blazek/ui/components/dialog'
-import { BanIcon, TriangleAlertIcon } from 'lucide-react'
-import { formatDate } from '~/lib/format'
+import { BanIcon } from 'lucide-react'
+import { ConfirmDialog } from '~/components/ui/ConfirmDialog'
+import { Panel } from '~/components/ui/Panel'
+import { formatWeekdayRange } from '~/lib/format'
 import type { ReservationListItem } from '../reservation.types'
 import { useCancelReservation } from '../reservationQueries'
 
@@ -32,41 +24,24 @@ export const CancelReservationDialog = ({
 }: CancelReservationDialogProps) => {
 	const cancelReservation = useCancelReservation()
 
-	const handleCancel = () => {
-		cancelReservation.mutate({ id: reservation.id }, { onSuccess })
-		onOpenChange(false)
-	}
-
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent>
-				<DialogHeader>
-					<DialogTitle className="flex items-center gap-2">
-						<TriangleAlertIcon className="size-5 text-destructive" />
-						Opravdu chcete zrušit tuto rezervaci?
-					</DialogTitle>
-					<DialogDescription>
-						Zrušením se uvolní veškeré rezervované vybavení. Tato akce je nevratná.
-						{note && ` ${note}`}
-					</DialogDescription>
-				</DialogHeader>
-
-				<div className="text-sm">
-					<p className="font-medium">{reservation.name}</p>
-					<p className="text-muted-foreground">
-						{formatDate(reservation.startDate)} – {formatDate(reservation.endDate)} ·{' '}
-						{reservation._count.people} osob · {reservation._count.reservationItems} kusů vybavení
-					</p>
-				</div>
-
-				<DialogFooter>
-					<DialogClose render={<Button variant="outline" />}>Zpět</DialogClose>
-					<Button variant="destructive" onClick={handleCancel}>
-						<BanIcon className="size-4" />
-						Zrušit rezervaci
-					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+		<ConfirmDialog
+			open={open}
+			onOpenChange={onOpenChange}
+			title="Zrušit tuto rezervaci?"
+			description={`Vybavení se uvolní pro ostatní. Nejde to vzít zpět.${note ? ` ${note}` : ''}`}
+			confirmLabel="Zrušit rezervaci"
+			confirmIcon={<BanIcon />}
+			destructive
+			onConfirm={() => cancelReservation.mutate({ id: reservation.id }, { onSuccess })}
+		>
+			<Panel className="bg-transparent px-3.5 py-3">
+				<p className="font-medium wrap-break-word">{reservation.name}</p>
+				<p className="text-muted-foreground">
+					{formatWeekdayRange(reservation.startDate, reservation.endDate)} · Osob:{' '}
+					{reservation._count.people} · Vybavení: {reservation._count.reservationItems}
+				</p>
+			</Panel>
+		</ConfirmDialog>
 	)
 }

@@ -1,49 +1,15 @@
-import { Button } from '@ski-blazek/ui/components/button'
-import { ModeToggle } from '@ski-blazek/ui/components/mode-toggle'
-import { TypographyH1 } from '@ski-blazek/ui/components/typography'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { LogOut } from 'lucide-react'
-import { useState } from 'react'
+import { createFileRoute } from '@tanstack/react-router'
+import { PageHeader } from '~/components/ui/PageHeader'
 import { FittingWeekCard } from '~/domains/fitting/components/FittingWeekCard'
-import { authClient } from '~/lib/auth'
 
 export const Route = createFileRoute('/_authenticated/dashboard')({
 	component: Dashboard,
 })
 
 function Dashboard() {
-	const navigate = useNavigate()
-	const [isLoading, setIsLoading] = useState(false)
-
-	const handleSignOut = async () => {
-		await authClient.signOut({
-			fetchOptions: {
-				onRequest: () => setIsLoading(true),
-				onSuccess: () => {
-					setIsLoading(false)
-					navigate({ to: '/' })
-				},
-				onError: (ctx) => {
-					setIsLoading(false)
-					console.error(ctx.error.message)
-				},
-			},
-		})
-	}
-
 	return (
-		<div>
-			<div className="flex justify-between">
-				<TypographyH1 className="mb-4">Týdenní přehled</TypographyH1>
-				<div className="mb-4 hidden items-center justify-end gap-1 md:flex">
-					<ModeToggle />
-					<Button onClick={handleSignOut} variant="secondary" disabled={isLoading}>
-						<LogOut className="size-4" />
-						{isLoading ? 'Odhlašuji se…' : 'Odhlásit se'}
-					</Button>
-				</div>
-			</div>
-
+		<div className="flex flex-col gap-4">
+			<PageHeader title="Týdenní přehled" />
 			<FittingWeekCard />
 		</div>
 	)

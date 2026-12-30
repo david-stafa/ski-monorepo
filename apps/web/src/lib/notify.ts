@@ -1,7 +1,9 @@
 import { toast } from '@ski-blazek/ui/components/toast'
 
-export const notifyError = (message: string, description: string) =>
-	toast.add({ title: message, description, type: 'error' })
+/** What failed, then why (usually the API's message). */
+export const notifyError = (title: string, reason: string) =>
+	toast.add({ title, description: reason, type: 'error' })
 
-export const notifySuccess = (message: string, description: string) =>
-	toast.add({ title: message, description, type: 'success' })
+/** Leave the description out when it would only repeat the title. */
+export const notifySuccess = (title: string, description?: string) =>
+	toast.add({ title, description, type: 'success' })

@@ -3,10 +3,10 @@ import type { Prisma } from '@ski-blazek/db/browser'
 import type { GetSkiInput } from '../../../../schemas/ski'
 import {
 	archivedWhere,
-	articleNumberOrderBy,
-	articleNumberSearchFilter,
 	checkedWhere,
+	genderWhere,
 	lastCheckedOrderBy,
+	propertyWhere,
 	wholeNumberSearch,
 } from '../../_shared/lib/equipmentListQuery'
 
@@ -18,6 +18,10 @@ export const listSkis = async ({
 	search,
 	checkedFilter,
 	archivedFilter,
+	genderFilter,
+	oldFilter,
+	vipFilter,
+	kidsFilter,
 }: GetSkiInput) => {
 	const searchWhere: Prisma.SkiWhereInput = search
 		? {
@@ -25,23 +29,24 @@ export const listSkis = async ({
 					{ brand: { contains: search, mode: 'insensitive' } },
 					{ model: { contains: search, mode: 'insensitive' } },
 					{ length: { equals: wholeNumberSearch(search) } },
-					...articleNumberSearchFilter(search),
 				],
 			}
 		: {}
 
-	/*  Inventura filter, AND-ed on top of the search.  */
+	/*  The filters, AND-ed on top of the search.  */
 	const where: Prisma.SkiWhereInput = {
 		...searchWhere,
+		gender: genderWhere(genderFilter),
+		isOld: propertyWhere(oldFilter),
+		isVIP: propertyWhere(vipFilter),
+		isKids: propertyWhere(kidsFilter),
 		equipmentItem: { ...checkedWhere(checkedFilter), ...archivedWhere(archivedFilter) },
 	}
 
 	const orderByClause: Prisma.SkiOrderByWithRelationInput[] = [
-		...(orderBy === 'articleNumber'
-			? articleNumberOrderBy(orderDirection)
-			: orderBy === 'lastCheckedAt'
-				? lastCheckedOrderBy(orderDirection)
-				: [{ [orderBy]: orderDirection }, { brand: 'asc' as const }]),
+		...(orderBy === 'lastCheckedAt'
+			? lastCheckedOrderBy(orderDirection)
+			: [{ [orderBy]: orderDirection }, { brand: 'asc' as const }]),
 		/*  Last key, always unique: without it Postgres is free to reorder rows that
 		    tie on the sort column, so writing to one (ticking it off during an
 		    inventura) makes it jump within its group — and across pages.  */

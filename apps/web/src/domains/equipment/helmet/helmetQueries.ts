@@ -21,7 +21,7 @@ export const useCreateHelmet = () =>
 					`Přiděleno číslo ${formatArticleNumber(created.equipmentItem)}.`
 				)
 			},
-			onError: (error) => notifyError(error.message, 'Nepodařilo se vytvořit helmu.'),
+			onError: (error) => notifyError('Helmu se nepodařilo vytvořit', error.message),
 		})
 	)
 
@@ -34,8 +34,8 @@ export const useUpdateHelmet = () =>
 				queryClient.invalidateQueries({
 					queryKey: trpc.equipment.equipmentItem.findReservations.pathKey(),
 				})
-				notifySuccess('Helma upravena', 'Helma byla úspěšně upravena.')
+				notifySuccess('Helma upravena')
 			},
-			onError: (error) => notifyError(error.message, 'Nepodařilo se upravit helmu.'),
+			onError: (error) => notifyError('Helmu se nepodařilo upravit', error.message),
 		})
 	)

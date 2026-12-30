@@ -46,7 +46,7 @@ export const StepItemRow = ({ item, step }: StepItemRowProps) => {
 					item={item.equipmentItem}
 					muted
 					aside={
-						<span className="flex items-center gap-2">
+						<span className="flex flex-wrap items-center justify-end gap-2">
 							<FlagsOrStatus
 								flags={item}
 								direction="row"
@@ -60,6 +60,8 @@ export const StepItemRow = ({ item, step }: StepItemRowProps) => {
 								<Button
 									variant="outline"
 									size="sm"
+									// 36px on a phone, and the invisible `after` reacts to taps on 44px
+									className="max-md:relative max-md:h-9 max-md:after:absolute max-md:after:-inset-1"
 									disabled={advance.isPending}
 									onClick={() => advance.mutate({ id: item.id, from: item.status })}
 								>

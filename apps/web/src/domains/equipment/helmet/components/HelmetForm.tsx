@@ -8,7 +8,8 @@ import {
 	focusField,
 } from '../../_shared/components/EquipmentForm'
 import { colorOptions } from '../../_shared/helpers/colorOptions'
-import { genderOptions } from '../../_shared/helpers/genderOptions'
+import { formatArticleNumber } from '../../_shared/helpers/formatArticleNumber'
+import { adultGenderOptions } from '../../_shared/helpers/genderOptions'
 import type { HelmetFormValues } from '../helmet.types'
 import { helmetBrandOptions, helmetSizeOptions } from '../helmetOptions'
 import { useCreateHelmet, useUpdateHelmet } from '../helmetQueries'
@@ -92,9 +93,16 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 				e.preventDefault()
 				e.stopPropagation()
 			}}
-			className="flex flex-col gap-6"
+			className="flex flex-col gap-4.5"
 		>
-			<AddedItemNotice created={createHelmet.data} />
+			<AddedItemNotice>
+				{createHelmet.data && (
+					<>
+						Přidáno pod číslem{' '}
+						<strong>{formatArticleNumber(createHelmet.data.equipmentItem)}</strong>.
+					</>
+				)}
+			</AddedItemNotice>
 
 			<div className="flex flex-col gap-3">
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -167,7 +175,7 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 			<form.AppField
 				name="gender"
 				children={(field) => (
-					<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
+					<field.SegmentedField label="Pohlaví" options={adultGenderOptions} noneLabel="Unisex" />
 				)}
 			/>
 

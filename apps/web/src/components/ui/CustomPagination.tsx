@@ -4,8 +4,6 @@ import {
 	PaginationEllipsis,
 	PaginationItem,
 	PaginationLink,
-	PaginationNext,
-	PaginationPrevious,
 } from '@ski-blazek/ui/components/pagination'
 import {
 	Select,
@@ -17,6 +15,7 @@ import {
 } from '@ski-blazek/ui/components/select'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { Link } from '@tanstack/react-router'
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 
 /**
  * Which page buttons to show: the first page, the last page, and the current
@@ -56,14 +55,18 @@ export const CustomPagination = ({
 	const totalPages = Math.ceil(itemsCount / itemsPerPage)
 	const pages = getVisiblePages(currentPage, totalPages)
 
-	if (itemsCount === 0) return null
+	// nothing to page through, unless this is a page past the end and needs a way back
+	if (totalPages === 0 || (totalPages === 1 && currentPage === 1)) return null
 
 	return (
-		<Pagination>
-			<PaginationContent>
+		<Pagination aria-label="Stránkování">
+			{/* no gaps on a phone, where up to nine buttons share one row; the invisible
+			    `after` makes them easier to tap only up and down, so they don't overlap */}
+			<PaginationContent className="gap-0 sm:gap-1 [&_a]:relative [&_a]:after:absolute [&_a]:after:inset-x-0 [&_a]:after:-inset-y-1">
 				{/* Previous page */}
 				<PaginationItem>
-					<PaginationPrevious
+					<PaginationLink
+						aria-label="Předchozí stránka"
 						render={
 							<Link
 								to="."
@@ -76,8 +79,9 @@ export const CustomPagination = ({
 								className={cn(currentPage === 1 && 'invisible')}
 							/>
 						}
-						text="Zpět"
-					/>
+					>
+						<ChevronLeftIcon />
+					</PaginationLink>
 				</PaginationItem>
 
 				{/* Pages */}
@@ -101,7 +105,8 @@ export const CustomPagination = ({
 
 				{/* Next page */}
 				<PaginationItem>
-					<PaginationNext
+					<PaginationLink
+						aria-label="Další stránka"
 						render={
 							<Link
 								to="."
@@ -110,12 +115,13 @@ export const CustomPagination = ({
 									page: currentPage + 1,
 									itemsPerPage,
 								})}
-								disabled={currentPage === totalPages}
-								className={cn(currentPage === totalPages && 'invisible')}
+								disabled={currentPage >= totalPages}
+								className={cn(currentPage >= totalPages && 'invisible')}
 							/>
 						}
-						text="Další"
-					/>
+					>
+						<ChevronRightIcon />
+					</PaginationLink>
 				</PaginationItem>
 			</PaginationContent>
 		</Pagination>
@@ -137,7 +143,7 @@ export const CustomItemPerPageSelect = ({
 				if (value !== null) onValueChange(value)
 			}}
 		>
-			<SelectTrigger className="ml-auto">
+			<SelectTrigger aria-label="Položek na stránku" className="text-foreground">
 				<SelectValue />
 			</SelectTrigger>
 			<SelectContent>

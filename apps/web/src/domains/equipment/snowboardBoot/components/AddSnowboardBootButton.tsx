@@ -19,14 +19,14 @@ export const AddSnowboardBootButton = () => {
 	return (
 		<Dialog open={open} onOpenChange={setOpen} disablePointerDismissal>
 			<DialogTrigger
-				render={<Button size={isMobile ? 'icon-lg' : 'lg'} aria-label="Přidat boty" />}
+				render={<Button size={isMobile ? 'icon' : 'default'} aria-label="Přidat boty" />}
 			>
 				<PlusIcon />
 				{!isMobile && 'Přidat boty'}
 			</DialogTrigger>
 			<DialogContent className={equipmentDialogClassName}>
 				<DialogHeader>
-					<DialogTitle>Přidat snowboardovou botu</DialogTitle>
+					<DialogTitle>Přidat snowboardové boty</DialogTitle>
 				</DialogHeader>
 				<SnowboardBootForm close={() => setOpen(false)} />
 			</DialogContent>

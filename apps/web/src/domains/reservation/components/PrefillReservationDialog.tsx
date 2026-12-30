@@ -14,6 +14,7 @@ import { cn } from '@ski-blazek/ui/lib/utils'
 import { useNavigate } from '@tanstack/react-router'
 import { PlusCircleIcon } from 'lucide-react'
 import { useState } from 'react'
+import { Panel } from '~/components/ui/Panel'
 import { formatPhone } from '~/lib/format'
 import type { ReservationDetail } from '../helpers/stepUnits'
 import { GenderIcon } from './GenderIcon'
@@ -82,10 +83,10 @@ export const PrefillReservationDialog = ({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="text-sm">
-					<p className="font-medium">{reservation.name}</p>
+				<Panel className="bg-transparent px-3.5 py-3">
+					<p className="font-medium wrap-break-word">{reservation.name}</p>
 					<p className="text-muted-foreground">{formatPhone(reservation.phoneNumber)}</p>
-				</div>
+				</Panel>
 
 				{reservation.people.length > 0 && (
 					<div className="space-y-2">
@@ -143,7 +144,7 @@ export const PrefillReservationDialog = ({
 				<DialogFooter>
 					<DialogClose render={<Button variant="outline" />}>Zpět</DialogClose>
 					<Button onClick={handleConfirm}>
-						<PlusCircleIcon className="size-4" />
+						<PlusCircleIcon />
 						{noneSelected ? 'Pokračovat bez osob' : 'Pokračovat'}
 					</Button>
 				</DialogFooter>

@@ -63,19 +63,19 @@ export const DateRangeFilter = ({ from, to, onRangeChange, className }: DateRang
 
 	return (
 		<div className={cn('flex flex-col gap-2 xl:flex-row xl:items-center', className)}>
-			{/* h-10 like the search field and buttons next to it: 32px items + p-1 */}
+			{/* h-9 like the search field and buttons next to it: 32px items + p-0.5 */}
 			<ToggleGroup
 				size="sm"
 				spacing={1}
 				value={[pressed]}
 				onValueChange={handlePresetChange}
-				className="h-10 w-full rounded-full bg-input/50 p-1 xl:order-2"
+				className="h-9 w-full rounded-full bg-input/50 p-0.5 xl:order-2"
 			>
 				{presets.map((preset) => (
 					<ToggleGroupItem
 						key={preset.value}
 						value={preset.value}
-						className="flex-auto aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+						className="flex-auto aria-pressed:bg-background aria-pressed:ring-1 aria-pressed:ring-foreground/50 aria-pressed:ring-inset"
 					>
 						{preset.label}
 					</ToggleGroupItem>
@@ -94,7 +94,7 @@ export const DateRangeFilter = ({ from, to, onRangeChange, className }: DateRang
 							<ToggleGroupItem
 								value={CUSTOM}
 								aria-label="Vlastní období"
-								className="w-10 flex-auto aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+								className="w-10 flex-auto aria-pressed:bg-background aria-pressed:ring-1 aria-pressed:ring-foreground/50 aria-pressed:ring-inset"
 							/>
 						}
 					>

@@ -8,6 +8,8 @@ type StockCheckCheckboxProps = {
 	equipmentItemId: string
 	lastCheckedAt: Date | null
 	type: EquipmentItemType
+	/** Leave it out where the row shows the date itself. */
+	showDate?: boolean
 }
 
 /**
@@ -19,6 +21,7 @@ export const StockCheckCheckbox = ({
 	equipmentItemId,
 	lastCheckedAt,
 	type,
+	showDate = true,
 }: StockCheckCheckboxProps) => {
 	const setChecked = useSetChecked(type)
 
@@ -31,7 +34,7 @@ export const StockCheckCheckbox = ({
 				aria-label="Zkontrolováno"
 				className="h-5 w-5"
 			/>
-			{lastCheckedAt && (
+			{showDate && lastCheckedAt && (
 				<div className="text-xs text-muted-foreground">{format(lastCheckedAt, 'H:mm, d.M.yy')}</div>
 			)}
 		</div>

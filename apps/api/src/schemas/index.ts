@@ -16,6 +16,12 @@ export {
 } from '../lib/statusFlow'
 export { type ArchivedFilter, archivedFilterSchema } from './equipmentItem'
 export {
+	type GenderFilter,
+	genderFilterSchema,
+	type PropertyFilter,
+	propertyFilterSchema,
+} from './equipmentProperty'
+export {
 	type Fitting,
 	type FittingWeek,
 	fittingWeekSchema,

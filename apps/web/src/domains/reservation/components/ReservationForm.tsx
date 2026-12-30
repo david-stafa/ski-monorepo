@@ -9,7 +9,6 @@ import {
 } from '@ski-blazek/api/schemas'
 import { Button } from '@ski-blazek/ui/components/button'
 import { toast } from '@ski-blazek/ui/components/toast'
-import { TypographyH1 } from '@ski-blazek/ui/components/typography'
 import { useStore } from '@tanstack/react-form'
 import { useNavigate } from '@tanstack/react-router'
 import { FileTextIcon, UserPlusIcon, UserXIcon } from 'lucide-react'
@@ -18,6 +17,7 @@ import { DateRangeField } from '~/components/form/DateRangeField'
 import { EditedField } from '~/components/form/EditedField'
 import { useAppForm, withForm } from '~/components/form/SharedFormFields'
 import { UnsavedChangesDialog } from '~/components/form/UnsavedChangesDialog'
+import { PageHeader } from '~/components/ui/PageHeader'
 import { notifyError } from '~/lib/notify'
 import { createEmptyPerson } from '../helpers/createEmptyPerson'
 import { getPersonEditLocks } from '../helpers/getPersonEditLocks'
@@ -167,7 +167,7 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 			title: `Zahozeno: ${countChanges(edits.total)}`,
 			timeout: 8000,
 			actionProps: {
-				children: 'Zpět',
+				children: 'Vzít zpět',
 				onClick: () => {
 					setPersonKeys(discarded.personKeys)
 					form.reset(discarded.values, { keepDefaultValues: true })
@@ -260,7 +260,18 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 					onSuccess={openDetailAfterCancel}
 				/>
 			)}
-			<TypographyH1>{isEdit ? 'Upravit rezervaci' : 'Vytvořit rezervaci'}</TypographyH1>
+			<PageHeader
+				title={isEdit ? 'Upravit rezervaci' : 'Vytvořit rezervaci'}
+				back={
+					reservation
+						? {
+								to: '/reservation/$reservationId',
+								params: { reservationId: reservation.id },
+								label: reservation.name,
+							}
+						: { to: '/reservation', label: 'Rezervace' }
+				}
+			/>
 
 			<form
 				// one column on phones; from xl the reservation details stick to the

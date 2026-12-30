@@ -18,7 +18,7 @@ export const EditSkiBootDialog = ({
 		<Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
 			<DialogContent className={equipmentDialogClassName}>
 				<DialogHeader>
-					<DialogTitle>Upravit lyžařskou botu</DialogTitle>
+					<DialogTitle>Upravit lyžařské boty</DialogTitle>
 				</DialogHeader>
 				<SkiBootForm close={() => onOpenChange(false)} defaultValues={defaultValues} />
 			</DialogContent>

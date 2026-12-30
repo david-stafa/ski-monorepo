@@ -17,7 +17,5 @@ export function useFilters<T extends RouteIds<RegisteredRouter['routeTree']>>(ro
 			search: (prev) => cleanEmptyParams({ ...prev, ...partialFilters }),
 		})
 
-	const resetFilters = () => navigate({ to: '.', search: {} })
-
-	return { filters, setFilters, resetFilters }
+	return { filters, setFilters }
 }

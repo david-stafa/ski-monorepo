@@ -24,8 +24,9 @@ export const DeleteSkiBootDialog = ({
 		<DeleteDialog
 			open={open}
 			onOpenChange={onOpenChange}
-			title="Opravdu chcete smazat tuto lyžařskou botu?"
-			description="Tato akce je nevratná a lyžařská bota bude smazána z databáze."
+			title="Smazat tyto lyžařské boty?"
+			description="Smažou se natrvalo. Nejde to vzít zpět."
+			confirmLabel="Smazat boty"
 			onDelete={() =>
 				deleteSkiBoot.mutate({ id: defaultValues.equipmentItemId }, { onSuccess: onDeleted })
 			}

@@ -1,9 +1,9 @@
-import { EquipmentItemType } from '@ski-blazek/db/browser'
 import { Button } from '@ski-blazek/ui/components/button'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@ski-blazek/ui/components/dropdown-menu'
 import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
@@ -38,21 +38,13 @@ import { ActivateSnowboardBootDialog } from '../../snowboardBoot/components/Acti
 import { DeleteSnowboardBootDialog } from '../../snowboardBoot/components/DeleteSnowboardBootDialog'
 import { EditSnowboardBootDialog } from '../../snowboardBoot/components/EditSnowboardBootDialog'
 import { RetireSnowboardBootDialog } from '../../snowboardBoot/components/RetireSnowboardBootDialog'
+import { EQUIPMENT_LISTS } from '../helpers/equipmentLists'
 
 type EquipmentItem = inferOutput<
 	typeof trpc.equipment.equipmentItem.findReservations
 >['equipmentItem']
 
 type Dialog = 'edit' | 'retire' | 'activate' | 'delete'
-
-/** Where to go once the item is deleted: the list it belongs to. */
-const LIST_ROUTES = {
-	[EquipmentItemType.SKI]: '/equipment/ski',
-	[EquipmentItemType.SKI_BOOT]: '/equipment/ski-boot',
-	[EquipmentItemType.SNOWBOARD]: '/equipment/snowboard',
-	[EquipmentItemType.SNOWBOARD_BOOT]: '/equipment/snowboard-boot',
-	[EquipmentItemType.HELMET]: '/equipment/helmet',
-} as const satisfies Record<EquipmentItemType, string>
 
 /**
  * The equipment detail's actions: "Upravit" up front, the rest in the "⋯"
@@ -69,7 +61,7 @@ export const EquipmentDetailActions = ({ equipmentItem }: { equipmentItem: Equip
 		onOpenChange: (open: boolean) => setOpenDialog(open ? dialog : null),
 	})
 	// The item is gone, so its detail page would only show "not found"
-	const onDeleted = () => navigate({ to: LIST_ROUTES[equipmentItem.type] })
+	const onDeleted = () => navigate({ to: EQUIPMENT_LISTS[equipmentItem.type].to })
 
 	// The list's dialogs take a list row: the detail row with its equipment item
 	const { ski, skiBoot, snowboard, snowboardBoot, helmet } = equipmentItem
@@ -77,7 +69,7 @@ export const EquipmentDetailActions = ({ equipmentItem }: { equipmentItem: Equip
 	return (
 		<div className="flex shrink-0 gap-2">
 			<Button
-				size={isMobile ? 'icon-lg' : 'lg'}
+				size={isMobile ? 'icon' : 'default'}
 				variant="outline"
 				aria-label="Upravit"
 				onClick={() => setOpenDialog('edit')}
@@ -88,28 +80,23 @@ export const EquipmentDetailActions = ({ equipmentItem }: { equipmentItem: Equip
 
 			<DropdownMenu>
 				<DropdownMenuTrigger
-					render={<Button variant="outline" size="icon-lg" aria-label="Další akce" />}
+					render={<Button variant="outline" size="icon" aria-label="Další akce" />}
 				>
 					<EllipsisVerticalIcon />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-auto">
 					{isRetired ? (
-						<DropdownMenuItem
-							className="text-primary focus:text-primary focus:**:text-primary!"
-							onClick={() => setOpenDialog('activate')}
-						>
+						<DropdownMenuItem onClick={() => setOpenDialog('activate')}>
 							<CirclePlusIcon />
 							Aktivovat
 						</DropdownMenuItem>
 					) : (
-						<DropdownMenuItem
-							className="text-warning focus:text-warning focus:**:text-warning!"
-							onClick={() => setOpenDialog('retire')}
-						>
+						<DropdownMenuItem onClick={() => setOpenDialog('retire')}>
 							<ArchiveIcon />
 							Archivovat
 						</DropdownMenuItem>
 					)}
+					<DropdownMenuSeparator />
 					<DropdownMenuItem variant="destructive" onClick={() => setOpenDialog('delete')}>
 						<Trash2Icon />
 						Smazat

@@ -1,11 +1,8 @@
-import { Badge } from '@ski-blazek/ui/components/badge'
 import { BabyIcon } from 'lucide-react'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 
-export const KidsBadge = () => {
-	return (
-		<Badge variant="outline">
-			<BabyIcon className="text-violet-600 dark:text-violet-400" />
-			Dětské
-		</Badge>
-	)
-}
+export const KidsBadge = () => (
+	<PropertyTag icon={<BabyIcon className="text-violet-600 dark:text-violet-400" />}>
+		Dětské
+	</PropertyTag>
+)

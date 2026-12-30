@@ -1,9 +1,9 @@
-import { Badge } from '@ski-blazek/ui/components/badge'
 import { TableCell, TableRow } from '@ski-blazek/ui/components/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ski-blazek/ui/components/tooltip'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 import { formatDate } from '~/lib/format'
 import type { ReservationListItem } from '../reservation.types'
 import { FlagsOrStatus } from './FlagBadges'
@@ -58,9 +58,9 @@ export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: Reservati
 					<TooltipContent>{reservation.name}</TooltipContent>
 				</Tooltip>
 				{reservation.seasonal && (
-					<Badge variant="outline" className="ml-2">
-						Sezónní
-					</Badge>
+					<span className="ml-2">
+						<PropertyTag>Sezónní</PropertyTag>
+					</span>
 				)}
 			</TableCell>
 			<TableCell>

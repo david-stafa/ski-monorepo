@@ -8,7 +8,7 @@ export const EquipmentItemName = ({ item }: { item: AvailableItem }) => {
 	if (!detail) return null
 
 	return (
-		<span className="truncate">
+		<span className="min-w-0 wrap-break-word md:truncate">
 			<span className="text-base font-medium">{detail.brand}</span>
 			{detail.model && <span className="ml-2 text-muted-foreground">{detail.model}</span>}
 		</span>

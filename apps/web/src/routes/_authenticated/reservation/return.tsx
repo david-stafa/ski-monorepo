@@ -2,20 +2,24 @@ import type { GetReservationsInput } from '@ski-blazek/api/schemas'
 import {
 	Table,
 	TableBody,
-	TableCell,
 	TableHead,
 	TableHeader,
 	TableHeadSortable,
 	TableRow,
 } from '@ski-blazek/ui/components/table'
-import { TypographyH1 } from '@ski-blazek/ui/components/typography'
+import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { CustomItemPerPageSelect, CustomPagination } from '~/components/ui/CustomPagination'
+import { CompactList } from '~/components/ui/CompactRow'
+import { ListPanel } from '~/components/ui/ListPanel'
+import { PageHeader } from '~/components/ui/PageHeader'
+import { SortField } from '~/components/ui/SortField'
+import { ReservationCompactRow } from '~/domains/reservation/components/ReservationCompactRow'
 import { ReservationListToolbar } from '~/domains/reservation/components/ReservationListToolbar'
 import { ReservationRow } from '~/domains/reservation/components/ReservationRow'
 import { ReservationStepDrawer } from '~/domains/reservation/components/ReservationStepDrawer'
+import { COUNTER_SORT_COLUMNS } from '~/domains/reservation/helpers/reservationSort'
 import { SHEET_STEPS } from '~/domains/reservation/helpers/sheetSteps'
 import { returnSearchSchema, toListInput } from '~/domains/reservation/returnSearch'
 import { useFilters } from '~/hooks/useFilter'
@@ -30,9 +34,13 @@ export const Route = createFileRoute('/_authenticated/reservation/return')({
 })
 
 function RouteComponent() {
-	const { filters, setFilters, resetFilters } = useFilters(Route.id)
+	const isMobile = useIsMobile()
+	const { filters, setFilters } = useFilters(Route.id)
 	const [openId, setOpenId] = useState<string | null>(null)
 	const { page, itemsPerPage, orderBy, orderDirection, search, kind, from, to } = filters
+	// the date window is not a filter here: the page always has one
+	const isFiltered = Boolean(search) || kind !== 'all'
+	const clearFilters = () => setFilters({ search: undefined, kind: 'all', page: 1 })
 
 	const handleFilterClick = (nextOrderBy: GetReservationsInput['orderBy']) => {
 		setFilters({
@@ -48,13 +56,19 @@ function RouteComponent() {
 	return (
 		// one gap spaces the whole page: the components themselves carry no margins
 		<div className="flex flex-col gap-4">
-			{/*  Title with total count  */}
-			<TypographyH1>
-				Vrácení
-				<span className="ml-1 align-super text-sm text-gray-500">({data.totalCount})</span>
-			</TypographyH1>
+			<PageHeader title="Vrácení" />
 
 			<ReservationListToolbar
+				sortField={
+					<SortField
+						columns={COUNTER_SORT_COLUMNS}
+						orderBy={orderBy}
+						orderDirection={orderDirection}
+						onSortChange={(orderBy, orderDirection) =>
+							setFilters({ orderBy, orderDirection, page: 1 })
+						}
+					/>
+				}
 				from={from}
 				to={to}
 				onRangeChange={(range) => setFilters({ ...range, page: 1 })}
@@ -62,79 +76,79 @@ function RouteComponent() {
 				onSearch={(search) => setFilters({ search, page: 1 })}
 				kind={kind}
 				onKindChange={(kind) => setFilters({ kind, page: 1 })}
-				resetFilters={resetFilters}
-				defaultSearch={returnSearchSchema.parse({})}
-				currentSearch={filters}
+				onClearFilters={clearFilters}
 			/>
 
 			{/*  Table — a row opens the gear that has to come back in the drawer  */}
-			<Table>
-				<TableHeader>
-					<TableRow>
-						<TableHead className="w-10" />
-						<TableHeadSortable
-							sorted={orderBy === 'name' ? orderDirection : false}
-							onClick={() => handleFilterClick('name')}
-						>
-							Jméno
-						</TableHeadSortable>
-						<TableHead>Stav</TableHead>
-						<TableHeadSortable
-							sorted={orderBy === 'startDate' ? orderDirection : false}
-							onClick={() => handleFilterClick('startDate')}
-						>
-							Od
-						</TableHeadSortable>
-						<TableHeadSortable
-							sorted={orderBy === 'endDate' ? orderDirection : false}
-							onClick={() => handleFilterClick('endDate')}
-						>
-							Do
-						</TableHeadSortable>
-						<TableHead>Telefon</TableHead>
-						<TableHead>Osoby</TableHead>
-						<TableHead>Vybavení</TableHead>
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{data.reservations.length === 0 ? (
-						<TableRow>
-							<TableCell colSpan={8} className="h-50 text-center">
-								V tomto období nikdo nevrací vybavení.
-							</TableCell>
-						</TableRow>
-					) : (
-						data.reservations.map((item) => (
-							<ReservationRow key={item.id} reservation={item} onOpen={() => setOpenId(item.id)} />
-						))
-					)}
-				</TableBody>
-			</Table>
+			<ListPanel
+				page={page}
+				itemsPerPage={itemsPerPage}
+				totalCount={data.totalCount}
+				onItemsPerPageChange={(itemsPerPage) => setFilters({ itemsPerPage, page: 1 })}
+				emptyText={
+					isFiltered
+						? 'Žádné rezervace neodpovídají filtrům.'
+						: 'V tomto období nikdo nevrací vybavení.'
+				}
+				onClearFilters={isFiltered ? clearFilters : undefined}
+			>
+				{isMobile ? (
+					<CompactList>
+						{data.reservations.map((item) => (
+							<ReservationCompactRow
+								key={item.id}
+								reservation={item}
+								onOpen={() => setOpenId(item.id)}
+							/>
+						))}
+					</CompactList>
+				) : (
+					<Table>
+						<TableHeader>
+							<TableRow>
+								<TableHead className="w-10" />
+								<TableHeadSortable
+									sorted={orderBy === 'name' ? orderDirection : false}
+									onClick={() => handleFilterClick('name')}
+								>
+									Jméno
+								</TableHeadSortable>
+								<TableHead>Stav</TableHead>
+								<TableHeadSortable
+									sorted={orderBy === 'startDate' ? orderDirection : false}
+									onClick={() => handleFilterClick('startDate')}
+								>
+									Od
+								</TableHeadSortable>
+								<TableHeadSortable
+									sorted={orderBy === 'endDate' ? orderDirection : false}
+									onClick={() => handleFilterClick('endDate')}
+								>
+									Do
+								</TableHeadSortable>
+								<TableHead>Telefon</TableHead>
+								<TableHead>Osoby</TableHead>
+								<TableHead>Vybavení</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{data.reservations.map((item) => (
+								<ReservationRow
+									key={item.id}
+									reservation={item}
+									onOpen={() => setOpenId(item.id)}
+								/>
+							))}
+						</TableBody>
+					</Table>
+				)}
+			</ListPanel>
 
 			<ReservationStepDrawer
 				reservationId={openId}
 				step={SHEET_STEPS.return}
 				onClose={() => setOpenId(null)}
 			/>
-
-			<div className="flex items-center justify-between">
-				{/*  Pagination  */}
-				<CustomPagination
-					currentPage={page}
-					itemsCount={data.totalCount}
-					itemsPerPage={itemsPerPage}
-				/>
-				{/*  Item per page select  */}
-				<CustomItemPerPageSelect
-					itemsPerPage={itemsPerPage}
-					onValueChange={(value) => {
-						setFilters({
-							itemsPerPage: Number(value),
-							page: 1,
-						})
-					}}
-				/>
-			</div>
 		</div>
 	)
 }

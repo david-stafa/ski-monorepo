@@ -30,7 +30,7 @@ export const DateFilter = ({ id, value, onValueChange, className }: DateFilterPr
 				<PopoverTrigger
 					id={id}
 					className={cn(
-						'flex h-8 w-full items-center justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30',
+						'flex h-8 w-full items-center justify-between gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30',
 						!selected && 'text-muted-foreground'
 					)}
 				>

@@ -3,6 +3,7 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@ski-blazek/ui/components/dropdown-menu'
 import {
@@ -47,25 +48,20 @@ export const SnowboardBootActions = ({ defaultValues }: SnowboardBootActionsProp
 					</DropdownMenuItem>
 					{/* ACTIVATE */}
 					{isRetired && (
-						<DropdownMenuItem
-							className="text-primary focus:text-primary focus:**:text-primary!"
-							onClick={() => setActivateOpen(true)}
-						>
+						<DropdownMenuItem onClick={() => setActivateOpen(true)}>
 							<CirclePlusIcon />
 							Aktivovat
 						</DropdownMenuItem>
 					)}
 					{/* RETIRE */}
 					{!isRetired && (
-						<DropdownMenuItem
-							className="text-warning focus:text-warning focus:**:text-warning!"
-							onClick={() => setRetireOpen(true)}
-						>
+						<DropdownMenuItem onClick={() => setRetireOpen(true)}>
 							<ArchiveIcon />
 							Archivovat
 						</DropdownMenuItem>
 					)}
 					{/* DELETE */}
+					<DropdownMenuSeparator />
 					<DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
 						<Trash2Icon />
 						Smazat

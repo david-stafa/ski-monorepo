@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { notifyError, notifySuccess } from '~/lib/notify'
 import { queryClient, trpc } from '~/lib/trpc'
-import { formatArticleNumber } from '../_shared/helpers/formatArticleNumber'
+import { boardName } from '../_shared/helpers/boardName'
 
 /** Invalidate every cached `getSnowboard` list so it refetches after a mutation. */
 const invalidateSnowboardList = () =>
@@ -16,12 +16,9 @@ export const useCreateSnowboard = () =>
 		trpc.equipment.snowboard.create.mutationOptions({
 			onSuccess: (created) => {
 				invalidateSnowboardList()
-				notifySuccess(
-					'Snowboard přidán',
-					`Přiděleno číslo ${formatArticleNumber(created.equipmentItem)}.`
-				)
+				notifySuccess('Snowboard přidán', boardName(created))
 			},
-			onError: (error) => notifyError(error.message, 'Nepodařilo se vytvořit snowboard.'),
+			onError: (error) => notifyError('Snowboard se nepodařilo vytvořit', error.message),
 		})
 	)
 
@@ -34,8 +31,8 @@ export const useUpdateSnowboard = () =>
 				queryClient.invalidateQueries({
 					queryKey: trpc.equipment.equipmentItem.findReservations.pathKey(),
 				})
-				notifySuccess('Snowboard upraven', 'Snowboard byl úspěšně upraven.')
+				notifySuccess('Snowboard upraven')
 			},
-			onError: (error) => notifyError(error.message, 'Nepodařilo se upravit snowboard.'),
+			onError: (error) => notifyError('Snowboard se nepodařilo upravit', error.message),
 		})
 	)

@@ -1,5 +1,4 @@
-import { Badge } from '@ski-blazek/ui/components/badge'
-import { cn } from '@ski-blazek/ui/lib/utils'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import type {
 	AvailableItem,
@@ -10,11 +9,16 @@ import type {
 	SnowboardDetail,
 } from '~/domains/equipment/_shared/types'
 import { formatCircumference, helmetSizeLabel } from '~/domains/equipment/helmet/helmetOptions'
+import { BoaBadge } from './BoaBadge'
 import { GenderBadge } from './GenderBadge'
+import { GogglesBadge } from './GogglesBadge'
 import { KidsBadge } from './KidsBadge'
 import { LengthBadge } from './LengthBadge'
 import { OldBadge } from './OldBadge'
 import { VipBadge } from './VipBadge'
+
+/** The API's list rows come without these two. */
+type WithoutTimestamps<T> = Omit<T, 'createdAt' | 'updatedAt'>
 
 /** A detail row is missing, which the app cannot produce — see below. */
 const ArticleOnly = ({ article }: { article: string }) => (
@@ -47,16 +51,9 @@ export const EquipmentItemBadges = ({ item }: { item: AvailableItem }) => {
 	}
 }
 
-/** Set where the size already stands on its own, like the detail header's tile. */
-type HideSizeProp = { hideSize?: boolean }
-
-export const SkiBadges = ({
-	ski,
-	className,
-	hideSize,
-}: { ski: SkiDetail; className?: string } & HideSizeProp) => (
-	<div className={cn('flex flex-row gap-1', className)}>
-		{!hideSize && <LengthBadge length={ski.length} />}
+/** No length: it leads the row or the title these badges sit in. */
+export const SkiBadges = ({ ski }: { ski: WithoutTimestamps<SkiDetail> }) => (
+	<div className="flex flex-row gap-1">
 		{ski.isKids && ski.length >= 140 && <KidsBadge />}
 		{ski.gender === 'FEMALE' && (
 			<GenderBadge gender="FEMALE" isKid={ski.isKids || ski.length < 140} />
@@ -66,26 +63,25 @@ export const SkiBadges = ({
 	</div>
 )
 
+/** No length, as in `SkiBadges`. */
 export const SnowboardBadges = ({
 	snowboard,
-	className,
-	hideSize,
 }: {
-	snowboard: SnowboardDetail
-	className?: string
-} & HideSizeProp) => (
-	<div className={cn('flex flex-row gap-1', className)}>
-		{!hideSize && <LengthBadge length={snowboard.length} />}
+	snowboard: WithoutTimestamps<SnowboardDetail>
+}) => (
+	<div className="flex flex-row gap-1">
 		{snowboard.gender === 'FEMALE' && <GenderBadge gender="FEMALE" />}
 	</div>
 )
 
+/** Set where the size already stands on its own, like in the detail header. */
+type HideSizeProp = { hideSize?: boolean }
+
 export const SkiBootBadges = ({
 	boot,
-	className,
 	hideSize,
-}: { boot: SkiBootDetail; className?: string } & HideSizeProp) => (
-	<div className={cn('flex flex-row gap-1', className)}>
+}: { boot: WithoutTimestamps<SkiBootDetail> } & HideSizeProp) => (
+	<div className="flex flex-row gap-1">
 		{!hideSize && <LengthBadge length={boot.length} unit="mp" />}
 		{boot.isKids && <KidsBadge />}
 		{boot.gender === 'FEMALE' && <GenderBadge gender="FEMALE" isKid={boot.isKids} />}
@@ -94,15 +90,13 @@ export const SkiBootBadges = ({
 
 export const SnowboardBootBadges = ({
 	boot,
-	className,
 	hideSize,
 }: {
-	boot: SnowboardBootDetail
-	className?: string
+	boot: WithoutTimestamps<SnowboardBootDetail>
 } & HideSizeProp) => (
-	<div className={cn('flex flex-row gap-1', className)}>
+	<div className="flex flex-row gap-1">
 		{!hideSize && <LengthBadge length={boot.length} unit="mp" />}
-		{boot.isBoa && <Badge variant="outline">BOA</Badge>}
+		{boot.isBoa && <BoaBadge />}
 		{boot.isKids && boot.length > 22 && <KidsBadge />}
 		{boot.gender === 'FEMALE' && <GenderBadge gender="FEMALE" isKid={boot.isKids} />}
 	</div>
@@ -110,11 +104,9 @@ export const SnowboardBootBadges = ({
 
 export const HelmetBadges = ({
 	helmet,
-	className,
 	hideSize,
 }: {
-	helmet: HelmetDetail
-	className?: string
+	helmet: WithoutTimestamps<HelmetDetail>
 } & HideSizeProp) => {
 	// Both are optional until stocktaking fills them in, so the badge only
 	// appears once the whole range is known.
@@ -123,35 +115,27 @@ export const HelmetBadges = ({
 	const circumferenceIsTheSize = hasCircumference && !helmet.size
 
 	return (
-		<div className={cn('flex flex-row gap-1', className)}>
-			{helmet.size && !hideSize && <Badge variant="outline">{helmetSizeLabel(helmet.size)}</Badge>}
+		<div className="flex flex-row gap-1">
+			{helmet.size && !hideSize && <PropertyTag>{helmetSizeLabel(helmet.size)}</PropertyTag>}
 			{hasCircumference && !(hideSize && circumferenceIsTheSize) && (
-				<Badge variant="outline">
+				<PropertyTag>
 					{formatCircumference(helmet.circumferenceMin, helmet.circumferenceMax)}
-				</Badge>
+				</PropertyTag>
 			)}
-			{helmet.withIntegratedGoggles && <Badge variant="outline">S brýlemi</Badge>}
+			{helmet.withIntegratedGoggles && <GogglesBadge />}
 			{helmet.gender === 'FEMALE' && <GenderBadge gender="FEMALE" />}
 		</div>
 	)
 }
 
 /** Everything but the size, which `equipmentSize` shows on its own. */
-export const EquipmentFlagBadges = ({
-	item,
-	className,
-}: {
-	item: AvailableItem
-	className?: string
-}) => {
-	if (item.ski) return <SkiBadges ski={item.ski} className={className} hideSize />
-	if (item.snowboard) {
-		return <SnowboardBadges snowboard={item.snowboard} className={className} hideSize />
-	}
-	if (item.skiBoot) return <SkiBootBadges boot={item.skiBoot} className={className} hideSize />
+export const EquipmentFlagBadges = ({ item }: { item: AvailableItem }) => {
+	if (item.ski) return <SkiBadges ski={item.ski} />
+	if (item.snowboard) return <SnowboardBadges snowboard={item.snowboard} />
+	if (item.skiBoot) return <SkiBootBadges boot={item.skiBoot} hideSize />
 	if (item.snowboardBoot) {
-		return <SnowboardBootBadges boot={item.snowboardBoot} className={className} hideSize />
+		return <SnowboardBootBadges boot={item.snowboardBoot} hideSize />
 	}
-	if (item.helmet) return <HelmetBadges helmet={item.helmet} className={className} hideSize />
+	if (item.helmet) return <HelmetBadges helmet={item.helmet} hideSize />
 	return null
 }

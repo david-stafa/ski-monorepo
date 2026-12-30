@@ -7,9 +7,10 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@ski-blazek/ui/components/dropdown-menu'
-import { TypographyLarge } from '@ski-blazek/ui/components/typography'
 import { BanIcon, EllipsisVerticalIcon } from 'lucide-react'
 import { useState } from 'react'
+import { Panel } from '~/components/ui/Panel'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 import { getPersonAccessories } from '../helpers/getPersonAccessories'
 import { LEVEL_LABELS } from '../helpers/levelMeta'
 import { RESERVATION_STATUS_META } from '../helpers/reservationStatus'
@@ -97,7 +98,7 @@ export const StepPersonBlock = ({ person, step }: StepPersonBlockProps) => {
 	)
 
 	return (
-		<div className="overflow-hidden rounded-2xl border">
+		<Panel className="bg-transparent">
 			{/* biome-ignore lint/a11y/noLabelWithoutControl: Base UI's Checkbox renders its input inside */}
 			<label className="flex min-h-20 cursor-pointer items-center gap-3 bg-muted/40 px-3 py-2">
 				<Checkbox
@@ -110,10 +111,8 @@ export const StepPersonBlock = ({ person, step }: StepPersonBlockProps) => {
 				<span className="flex min-w-0 flex-1 flex-col gap-0.5">
 					<span className="flex items-center gap-2">
 						<GenderIcon gender={person.gender} size={12} />
-						<TypographyLarge className="flex min-w-0 gap-1 font-medium">
-							{person.name}
-						</TypographyLarge>
-						<span className="ml-auto flex shrink-0 items-center gap-1">
+						<span className="min-w-0 text-base font-semibold">{person.name}</span>
+						<span className="ml-auto flex shrink-0 items-center gap-1 max-md:[&_button]:relative max-md:[&_button]:size-9 max-md:[&_button]:after:absolute max-md:[&_button]:after:-inset-1">
 							{cancellable && (
 								<DropdownMenu>
 									<DropdownMenuTrigger
@@ -153,16 +152,11 @@ export const StepPersonBlock = ({ person, step }: StepPersonBlockProps) => {
 			    no checkbox — indented to line up with the item text above */}
 			{accessories.length > 0 && (
 				<div className="flex flex-col gap-2 border-t py-3 pr-3 pl-11">
-					<p className="flex items-baseline gap-2 text-xs font-semibold tracking-wide text-muted-foreground">
-						DOPLŇKY
-					</p>
-					<ul className="flex flex-wrap gap-2">
+					<p className="text-xs font-semibold text-muted-foreground">Doplňky</p>
+					<ul className="flex flex-wrap gap-1">
 						{accessories.map((accessory) => (
-							<li
-								key={accessory}
-								className="flex items-center gap-1.5 rounded-md border bg-muted px-2.5 py-1.5 text-[13px] leading-none font-medium"
-							>
-								{accessory}
+							<li key={accessory} className="flex">
+								<PropertyTag>{accessory}</PropertyTag>
 							</li>
 						))}
 					</ul>
@@ -170,6 +164,6 @@ export const StepPersonBlock = ({ person, step }: StepPersonBlockProps) => {
 			)}
 
 			<CancelPersonDialog open={cancelOpen} onOpenChange={setCancelOpen} person={person} />
-		</div>
+		</Panel>
 	)
 }

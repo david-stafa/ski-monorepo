@@ -7,7 +7,8 @@ import {
 	type EquipmentFormMeta,
 	focusField,
 } from '../../_shared/components/EquipmentForm'
-import { genderOptions } from '../../_shared/helpers/genderOptions'
+import { boardName } from '../../_shared/helpers/boardName'
+import { adultGenderOptions, kidsGenderOptions } from '../../_shared/helpers/genderOptions'
 import type { SkiFormValues } from '../ski.types'
 import { skiBrandOptions, skiLengthOptions } from '../skiOptions'
 import { useCreateSki, useUpdateSki } from '../skiQueries'
@@ -64,7 +65,7 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 				// keepDefaultValues: otherwise the next render sees new defaults and
 				// resets the form again, dropping the brand.
 				form.reset({ ...initialValues, brand: value.brand }, { keepDefaultValues: true })
-				focusField('model')
+				focusField('length')
 			} else {
 				close()
 				navigate({
@@ -81,23 +82,17 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 				e.preventDefault()
 				e.stopPropagation()
 			}}
-			className="flex flex-col gap-6"
+			className="flex flex-col gap-4.5"
 		>
-			<AddedItemNotice created={createSki.data} />
+			<AddedItemNotice>
+				{createSki.data && (
+					<>
+						Přidáno: <strong>{boardName(createSki.data)}</strong>.
+					</>
+				)}
+			</AddedItemNotice>
 
 			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-				<form.AppField
-					name="brand"
-					children={(field) => (
-						<field.CreatableComboboxField
-							label="Značka"
-							options={skiBrandOptions}
-							placeholder="Vyberte značku"
-							className="w-full"
-						/>
-					)}
-				/>
-				<form.AppField name="model" children={(field) => <field.TextField label="Model" />} />
 				<form.AppField
 					name="length"
 					children={(field) => (
@@ -110,12 +105,35 @@ export const SkiForm = ({ close, defaultValues }: SkiFormProps) => {
 						/>
 					)}
 				/>
+				<form.AppField
+					name="brand"
+					children={(field) => (
+						<field.CreatableComboboxField
+							label="Značka"
+							options={skiBrandOptions}
+							placeholder="Vyberte značku"
+							className="w-full"
+						/>
+					)}
+				/>
+				<div className="sm:col-span-2">
+					<form.AppField name="model" children={(field) => <field.TextField label="Model" />} />
+				</div>
 			</div>
 
-			<form.AppField
-				name="gender"
-				children={(field) => (
-					<field.SegmentedField label="Pohlaví" options={genderOptions} noneLabel="Unisex" />
+			<form.Subscribe
+				selector={(state) => state.values.isKids}
+				children={(isKids) => (
+					<form.AppField
+						name="gender"
+						children={(field) => (
+							<field.SegmentedField
+								label="Pohlaví"
+								options={isKids ? kidsGenderOptions : adultGenderOptions}
+								noneLabel="Unisex"
+							/>
+						)}
+					/>
 				)}
 			/>
 

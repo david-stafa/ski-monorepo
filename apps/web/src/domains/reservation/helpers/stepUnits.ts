@@ -55,7 +55,3 @@ export const sortByHandOverOrder = <T extends { equipmentItem: { type: Equipment
 	[...items].sort(
 		(a, b) => TYPE_ORDER.indexOf(a.equipmentItem.type) - TYPE_ORDER.indexOf(b.equipmentItem.type)
 	)
-
-/** "položka / položky / položek" for a count. */
-export const itemsWord = (count: number) =>
-	count === 1 ? 'položka' : count >= 2 && count <= 4 ? 'položky' : 'položek'

@@ -12,7 +12,7 @@ const goggleLabels: Record<Goggle, string> = {
  * never enough for the counter — the staff still had to ask which pair. There
  * is no "none" entry: not taking goggles is the absence of a value, so it is
  * the `SelectField` none-option and the form value stays `null`, which is what
- * the column stores. See `genderOptions` for the same shape.
+ * the column stores. See `adultGenderOptions` for the same shape.
  */
 export const goggleOptions: SelectFieldOption<Goggle>[] = (
 	Object.keys(goggleLabels) as Goggle[]

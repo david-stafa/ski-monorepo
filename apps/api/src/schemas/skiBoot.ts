@@ -1,6 +1,7 @@
 import { Gender, type SkiBoot } from '@ski-blazek/db/browser'
 import { z } from 'zod'
 import { archivedFilterSchema } from './equipmentItem'
+import { genderFilterSchema, propertyFilterSchema } from './equipmentProperty'
 import { paginationSchema } from './pagination'
 import { stockCheckFilterSchema } from './stockCheck'
 
@@ -31,18 +32,11 @@ export const getSkiBootInputSchema = paginationSchema
 	.extend({
 		search: z.string().optional(),
 		orderBy: z
-			.enum([
-				'articleNumber',
-				'length',
-				'brand',
-				'model',
-				'color',
-				'gender',
-				'isKids',
-				'lastCheckedAt',
-			])
+			.enum(['articleNumber', 'length', 'brand', 'model', 'color', 'lastCheckedAt'])
 			.default('articleNumber'),
 		orderDirection: z.enum(['asc', 'desc']).default('asc'),
+		genderFilter: genderFilterSchema,
+		kidsFilter: propertyFilterSchema,
 	})
 	.extend(stockCheckFilterSchema.shape)
 	.extend(archivedFilterSchema.shape)
