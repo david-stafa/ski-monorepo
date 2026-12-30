@@ -79,8 +79,7 @@ export const FittingWeekCard = () => {
 					</p>
 				</div>
 
-				{/* on a phone each button is 36px and reacts to taps on 44px */}
-				<div className="flex items-center gap-1 max-md:gap-2 max-md:[&_button]:relative max-md:[&_button]:size-9 max-md:[&_button]:after:absolute max-md:[&_button]:after:-inset-1">
+				<div className="flex items-center gap-1 max-md:gap-2 max-md:[&_button]:tap-target max-md:[&_button]:size-9">
 					<Button
 						variant="ghost"
 						size="icon-sm"

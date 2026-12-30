@@ -14,8 +14,7 @@ export const CreateFromFittingButton = ({ fitting }: { fitting: Fitting }) => (
 			seasonal: fitting.isSeasonal,
 		}}
 		variant={isFittingOver(fitting) ? 'outline' : 'default'}
-		// 36px on a phone, and the invisible `after` reacts to taps on 44px
-		className="max-md:relative max-md:h-9 max-md:after:absolute max-md:after:-inset-1"
+		className="max-md:tap-target max-md:h-9"
 	>
 		<PlusCircleIcon />
 		Vytvořit rezervaci

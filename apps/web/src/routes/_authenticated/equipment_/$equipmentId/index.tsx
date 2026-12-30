@@ -17,11 +17,12 @@ import { CompactList, CompactRow } from '~/components/ui/CompactRow'
 import { PageHeader } from '~/components/ui/PageHeader'
 import { Panel } from '~/components/ui/Panel'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
-import { EquipmentFlagBadges } from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
+import { EquipmentPropertyTags } from '~/domains/equipment/_shared/components/badges/EquipmentPropertyTags'
 import { EquipmentDetailActions } from '~/domains/equipment/_shared/components/EquipmentDetailActions'
+import { equipmentIdentity } from '~/domains/equipment/_shared/helpers/equipmentIdentity'
 import { EQUIPMENT_LISTS } from '~/domains/equipment/_shared/helpers/equipmentLists'
-import { equipmentSize } from '~/domains/equipment/_shared/helpers/equipmentSize'
-import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
+import { equipmentSecondary } from '~/domains/equipment/_shared/helpers/equipmentSecondary'
+import { toEquipmentRow } from '~/domains/equipment/_shared/helpers/toEquipmentRow'
 import { ReservationStatusBadge } from '~/domains/reservation/components/ReservationStatusBadge'
 import { formatDate, formatWeekdayRange } from '~/lib/format'
 import { trpc } from '~/lib/trpc'
@@ -47,24 +48,12 @@ function RouteComponent() {
 		trpc.equipment.equipmentItem.findReservations.queryOptions({ id: equipmentId })
 	)
 
-	// Exactly one detail row is filled, whatever the type — see `types.ts`.
-	const detail =
-		equipmentItem.ski ??
-		equipmentItem.snowboard ??
-		equipmentItem.skiBoot ??
-		equipmentItem.snowboardBoot ??
-		equipmentItem.helmet
+	const equipment = toEquipmentRow(equipmentItem)
 
 	// Reservations come newest first, so the last one not yet over is the next one.
 	const today = startOfDay(new Date())
 	const upcoming = reservations.filter((item) => item.endDate >= today)
 	const nextReservation = upcoming.at(-1)
-
-	const size = equipmentSize(equipmentItem)
-	const number = formatArticleNumber(equipmentItem)
-	// Skis and snowboards are looked for by length; boots and helmets by the
-	// number stickered on them
-	const leadsWithLength = Boolean(equipmentItem.ski ?? equipmentItem.snowboard)
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -73,20 +62,21 @@ function RouteComponent() {
 				title={
 					<span className={cn(equipmentItem.retiredAt && 'text-muted-foreground')}>
 						<span className="mr-1 rounded-md bg-muted px-2 py-0.5 text-lg font-medium whitespace-nowrap tabular-nums">
-							{leadsWithLength ? size?.value : number}
+							{equipment && equipmentIdentity(equipment)}
 						</span>{' '}
-						{detail?.brand} <span className="text-muted-foreground">{detail?.model}</span>
+						{equipment?.row.brand}{' '}
+						<span className="text-muted-foreground">{equipment?.row.model}</span>
 					</span>
 				}
 				badges={
 					<>
-						<EquipmentFlagBadges item={equipmentItem} />
+						{equipment && <EquipmentPropertyTags equipment={equipment} />}
 						{equipmentItem.retiredAt && (
 							<Badge variant="outline">Archivováno {formatDate(equipmentItem.retiredAt)}</Badge>
 						)}
 					</>
 				}
-				meta={leadsWithLength ? `Číslo ${number}` : size && `${size.label} ${size.value}`}
+				meta={equipment && equipmentSecondary(equipment)}
 				actions={<EquipmentDetailActions equipmentItem={equipmentItem} />}
 			/>
 

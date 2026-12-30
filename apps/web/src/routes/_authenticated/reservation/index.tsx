@@ -1,12 +1,4 @@
-import type { GetReservationsInput } from '@ski-blazek/api/schemas'
-import {
-	Table,
-	TableBody,
-	TableHead,
-	TableHeader,
-	TableHeadSortable,
-	TableRow,
-} from '@ski-blazek/ui/components/table'
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '@ski-blazek/ui/components/table'
 import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
@@ -15,6 +7,7 @@ import { ListPanel } from '~/components/ui/ListPanel'
 import { PageHeader } from '~/components/ui/PageHeader'
 import { SearchField } from '~/components/ui/SearchField'
 import { SortField } from '~/components/ui/SortField'
+import { SortHead } from '~/components/ui/SortHead'
 import { ReservationCompactRow } from '~/domains/reservation/components/ReservationCompactRow'
 import { ReservationFilters } from '~/domains/reservation/components/ReservationFilters'
 import { ReservationRow } from '~/domains/reservation/components/ReservationRow'
@@ -58,21 +51,19 @@ export const Route = createFileRoute('/_authenticated/reservation/')({
 
 function RouteComponent() {
 	const isMobile = useIsMobile()
+	const { filters, setFilters } = useFilters(Route.id)
 	const {
-		filters: {
-			page,
-			itemsPerPage,
-			orderBy,
-			orderDirection,
-			search,
-			statuses,
-			kind,
-			from,
-			to,
-			dateMode,
-		},
-		setFilters,
-	} = useFilters(Route.id)
+		page,
+		itemsPerPage,
+		orderBy,
+		orderDirection,
+		search,
+		statuses,
+		kind,
+		from,
+		to,
+		dateMode,
+	} = filters
 
 	const isFiltered = Boolean(search || statuses?.length || from || to) || kind !== 'all'
 	const clearFilters = () =>
@@ -84,14 +75,6 @@ function RouteComponent() {
 			to: undefined,
 			page: 1,
 		})
-
-	const handleFilterClick = (nextOrderBy: GetReservationsInput['orderBy']) => {
-		setFilters({
-			orderBy: nextOrderBy,
-			orderDirection: nextOrderBy === orderBy && orderDirection === 'asc' ? 'desc' : 'asc',
-			page: 1,
-		})
-	}
 
 	/*  Get reservations query  */
 	const { data } = useSuspenseQuery(
@@ -168,34 +151,22 @@ function RouteComponent() {
 						<TableHeader>
 							<TableRow>
 								<TableHead>Akce</TableHead>
-								<TableHeadSortable
-									sorted={orderBy === 'name' ? orderDirection : false}
-									onClick={() => handleFilterClick('name')}
-								>
+								<SortHead column="name" filters={filters} setFilters={setFilters}>
 									Jméno
-								</TableHeadSortable>
+								</SortHead>
 								<TableHead>Stav</TableHead>
-								<TableHeadSortable
-									sorted={orderBy === 'startDate' ? orderDirection : false}
-									onClick={() => handleFilterClick('startDate')}
-								>
+								<SortHead column="startDate" filters={filters} setFilters={setFilters}>
 									Od
-								</TableHeadSortable>
-								<TableHeadSortable
-									sorted={orderBy === 'endDate' ? orderDirection : false}
-									onClick={() => handleFilterClick('endDate')}
-								>
+								</SortHead>
+								<SortHead column="endDate" filters={filters} setFilters={setFilters}>
 									Do
-								</TableHeadSortable>
+								</SortHead>
 								<TableHead>Telefon</TableHead>
 								<TableHead>Osoby</TableHead>
 								<TableHead>Vybavení</TableHead>
-								<TableHeadSortable
-									sorted={orderBy === 'createdAt' ? orderDirection : false}
-									onClick={() => handleFilterClick('createdAt')}
-								>
+								<SortHead column="createdAt" filters={filters} setFilters={setFilters}>
 									Vytvořeno
-								</TableHeadSortable>
+								</SortHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>

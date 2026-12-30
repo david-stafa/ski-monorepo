@@ -3,19 +3,13 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
-	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@ski-blazek/ui/components/dropdown-menu'
-import {
-	ArchiveIcon,
-	CirclePlusIcon,
-	EllipsisVerticalIcon,
-	PencilIcon,
-	Trash2Icon,
-} from 'lucide-react'
+import { EllipsisVerticalIcon, PencilIcon } from 'lucide-react'
 import { useState } from 'react'
 import type { EquipmentRow } from '../types'
 import { type EquipmentDialog, EquipmentDialogs } from './EquipmentDialogs'
+import { EquipmentMenuItems } from './EquipmentMenuItems'
 
 /** The "⋯" menu of one row in an equipment list. */
 export const EquipmentActions = ({ equipment }: { equipment: EquipmentRow }) => {
@@ -34,22 +28,10 @@ export const EquipmentActions = ({ equipment }: { equipment: EquipmentRow }) => 
 						<PencilIcon />
 						Upravit
 					</DropdownMenuItem>
-					{equipment.row.equipmentItem.retiredAt ? (
-						<DropdownMenuItem onClick={() => setOpenDialog('activate')}>
-							<CirclePlusIcon />
-							Aktivovat
-						</DropdownMenuItem>
-					) : (
-						<DropdownMenuItem onClick={() => setOpenDialog('retire')}>
-							<ArchiveIcon />
-							Archivovat
-						</DropdownMenuItem>
-					)}
-					<DropdownMenuSeparator />
-					<DropdownMenuItem variant="destructive" onClick={() => setOpenDialog('delete')}>
-						<Trash2Icon />
-						Smazat
-					</DropdownMenuItem>
+					<EquipmentMenuItems
+						isArchived={Boolean(equipment.row.equipmentItem.retiredAt)}
+						onSelect={setOpenDialog}
+					/>
 				</DropdownMenuContent>
 			</DropdownMenu>
 

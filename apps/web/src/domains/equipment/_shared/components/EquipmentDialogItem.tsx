@@ -1,39 +1,23 @@
 import { Panel } from '~/components/ui/Panel'
+import { equipmentIdentity } from '../helpers/equipmentIdentity'
 import { EQUIPMENT_TYPE_LABELS } from '../helpers/equipmentLabels'
-import { formatArticleNumber } from '../helpers/formatArticleNumber'
 import type { EquipmentRow } from '../types'
-import {
-	HelmetBadges,
-	SkiBadges,
-	SkiBootBadges,
-	SnowboardBadges,
-	SnowboardBootBadges,
-} from './badges/EquipmentBadges'
+import { EquipmentPropertyTags } from './badges/EquipmentPropertyTags'
+import { EquipmentSizeTags } from './badges/EquipmentSizeTags'
 import { IdentityTag } from './badges/IdentityTag'
 
 /** The piece a dialog asks about, laid out like the rows it was picked from. */
-export const EquipmentDialogItem = ({ equipment }: { equipment: EquipmentRow }) => {
-	const { type, row } = equipment
-
-	return (
-		<Panel className="flex flex-col gap-2 bg-transparent px-3.5 py-3">
-			<div className="flex flex-wrap items-center gap-2">
-				<IdentityTag>
-					{type === 'SKI' || type === 'SNOWBOARD'
-						? `${row.length} cm`
-						: formatArticleNumber(row.equipmentItem)}
-				</IdentityTag>
-				<span className="font-medium">{row.brand}</span>
-				{row.model && <span className="text-muted-foreground">{row.model}</span>}
-			</div>
-			<div className="flex flex-wrap items-center gap-2">
-				<span className="text-muted-foreground">{EQUIPMENT_TYPE_LABELS[type]}</span>
-				{type === 'SKI' && <SkiBadges ski={row} />}
-				{type === 'SKI_BOOT' && <SkiBootBadges boot={row} />}
-				{type === 'SNOWBOARD' && <SnowboardBadges snowboard={row} />}
-				{type === 'SNOWBOARD_BOOT' && <SnowboardBootBadges boot={row} />}
-				{type === 'HELMET' && <HelmetBadges helmet={row} />}
-			</div>
-		</Panel>
-	)
-}
+export const EquipmentDialogItem = ({ equipment }: { equipment: EquipmentRow }) => (
+	<Panel className="flex flex-col gap-2 bg-transparent px-3.5 py-3">
+		<div className="flex flex-wrap items-center gap-2">
+			<IdentityTag>{equipmentIdentity(equipment)}</IdentityTag>
+			<span className="font-medium">{equipment.row.brand}</span>
+			{equipment.row.model && <span className="text-muted-foreground">{equipment.row.model}</span>}
+		</div>
+		<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+			<span className="text-muted-foreground">{EQUIPMENT_TYPE_LABELS[equipment.type]}</span>
+			<EquipmentSizeTags equipment={equipment} />
+			<EquipmentPropertyTags equipment={equipment} />
+		</div>
+	</Panel>
+)

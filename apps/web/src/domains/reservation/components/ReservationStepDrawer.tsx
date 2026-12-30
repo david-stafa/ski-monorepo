@@ -92,8 +92,7 @@ const DrawerBody = ({ reservationId, step }: { reservationId: string; step: Shee
 	return (
 		<>
 			<SheetHeader className="border-b py-4 md:py-6">
-				{/* on a phone each button is 36px and reacts to taps on 44px */}
-				<div className="flex items-center gap-2 max-md:[&_button]:relative max-md:[&_button]:size-9 max-md:[&_button]:after:absolute max-md:[&_button]:after:-inset-1">
+				<div className="flex items-center gap-2 max-md:[&_button]:tap-target max-md:[&_button]:size-9">
 					<SheetTitle className="min-w-0">{reservation.name}</SheetTitle>
 					<DropdownMenu>
 						<DropdownMenuTrigger

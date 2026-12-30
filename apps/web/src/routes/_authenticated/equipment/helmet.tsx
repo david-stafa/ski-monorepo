@@ -1,34 +1,19 @@
-import { type GetHelmetInput, getHelmetInputSchema, isChecked } from '@ski-blazek/api/schemas'
+import { type GetHelmetInput, getHelmetInputSchema } from '@ski-blazek/api/schemas'
 import { EquipmentItemType } from '@ski-blazek/db/browser'
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableHeadSortable,
-	TableRow,
-} from '@ski-blazek/ui/components/table'
+import { Table, TableBody, TableCell } from '@ski-blazek/ui/components/table'
 import { useIsMobile } from '@ski-blazek/ui/hooks/use-mobile'
-import { cn } from '@ski-blazek/ui/lib/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { CompactList } from '~/components/ui/CompactRow'
-import { ListPanel } from '~/components/ui/ListPanel'
 import type { SortColumn } from '~/components/ui/SortField'
+import { SortHead } from '~/components/ui/SortHead'
 import { AddEquipmentButton } from '~/domains/equipment/_shared/components/AddEquipmentButton'
-import { EquipmentPropertyTags } from '~/domains/equipment/_shared/components/badges/EquipmentPropertyTags'
-import { IdentityTag } from '~/domains/equipment/_shared/components/badges/IdentityTag'
-import { EquipmentActions } from '~/domains/equipment/_shared/components/EquipmentActions'
 import { EquipmentCompactRow } from '~/domains/equipment/_shared/components/EquipmentCompactRow'
 import { EquipmentHeader } from '~/domains/equipment/_shared/components/EquipmentHeader'
-import { EquipmentLink } from '~/domains/equipment/_shared/components/EquipmentLink'
-import { StockCheckCheckbox } from '~/domains/equipment/_shared/components/StockCheckCheckbox'
+import { EquipmentListPanel } from '~/domains/equipment/_shared/components/EquipmentListPanel'
+import { EquipmentTableHeader } from '~/domains/equipment/_shared/components/EquipmentTableHeader'
+import { EquipmentTableRow } from '~/domains/equipment/_shared/components/EquipmentTableRow'
 import { colorLabel } from '~/domains/equipment/_shared/helpers/colorOptions'
-import {
-	hasEquipmentFilters,
-	NO_EQUIPMENT_FILTERS,
-} from '~/domains/equipment/_shared/helpers/equipmentFilters'
 import { equipmentSearchSchema } from '~/domains/equipment/_shared/helpers/equipmentSearchSchema'
 import {
 	SORT_BY_ARTICLE_NUMBER,
@@ -36,7 +21,6 @@ import {
 	SORT_BY_COLOR,
 	SORT_BY_MODEL,
 } from '~/domains/equipment/_shared/helpers/equipmentSort'
-import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import { formatCircumference, helmetSizeLabel } from '~/domains/equipment/helmet/helmetOptions'
 import { useFilters } from '~/hooks/useFilter'
 import { trpc } from '~/lib/trpc'
@@ -65,21 +49,8 @@ function RouteComponent() {
 	const isMobile = useIsMobile()
 	const { filters, setFilters } = useFilters(Route.id)
 	const { inventory, ...listInput } = filters
-	const { page, itemsPerPage, orderBy, orderDirection } = listInput
-	const navigate = useNavigate()
-
 	const isInventory = Boolean(inventory)
-	const isFiltered = hasEquipmentFilters(filters)
 
-	const handleFilterClick = (nextOrderBy: GetHelmetInput['orderBy']) => {
-		setFilters({
-			orderBy: nextOrderBy,
-			orderDirection: nextOrderBy === orderBy && orderDirection === 'asc' ? 'desc' : 'asc',
-			page: 1,
-		})
-	}
-
-	/*  Get Helmet Query   */
 	const { data } = useSuspenseQuery(trpc.equipment.helmet.list.queryOptions(listInput))
 
 	return (
@@ -93,163 +64,65 @@ function RouteComponent() {
 				setFilters={setFilters}
 			/>
 
-			{/*  Table  */}
-			<ListPanel
-				page={page}
-				itemsPerPage={itemsPerPage}
+			<EquipmentListPanel
+				type={EquipmentItemType.HELMET}
+				filters={filters}
+				setFilters={setFilters}
 				totalCount={data.totalCount}
-				onItemsPerPageChange={(itemsPerPage) => setFilters({ itemsPerPage, page: 1 })}
-				emptyText={
-					isFiltered ? 'Žádné helmy neodpovídají filtrům.' : 'Žádné helmy nebyly nalezeny.'
-				}
-				onClearFilters={
-					isFiltered ? () => setFilters({ ...NO_EQUIPMENT_FILTERS, page: 1 }) : undefined
-				}
 			>
 				{isMobile ? (
 					<CompactList>
-						{data.helmets.map((item) => (
+						{data.helmets.map((row) => (
 							<EquipmentCompactRow
-								key={item.id}
-								equipmentItemId={item.equipmentItemId}
-								type={EquipmentItemType.HELMET}
-								identity={formatArticleNumber(item.equipmentItem)}
-								brand={item.brand}
-								model={item.model}
+								key={row.id}
+								equipment={{ type: EquipmentItemType.HELMET, row }}
 								facts={[
-									item.size && helmetSizeLabel(item.size),
-									item.circumferenceMin !== null &&
-										formatCircumference(item.circumferenceMin, item.circumferenceMax),
-									item.color && colorLabel(item.color),
+									row.size && helmetSizeLabel(row.size),
+									row.circumferenceMin !== null &&
+										formatCircumference(row.circumferenceMin, row.circumferenceMax),
+									row.color && colorLabel(row.color),
 								]
 									.filter(Boolean)
 									.join(' · ')}
-								tags={
-									<EquipmentPropertyTags
-										gender={item.gender}
-										hasGoggles={item.withIntegratedGoggles}
-										fallback={null}
-									/>
-								}
-								actions={
-									<EquipmentActions equipment={{ type: EquipmentItemType.HELMET, row: item }} />
-								}
 								isInventory={isInventory}
-								lastCheckedAt={item.equipmentItem.lastCheckedAt}
 							/>
 						))}
 					</CompactList>
 				) : (
 					<Table>
-						<TableHeader>
-							<TableRow>
-								{isInventory && (
-									<TableHeadSortable
-										sorted={orderBy === 'lastCheckedAt' ? orderDirection : false}
-										onClick={() => handleFilterClick('lastCheckedAt')}
-										className="w-28"
-									>
-										Inventura
-									</TableHeadSortable>
-								)}
-								<TableHead>Akce</TableHead>
-								<TableHeadSortable
-									sorted={orderBy === 'articleNumber' ? orderDirection : false}
-									onClick={() => handleFilterClick('articleNumber')}
-								>
-									Číslo
-								</TableHeadSortable>
-								<TableHeadSortable
-									sorted={orderBy === 'brand' ? orderDirection : false}
-									onClick={() => handleFilterClick('brand')}
-								>
-									Značka
-								</TableHeadSortable>
-								<TableHeadSortable
-									sorted={orderBy === 'model' ? orderDirection : false}
-									onClick={() => handleFilterClick('model')}
-								>
-									Model
-								</TableHeadSortable>
-								<TableHeadSortable
-									sorted={orderBy === 'size' ? orderDirection : false}
-									onClick={() => handleFilterClick('size')}
-								>
-									Velikost
-								</TableHeadSortable>
-								<TableHeadSortable
-									sorted={orderBy === 'circumferenceMin' ? orderDirection : false}
-									onClick={() => handleFilterClick('circumferenceMin')}
-								>
-									Obvod
-								</TableHeadSortable>
-								<TableHeadSortable
-									sorted={orderBy === 'color' ? orderDirection : false}
-									onClick={() => handleFilterClick('color')}
-								>
-									Barva
-								</TableHeadSortable>
-								<TableHead>Vlastnosti</TableHead>
-							</TableRow>
-						</TableHeader>
+						<EquipmentTableHeader
+							type={EquipmentItemType.HELMET}
+							filters={filters}
+							setFilters={setFilters}
+						>
+							<SortHead column="size" filters={filters} setFilters={setFilters}>
+								Velikost
+							</SortHead>
+							<SortHead column="circumferenceMin" filters={filters} setFilters={setFilters}>
+								Obvod
+							</SortHead>
+							<SortHead column="color" filters={filters} setFilters={setFilters}>
+								Barva
+							</SortHead>
+						</EquipmentTableHeader>
 						<TableBody>
-							{data.helmets.map((item) => (
-								<TableRow
-									key={item.id}
-									onClick={() =>
-										navigate({
-											to: '/equipment/$equipmentId',
-											params: { equipmentId: item.equipmentItemId },
-										})
-									}
-									className={cn(
-										'cursor-pointer',
-										isInventory &&
-											isChecked(item.equipmentItem.lastCheckedAt) &&
-											'bg-success/10 hover:bg-success/15'
-									)}
+							{data.helmets.map((row) => (
+								<EquipmentTableRow
+									key={row.id}
+									equipment={{ type: EquipmentItemType.HELMET, row }}
+									isInventory={isInventory}
 								>
-									{isInventory && (
-										// its own control, not a click on the row
-										<TableCell onClick={(event) => event.stopPropagation()}>
-											<StockCheckCheckbox
-												equipmentItemId={item.equipmentItemId}
-												lastCheckedAt={item.equipmentItem.lastCheckedAt}
-												type={EquipmentItemType.HELMET}
-											/>
-										</TableCell>
-									)}
-									<TableCell
-										className="flex items-center gap-2"
-										// its menu and dialogs, not a click on the row
-										onClick={(event) => event.stopPropagation()}
-									>
-										<EquipmentActions equipment={{ type: EquipmentItemType.HELMET, row: item }} />
-									</TableCell>
+									<TableCell>{helmetSizeLabel(row.size)}</TableCell>
 									<TableCell>
-										<EquipmentLink equipmentItemId={item.equipmentItemId}>
-											<IdentityTag>{formatArticleNumber(item.equipmentItem)}</IdentityTag>
-										</EquipmentLink>
+										{formatCircumference(row.circumferenceMin, row.circumferenceMax)}
 									</TableCell>
-									<TableCell>{item.brand}</TableCell>
-									<TableCell>{item.model ? item.model : '—'}</TableCell>
-									<TableCell>{helmetSizeLabel(item.size)}</TableCell>
-									<TableCell>
-										{formatCircumference(item.circumferenceMin, item.circumferenceMax)}
-									</TableCell>
-									<TableCell>{colorLabel(item.color)}</TableCell>
-									<TableCell>
-										<EquipmentPropertyTags
-											gender={item.gender}
-											hasGoggles={item.withIntegratedGoggles}
-										/>
-									</TableCell>
-								</TableRow>
+									<TableCell>{colorLabel(row.color)}</TableCell>
+								</EquipmentTableRow>
 							))}
 						</TableBody>
 					</Table>
 				)}
-			</ListPanel>
+			</EquipmentListPanel>
 		</div>
 	)
 }

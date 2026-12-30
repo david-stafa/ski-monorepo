@@ -2,6 +2,7 @@ import type {
 	ArchivedFilter,
 	CheckedFilter,
 	GenderFilter,
+	PaginationInput,
 	PropertyFilter,
 } from '@ski-blazek/api/schemas'
 
@@ -17,6 +18,15 @@ export type EquipmentFilters = {
 	boaFilter?: PropertyFilter
 	gogglesFilter?: PropertyFilter
 }
+
+/** The search params every equipment list page shares. `orderBy` is a different
+ * enum per type; the shared components only pass it through, so `string`. */
+export type EquipmentListSearch = PaginationInput &
+	EquipmentFilters & {
+		orderBy: string
+		orderDirection: 'asc' | 'desc'
+		inventory?: boolean
+	}
 
 /** What an equipment list shows before anyone filters it. Sorting, page size
  * and inventory mode are not filters, so clearing leaves them alone. */

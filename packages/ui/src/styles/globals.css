@@ -10,6 +10,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* An invisible edge that makes a 36px button react to taps on 44px */
+@utility tap-target {
+	position: relative;
+	&::after {
+		content: "";
+		position: absolute;
+		/* measured from inside the button's 1px border */
+		inset: calc(-0.25rem - 1px);
+	}
+}
+
 :root {
 	--radius: 0.625rem;
 	--card: oklch(1 0 0);

@@ -34,10 +34,7 @@ export const PageHeader = ({ title, back, badges, meta, actions }: PageHeaderPro
 			</div>
 
 			{actions && (
-				// the invisible `after` makes each 36px button react to taps on 44px
-				<div className="flex shrink-0 items-center gap-2 [&_button]:relative [&_button]:after:absolute [&_button]:after:-inset-1">
-					{actions}
-				</div>
+				<div className="flex shrink-0 items-center gap-2 [&_button]:tap-target">{actions}</div>
 			)}
 		</div>
 	</header>

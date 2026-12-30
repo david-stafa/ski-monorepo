@@ -32,8 +32,7 @@ export const FilterPopover = ({ activeCount, onClear, children }: FilterPopoverP
 					<Button
 						variant="outline"
 						size={isMobile && !isActive ? 'icon' : 'default'}
-						// the invisible `after` makes the 36px button react to taps on 44px
-						className="relative after:absolute after:-inset-1"
+						className="tap-target"
 						aria-label={isActive ? `Filtry, zapnuté: ${activeCount}` : 'Filtry'}
 					/>
 				}

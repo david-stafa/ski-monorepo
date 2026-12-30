@@ -1,4 +1,4 @@
-import type { Gender } from '@ski-blazek/db/browser'
+import type { EquipmentRow } from '../../types'
 import { BoaBadge } from './BoaBadge'
 import { GenderBadge } from './GenderBadge'
 import { GogglesBadge } from './GogglesBadge'
@@ -7,33 +7,29 @@ import { OldBadge } from './OldBadge'
 import { VipBadge } from './VipBadge'
 
 type EquipmentPropertyTagsProps = {
-	/** Null is unisex, which most of the stock is, so it gets no tag. */
-	gender: Gender | null
-	/** Leave out the ones the type of equipment doesn't have. */
-	isKids?: boolean
-	isOld?: boolean
-	isVIP?: boolean
-	isBoa?: boolean
-	hasGoggles?: boolean
+	equipment: EquipmentRow
 	/** Shown when nothing applies. */
 	fallback?: string | null
 }
 
-/** The "Vlastnosti" cell of an equipment list: only what applies to the piece. */
+/** The "Vlastnosti" of a piece: only what applies to it. Unisex is most of the
+ * stock, so it gets no tag. */
 export const EquipmentPropertyTags = ({
-	gender,
-	isKids = false,
-	isOld = false,
-	isVIP = false,
-	isBoa = false,
-	hasGoggles = false,
-	fallback = '—',
+	equipment: { row },
+	fallback = null,
 }: EquipmentPropertyTagsProps) => {
-	if (!gender && !isKids && !isOld && !isVIP && !isBoa && !hasGoggles) return fallback
+	// not every type has every property
+	const isKids = 'isKids' in row && row.isKids
+	const isOld = 'isOld' in row && row.isOld
+	const isVIP = 'isVIP' in row && row.isVIP
+	const isBoa = 'isBoa' in row && row.isBoa
+	const hasGoggles = 'withIntegratedGoggles' in row && row.withIntegratedGoggles
+
+	if (!row.gender && !isKids && !isOld && !isVIP && !isBoa && !hasGoggles) return fallback
 
 	return (
 		<span className="flex flex-wrap gap-1 md:flex-nowrap">
-			{gender && <GenderBadge gender={gender} isKid={isKids} />}
+			{row.gender && <GenderBadge gender={row.gender} isKid={isKids} />}
 			{isKids && <KidsBadge />}
 			{isOld && <OldBadge />}
 			{isVIP && <VipBadge />}
