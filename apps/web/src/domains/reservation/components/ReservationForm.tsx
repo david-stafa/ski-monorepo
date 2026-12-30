@@ -39,6 +39,7 @@ import { useCreateReservation, useUpdateReservation } from '../reservationQuerie
 import { useGearLabel } from '../useGearLabel'
 import { CancelReservationDialog } from './CancelReservationDialog'
 import { EditBadge } from './EditBadge'
+import { FormCardHeader } from './FormCardHeader'
 import { FormSection } from './FormSection'
 import { PersonFormCard } from './PersonFormCard'
 
@@ -285,10 +286,10 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 			>
 				<div className="flex flex-col gap-4 xl:sticky xl:top-4">
 					<Panel className="@container">
-						<div className="flex min-h-14 items-center gap-3 border-b bg-muted/40 px-3 py-2 md:px-4">
+						<FormCardHeader>
 							<h2 className="text-base font-semibold">Základní údaje</h2>
 							<EditBadge count={edits?.baseCount ?? 0} />
-						</div>
+						</FormCardHeader>
 						<div className="divide-y">
 							<FormSection>
 								<div className="flex flex-wrap items-start gap-x-6 gap-y-3">

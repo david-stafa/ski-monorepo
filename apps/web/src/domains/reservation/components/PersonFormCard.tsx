@@ -15,6 +15,7 @@ import { personLabel } from '../helpers/personLabel'
 import { poleOptions } from '../helpers/poleOptions'
 import { EditBadge } from './EditBadge'
 import { EquipmentComboboxField } from './EquipmentComboboxField'
+import { FormCardHeader } from './FormCardHeader'
 import { FormSection } from './FormSection'
 import { GenderIcon } from './GenderIcon'
 import { RemovePersonDialog } from './RemovePersonDialog'
@@ -81,7 +82,7 @@ export const PersonFormCard = withForm({
 					// @container: the grids below reflow on the card's own width, which
 					// shrinks next to the sticky sidebar on wide screens
 					<Panel className="@container">
-						<div className="flex min-h-14 items-center gap-3 border-b bg-muted/40 px-3 py-2 md:px-4">
+						<FormCardHeader>
 							<form.Subscribe
 								selector={(state) => state.values.people[index]?.gender}
 								children={(gender) => <GenderIcon gender={gender ?? 'MALE'} />}
@@ -90,9 +91,9 @@ export const PersonFormCard = withForm({
 								selector={(state) => state.values.people[index]?.name}
 								children={(name) => (
 									<div className="flex min-w-0 flex-col">
-										<span className="truncate text-base leading-tight font-semibold">
+										<h2 className="truncate text-base leading-tight font-semibold">
 											{personLabel(name, index)}
-										</span>
+										</h2>
 										{/* once named, the number moves down here */}
 										{name && (
 											<span className="text-xs text-muted-foreground">Osoba {index + 1}</span>
@@ -133,7 +134,7 @@ export const PersonFormCard = withForm({
 								isSaved={isSaved}
 								onRemove={onRemove}
 							/>
-						</div>
+						</FormCardHeader>
 
 						<div className="divide-y">
 							<FormSection title="Osobní údaje">
@@ -346,6 +347,9 @@ export const PersonFormCard = withForm({
 										</form.AppField>
 									</EditedToggle>
 								</div>
+							</FormSection>
+
+							<FormSection>
 								<EditedField {...edited('note')}>
 									<form.AppField name={`people[${index}].note`}>
 										{(subField) => (
