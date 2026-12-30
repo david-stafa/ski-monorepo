@@ -32,19 +32,7 @@ export type UpdateSkiInput = z.infer<typeof updateSkiInputSchema>
 export const getSkiInputSchema = paginationSchema
 	.extend({
 		search: z.string().optional(),
-		orderBy: z
-			.enum([
-				'articleNumber',
-				'length',
-				'brand',
-				'model',
-				'isOld',
-				'isVIP',
-				'isKids',
-				'gender',
-				'lastCheckedAt',
-			])
-			.default('length'),
+		orderBy: z.enum(['length', 'brand', 'model', 'lastCheckedAt']).default('length'),
 		orderDirection: z.enum(['asc', 'desc']).default('asc'),
 		genderFilter: genderFilterSchema,
 		oldFilter: propertyFilterSchema,

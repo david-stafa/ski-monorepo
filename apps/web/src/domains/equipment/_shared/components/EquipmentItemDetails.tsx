@@ -1,9 +1,10 @@
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { Link } from '@tanstack/react-router'
-import { ArticleNumberBadge } from '~/domains/equipment/_shared/components/badges/ArticleNumberBadge'
 import { EquipmentItemBadges } from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
+import { IdentityTag } from '~/domains/equipment/_shared/components/badges/IdentityTag'
 import { EquipmentItemName } from '~/domains/equipment/_shared/components/EquipmentItemName'
 import { EQUIPMENT_TYPE_LABELS } from '~/domains/equipment/_shared/helpers/equipmentLabels'
+import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import type { AvailableItem } from '~/domains/equipment/_shared/types'
 
 type EquipmentItemDetailsProps = {
@@ -37,7 +38,7 @@ export const EquipmentItemDetails = ({
 	)
 	const name = (
 		<>
-			<ArticleNumberBadge articleGroup={item.articleGroup} articleNumber={item.articleNumber} />
+			<IdentityTag>{formatArticleNumber(item)}</IdentityTag>
 			<EquipmentItemName item={item} />
 		</>
 	)

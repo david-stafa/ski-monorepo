@@ -1,4 +1,4 @@
-import { Badge } from '@ski-blazek/ui/components/badge'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 import { KidsBadge } from '~/domains/equipment/_shared/components/badges/KidsBadge'
 import { LengthBadge } from '~/domains/equipment/_shared/components/badges/LengthBadge'
 import type { SnowboardBootDetail } from '~/domains/equipment/_shared/types'
@@ -15,7 +15,7 @@ export const SnowboardBootOption = ({
 		article={article}
 		flags={
 			<>
-				{boot.isBoa && <Badge variant="outline">BOA</Badge>}
+				{boot.isBoa && <PropertyTag>BOA</PropertyTag>}
 				{boot.isKids && <KidsBadge />}
 			</>
 		}

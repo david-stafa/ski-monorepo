@@ -1,9 +1,19 @@
-import type { ArchivedFilter, CheckedFilter } from '@ski-blazek/api/schemas'
+import type {
+	ArchivedFilter,
+	CheckedFilter,
+	GenderFilter,
+	PropertyFilter,
+} from '@ski-blazek/api/schemas'
 
-type EquipmentFilters = {
+export type EquipmentFilters = {
 	search?: string
 	checkedFilter: CheckedFilter
 	archivedFilter: ArchivedFilter
+	genderFilter: GenderFilter
+	/** Missing on the types that don't have the property. */
+	kidsFilter?: PropertyFilter
+	oldFilter?: PropertyFilter
+	vipFilter?: PropertyFilter
 }
 
 /** What an equipment list shows before anyone filters it. Sorting, page size
@@ -12,9 +22,21 @@ export const NO_EQUIPMENT_FILTERS: EquipmentFilters = {
 	search: undefined,
 	checkedFilter: 'all',
 	archivedFilter: 'active',
+	genderFilter: 'all',
+	// undefined takes them out of the URL, which means "all" for a type that
+	// has the property and nothing for one that doesn't
+	kidsFilter: undefined,
+	oldFilter: undefined,
+	vipFilter: undefined,
 }
 
-export const hasEquipmentFilters = ({ search, checkedFilter, archivedFilter }: EquipmentFilters) =>
-	Boolean(search) ||
-	checkedFilter !== NO_EQUIPMENT_FILTERS.checkedFilter ||
-	archivedFilter !== NO_EQUIPMENT_FILTERS.archivedFilter
+const isPropertyFiltered = (filter: PropertyFilter = 'all') => filter !== 'all'
+
+export const hasEquipmentFilters = (filters: EquipmentFilters) =>
+	Boolean(filters.search) ||
+	filters.checkedFilter !== NO_EQUIPMENT_FILTERS.checkedFilter ||
+	filters.archivedFilter !== NO_EQUIPMENT_FILTERS.archivedFilter ||
+	filters.genderFilter !== NO_EQUIPMENT_FILTERS.genderFilter ||
+	isPropertyFiltered(filters.kidsFilter) ||
+	isPropertyFiltered(filters.oldFilter) ||
+	isPropertyFiltered(filters.vipFilter)

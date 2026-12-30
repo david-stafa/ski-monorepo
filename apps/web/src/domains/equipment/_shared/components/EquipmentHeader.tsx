@@ -1,21 +1,20 @@
-import type { ArchivedFilter, CheckedFilter, PaginationInput } from '@ski-blazek/api/schemas'
+import type { PaginationInput } from '@ski-blazek/api/schemas'
 import type { EquipmentItemType } from '@ski-blazek/db/browser'
 import type { ReactNode } from 'react'
 import { PageHeader } from '~/components/ui/PageHeader'
 import { ResetFiltersButton } from '~/components/ui/ResetFiltersButton'
 import { SearchField } from '~/components/ui/SearchField'
+import type { EquipmentFilters } from '../helpers/equipmentFilters'
 import { EquipmentDropdown } from './EquipmentDropdown'
 import { EquipmentFilterButton } from './EquipmentFilterButton'
 
 /*  The search params every equipment list page shares. `orderBy` is a
     different enum per type — the header only passes it through, so `string`.  */
-type EquipmentListSearch = PaginationInput & {
-	search?: string
-	orderBy: string
-	orderDirection: 'asc' | 'desc'
-	checkedFilter: CheckedFilter
-	archivedFilter: ArchivedFilter
-}
+type EquipmentListSearch = PaginationInput &
+	EquipmentFilters & {
+		orderBy: string
+		orderDirection: 'asc' | 'desc'
+	}
 
 type EquipmentHeaderProps = {
 	label: string
@@ -38,9 +37,8 @@ export const EquipmentHeader = ({
 	setFilters,
 	resetFilters,
 }: EquipmentHeaderProps) => {
-	const { page, itemsPerPage, orderBy, orderDirection, search, checkedFilter, archivedFilter } =
-		filters
-	const isInventory = Boolean(filters.inventory)
+	const { inventory, ...currentSearch } = filters
+	const isInventory = Boolean(inventory)
 
 	return (
 		<>
@@ -66,7 +64,10 @@ export const EquipmentHeader = ({
 
 			{/*  Search and filters  */}
 			<div className="flex items-center justify-between gap-2">
-				<SearchField searchValue={search} onSearch={(search) => setFilters({ search, page: 1 })} />
+				<SearchField
+					searchValue={filters.search}
+					onSearch={(search) => setFilters({ search, page: 1 })}
+				/>
 
 				<div className="flex items-center gap-2">
 					<ResetFiltersButton
@@ -77,22 +78,12 @@ export const EquipmentHeader = ({
 							isInventory ? () => setFilters({ ...defaultSearch, search: undefined }) : resetFilters
 						}
 						defaultSearch={defaultSearch}
-						currentSearch={{
-							page,
-							itemsPerPage,
-							orderBy,
-							orderDirection,
-							search,
-							checkedFilter,
-							archivedFilter,
-						}}
+						currentSearch={currentSearch}
 					/>
 
 					<EquipmentFilterButton
-						archivedFilter={archivedFilter}
-						onArchivedFilterChange={(archivedFilter) => setFilters({ archivedFilter, page: 1 })}
-						inventuraFilter={checkedFilter}
-						onInventuraFilterChange={(checkedFilter) => setFilters({ checkedFilter, page: 1 })}
+						filters={filters}
+						onFiltersChange={(changed) => setFilters({ ...changed, page: 1 })}
 						isInventura={isInventory}
 					/>
 				</div>

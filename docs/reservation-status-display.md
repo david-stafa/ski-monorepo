@@ -2,30 +2,34 @@
 
 Inventory for the status-display cleanup. Terms are the ones in `CONTEXT.md`.
 
+A coloured badge always means a status or a flag. What a piece of equipment is (Dámské, Dětské, VIP, its size) is a `PropertyTag` (`apps/web/src/components/ui/PropertyTag.tsx`): a grey outline with colour only in the icon, so it never competes with something staff have to act on.
+
 ## Statuses
 
 Where an item, person or reservation is in its lifecycle. An item has its own; a person and a reservation have a rolled-up one (the least advanced status that isn't Cancelled). Labels and colours live in `RESERVATION_STATUS_META` (`apps/web/src/domains/reservation/helpers/reservationStatus.ts`). A status is always shown as a badge (list, detail and drawer alike), never as plain text.
 
-| Status    | Means                                    | Label       | Badge               |
-| --------- | ---------------------------------------- | ----------- | ------------------- |
-| Booked    | promised for the dates, nothing done yet | Rezervováno | `secondary` (grey)  |
-| Prepared  | ready to hand over                       | Připraveno  | `cyan`              |
-| Picked up | the customer has it                      | Vyzvednuto  | `violet`            |
-| Returned  | back in the shop                         | Vráceno     | `success` (green)   |
-| Cancelled | won't go out on this reservation         | Zrušeno     | `destructive` (red) |
+| Status    | Means                                    | Label       | Badge                                   |
+| --------- | ---------------------------------------- | ----------- | --------------------------------------- |
+| Booked    | promised for the dates, nothing done yet | Rezervováno | `secondary` (grey)                      |
+| Prepared  | ready to hand over                       | Připraveno  | `cyan`                                  |
+| Picked up | the customer has it                      | Vyzvednuto  | `violet`                                |
+| Returned  | back in the shop                         | Vráceno     | `success` (green)                       |
+| Cancelled | won't go out on this reservation         | Zrušeno     | `struck` (grey outline, struck through) |
+
+Cancelled is not red because it needs no action: solid red always means Nevráceno.
 
 ## Flags
 
 Something staff need to deal with, worked out by the API from the status and the reservation's dates. Labels and badges live in `apps/web/src/domains/reservation/components/FlagBadges.tsx`.
 
-| Flag          | Means                                            | Label          | Badge                                        |
-| ------------- | ------------------------------------------------ | -------------- | -------------------------------------------- |
-| Prep today    | still Booked on the start date: prepare it today | Připravit dnes | `info` (primary tint), no icon               |
-| Late prep     | still Booked after the start date                | Nepřipraveno   | `warning`, semibold, with a warning triangle |
-| Missed pickup | still Prepared after the start date              | Nevyzvednuto   | `warning`, semibold, with a warning triangle |
-| Overdue       | still Picked up after the end date               | Nevráceno      | `warning`, semibold, with a warning triangle |
+| Flag          | Means                                            | Label          | Badge                                             |
+| ------------- | ------------------------------------------------ | -------------- | ------------------------------------------------- |
+| Prep today    | still Booked on the start date: prepare it today | Připravit dnes | `blue`, no icon                                   |
+| Late prep     | still Booked after the start date                | Nepřipraveno   | `amberOutline`, semibold, with a warning triangle |
+| Missed pickup | still Prepared after the start date              | Nevyzvednuto   | `orange`, semibold, with a warning triangle       |
+| Overdue       | still Picked up after the end date               | Nevráceno      | `redSolid`, semibold, with a warning triangle     |
 
-A Late prep, Missed pickup or Overdue item also has its equipment label in red.
+The three late flags get louder in lifecycle order: outline, soft fill, solid fill.
 
 ## How many at once
 

@@ -1,5 +1,4 @@
 import { canCancel, canEdit, nextStatus } from '@ski-blazek/api/schemas'
-import { Badge } from '@ski-blazek/ui/components/badge'
 import { Button } from '@ski-blazek/ui/components/button'
 import {
 	DropdownMenu,
@@ -19,6 +18,7 @@ import {
 import { useState } from 'react'
 import { PageHeader } from '~/components/ui/PageHeader'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 import { CancelReservationDialog } from '~/domains/reservation/components/CancelReservationDialog'
 import { FlagBadges } from '~/domains/reservation/components/FlagBadges'
 import { Note } from '~/domains/reservation/components/Note'
@@ -72,7 +72,7 @@ function RouteComponent() {
 				title={reservation.name}
 				badges={
 					<>
-						{reservation.seasonal && <Badge variant="outline">Sezónní</Badge>}
+						{reservation.seasonal && <PropertyTag>Sezónní</PropertyTag>}
 						<FlagBadges flags={reservation} />
 					</>
 				}

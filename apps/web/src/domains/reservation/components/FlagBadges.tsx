@@ -64,8 +64,3 @@ export const FlagsOrStatus = ({ flags, status, direction }: FlagsOrStatusProps) 
 		</span>
 	)
 }
-
-/** Whether an item is behind — should have been prepared, collected or
- * brought back already — so its label should stand out. Prep today is still
- * on time. */
-export const isItemBehind = (item: Flags) => item.latePrep || item.missedPickup || item.overdue

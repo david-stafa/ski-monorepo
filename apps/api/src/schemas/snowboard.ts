@@ -24,9 +24,7 @@ export type UpdateSnowboardInput = z.infer<typeof updateSnowboardInputSchema>
 export const getSnowboardInputSchema = paginationSchema
 	.extend({
 		search: z.string().optional(),
-		orderBy: z
-			.enum(['articleNumber', 'length', 'brand', 'model', 'gender', 'lastCheckedAt'])
-			.default('length'),
+		orderBy: z.enum(['length', 'brand', 'model', 'lastCheckedAt']).default('length'),
 		orderDirection: z.enum(['asc', 'desc']).default('asc'),
 		genderFilter: genderFilterSchema,
 	})

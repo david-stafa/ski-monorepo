@@ -52,9 +52,9 @@ export const StockSweepDialog = ({ open, onOpenChange, type }: StockSweepDialogP
 						Archivovat nezkontrolované ({items.length})
 					</DialogTitle>
 					<DialogDescription>
-						Tyto kusy nebyly v letošní inventuře zkontrolovány. Archivací zůstanou zachovány
-						historické rezervace a jejich čísla se uvolní pro nové vybavení. Jednotlivé kusy můžete
-						kdykoli znovu aktivovat.
+						Tyto kusy nebyly v letošní inventuře zkontrolovány. Jsou tu všechny, i ty, které filtry
+						v seznamu právě skrývají. Archivací zůstanou zachovány historické rezervace a jejich
+						čísla se uvolní pro nové vybavení. Jednotlivé kusy můžete kdykoli znovu aktivovat.
 					</DialogDescription>
 				</DialogHeader>
 

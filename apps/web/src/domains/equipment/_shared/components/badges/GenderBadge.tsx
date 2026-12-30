@@ -1,34 +1,24 @@
 import { Gender } from '@ski-blazek/db/browser'
-import { Badge } from '@ski-blazek/ui/components/badge'
-import { CircleSmallIcon, MarsIcon, VenusIcon } from 'lucide-react'
+import { MarsIcon, VenusIcon } from 'lucide-react'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 
-export const GenderBadge = ({
-	gender,
-	isKid = false,
-}: {
-	gender: Gender | null
+type GenderBadgeProps = {
+	gender: Gender
 	isKid?: boolean
-}) => {
+}
+
+export const GenderBadge = ({ gender, isKid = false }: GenderBadgeProps) => {
 	if (gender === Gender.MALE) {
 		return (
-			<Badge variant="outline">
-				<MarsIcon className="text-blue-600 dark:text-blue-400" />
+			<PropertyTag icon={<MarsIcon className="text-blue-600 dark:text-blue-400" />}>
 				{isKid ? 'Klučičí' : 'Pánské'}
-			</Badge>
-		)
-	} else if (gender === Gender.FEMALE) {
-		return (
-			<Badge variant="outline">
-				<VenusIcon className="text-pink-600 dark:text-pink-400" />
-				{isKid ? 'Dívčí' : 'Dámské'}
-			</Badge>
-		)
-	} else {
-		return (
-			<Badge variant="outline">
-				<CircleSmallIcon className="text-muted-foreground" />
-				Unisex
-			</Badge>
+			</PropertyTag>
 		)
 	}
+
+	return (
+		<PropertyTag icon={<VenusIcon className="text-pink-600 dark:text-pink-400" />}>
+			{isKid ? 'Dívčí' : 'Dámské'}
+		</PropertyTag>
+	)
 }

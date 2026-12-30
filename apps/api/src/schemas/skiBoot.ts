@@ -32,16 +32,7 @@ export const getSkiBootInputSchema = paginationSchema
 	.extend({
 		search: z.string().optional(),
 		orderBy: z
-			.enum([
-				'articleNumber',
-				'length',
-				'brand',
-				'model',
-				'color',
-				'gender',
-				'isKids',
-				'lastCheckedAt',
-			])
+			.enum(['articleNumber', 'length', 'brand', 'model', 'color', 'lastCheckedAt'])
 			.default('articleNumber'),
 		orderDirection: z.enum(['asc', 'desc']).default('asc'),
 		genderFilter: genderFilterSchema,

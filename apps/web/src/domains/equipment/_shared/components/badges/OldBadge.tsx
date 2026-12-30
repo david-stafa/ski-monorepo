@@ -1,11 +1,6 @@
-import { Badge } from '@ski-blazek/ui/components/badge'
 import { HistoryIcon } from 'lucide-react'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 
-export const OldBadge = () => {
-	return (
-		<Badge variant="outline">
-			<HistoryIcon className="text-muted-foreground" />
-			Starší
-		</Badge>
-	)
-}
+export const OldBadge = () => (
+	<PropertyTag icon={<HistoryIcon className="text-muted-foreground" />}>Starší</PropertyTag>
+)

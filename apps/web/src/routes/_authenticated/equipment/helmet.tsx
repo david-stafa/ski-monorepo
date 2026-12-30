@@ -12,9 +12,9 @@ import {
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { z } from 'zod'
 import { ListPanel } from '~/components/ui/ListPanel'
-import { GenderBadge } from '~/domains/equipment/_shared/components/badges/GenderBadge'
+import { EquipmentPropertyTags } from '~/domains/equipment/_shared/components/badges/EquipmentPropertyTags'
+import { IdentityTag } from '~/domains/equipment/_shared/components/badges/IdentityTag'
 import { EquipmentHeader } from '~/domains/equipment/_shared/components/EquipmentHeader'
 import { EquipmentLink } from '~/domains/equipment/_shared/components/EquipmentLink'
 import { StockCheckCheckbox } from '~/domains/equipment/_shared/components/StockCheckCheckbox'
@@ -23,6 +23,7 @@ import {
 	hasEquipmentFilters,
 	NO_EQUIPMENT_FILTERS,
 } from '~/domains/equipment/_shared/helpers/equipmentFilters'
+import { equipmentSearchSchema } from '~/domains/equipment/_shared/helpers/equipmentSearchSchema'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import { AddHelmetButton } from '~/domains/equipment/helmet/components/AddHelmetButton'
 import { HelmetActions } from '~/domains/equipment/helmet/components/HelmetActions'
@@ -31,20 +32,8 @@ import { useFilters } from '~/hooks/useFilter'
 import { trpc } from '~/lib/trpc'
 
 export const Route = createFileRoute('/_authenticated/equipment/helmet')({
-	// `inventory` is client-only — it toggles the stock-check UI and is
-	// deliberately left out of `loaderDeps`, so it never reaches the API.
-	validateSearch: getHelmetInputSchema.extend({ inventory: z.boolean().optional() }),
-	loaderDeps: ({
-		search: { page, itemsPerPage, orderBy, orderDirection, search, checkedFilter, archivedFilter },
-	}) => ({
-		page,
-		itemsPerPage,
-		orderBy,
-		orderDirection,
-		search,
-		checkedFilter,
-		archivedFilter,
-	}),
+	validateSearch: equipmentSearchSchema(getHelmetInputSchema),
+	loaderDeps: ({ search: { inventory: _inventory, ...listInput } }) => listInput,
 	loader: async ({ context, deps }) => {
 		return context.queryClient.ensureQueryData(
 			context.trpc.equipment.helmet.list.queryOptions(deps)
@@ -55,11 +44,11 @@ export const Route = createFileRoute('/_authenticated/equipment/helmet')({
 
 function RouteComponent() {
 	const { filters, setFilters, resetFilters } = useFilters(Route.id)
-	const { page, itemsPerPage, orderBy, orderDirection, search, checkedFilter, archivedFilter } =
-		filters
+	const { inventory, ...listInput } = filters
+	const { page, itemsPerPage, orderBy, orderDirection } = listInput
 	const navigate = useNavigate()
 
-	const isInventory = Boolean(filters.inventory)
+	const isInventory = Boolean(inventory)
 	const isFiltered = hasEquipmentFilters(filters)
 	const defaultSearch = getHelmetInputSchema.parse({})
 
@@ -72,17 +61,7 @@ function RouteComponent() {
 	}
 
 	/*  Get Helmet Query   */
-	const { data } = useSuspenseQuery(
-		trpc.equipment.helmet.list.queryOptions({
-			page,
-			itemsPerPage,
-			orderBy,
-			orderDirection,
-			search,
-			checkedFilter,
-			archivedFilter,
-		})
-	)
+	const { data } = useSuspenseQuery(trpc.equipment.helmet.list.queryOptions(listInput))
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -159,17 +138,12 @@ function RouteComponent() {
 								Barva
 							</TableHeadSortable>
 							<TableHeadSortable
-								sorted={orderBy === 'gender' ? orderDirection : false}
-								onClick={() => handleFilterClick('gender')}
-							>
-								Pohlaví
-							</TableHeadSortable>
-							<TableHeadSortable
 								sorted={orderBy === 'withIntegratedGoggles' ? orderDirection : false}
 								onClick={() => handleFilterClick('withIntegratedGoggles')}
 							>
 								Integrované brýle
 							</TableHeadSortable>
+							<TableHead>Vlastnosti</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -208,7 +182,7 @@ function RouteComponent() {
 								</TableCell>
 								<TableCell>
 									<EquipmentLink equipmentItemId={item.equipmentItemId}>
-										{formatArticleNumber(item.equipmentItem)}
+										<IdentityTag>{formatArticleNumber(item.equipmentItem)}</IdentityTag>
 									</EquipmentLink>
 								</TableCell>
 								<TableCell>{item.brand}</TableCell>
@@ -218,10 +192,10 @@ function RouteComponent() {
 									{formatCircumference(item.circumferenceMin, item.circumferenceMax)}
 								</TableCell>
 								<TableCell>{colorLabel(item.color)}</TableCell>
-								<TableCell>
-									<GenderBadge gender={item.gender} />
-								</TableCell>
 								<TableCell>{item.withIntegratedGoggles ? 'Ano' : '—'}</TableCell>
+								<TableCell>
+									<EquipmentPropertyTags gender={item.gender} />
+								</TableCell>
 							</TableRow>
 						))}
 					</TableBody>

@@ -86,6 +86,13 @@ describe('ski list filters', () => {
 		expect(skis.map((ski) => ski.model)).toEqual(['Kids Head 2'])
 		expect(totalCount).toBe(2)
 	})
+
+	it('refuses to sort by a property', async () => {
+		await expect(
+			// @ts-expect-error not a sort column any more
+			caller.equipment.ski.list({ orderBy: 'isVIP' })
+		).rejects.toMatchObject({ code: 'BAD_REQUEST' })
+	})
 })
 
 describe('the other lists', () => {

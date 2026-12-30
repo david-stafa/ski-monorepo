@@ -3,7 +3,6 @@ import type { Prisma } from '@ski-blazek/db/browser'
 import type { GetSkiInput } from '../../../../schemas/ski'
 import {
 	archivedWhere,
-	articleNumberOrderBy,
 	articleNumberSearchFilter,
 	checkedWhere,
 	genderWhere,
@@ -47,11 +46,9 @@ export const listSkis = async ({
 	}
 
 	const orderByClause: Prisma.SkiOrderByWithRelationInput[] = [
-		...(orderBy === 'articleNumber'
-			? articleNumberOrderBy(orderDirection)
-			: orderBy === 'lastCheckedAt'
-				? lastCheckedOrderBy(orderDirection)
-				: [{ [orderBy]: orderDirection }, { brand: 'asc' as const }]),
+		...(orderBy === 'lastCheckedAt'
+			? lastCheckedOrderBy(orderDirection)
+			: [{ [orderBy]: orderDirection }, { brand: 'asc' as const }]),
 		/*  Last key, always unique: without it Postgres is free to reorder rows that
 		    tie on the sort column, so writing to one (ticking it off during an
 		    inventura) makes it jump within its group — and across pages.  */

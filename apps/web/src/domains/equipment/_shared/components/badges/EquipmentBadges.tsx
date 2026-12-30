@@ -1,4 +1,4 @@
-import { Badge } from '@ski-blazek/ui/components/badge'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import type {
 	AvailableItem,
@@ -89,7 +89,7 @@ export const SnowboardBootBadges = ({
 } & HideSizeProp) => (
 	<div className="flex flex-row gap-1">
 		{!hideSize && <LengthBadge length={boot.length} unit="mp" />}
-		{boot.isBoa && <Badge variant="outline">BOA</Badge>}
+		{boot.isBoa && <PropertyTag>BOA</PropertyTag>}
 		{boot.isKids && boot.length > 22 && <KidsBadge />}
 		{boot.gender === 'FEMALE' && <GenderBadge gender="FEMALE" isKid={boot.isKids} />}
 	</div>
@@ -109,13 +109,13 @@ export const HelmetBadges = ({
 
 	return (
 		<div className="flex flex-row gap-1">
-			{helmet.size && !hideSize && <Badge variant="outline">{helmetSizeLabel(helmet.size)}</Badge>}
+			{helmet.size && !hideSize && <PropertyTag>{helmetSizeLabel(helmet.size)}</PropertyTag>}
 			{hasCircumference && !(hideSize && circumferenceIsTheSize) && (
-				<Badge variant="outline">
+				<PropertyTag>
 					{formatCircumference(helmet.circumferenceMin, helmet.circumferenceMax)}
-				</Badge>
+				</PropertyTag>
 			)}
-			{helmet.withIntegratedGoggles && <Badge variant="outline">S brýlemi</Badge>}
+			{helmet.withIntegratedGoggles && <PropertyTag>S brýlemi</PropertyTag>}
 			{helmet.gender === 'FEMALE' && <GenderBadge gender="FEMALE" />}
 		</div>
 	)

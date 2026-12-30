@@ -109,7 +109,6 @@ export const getHelmetInputSchema = paginationSchema
 				'circumferenceMin',
 				'color',
 				'withIntegratedGoggles',
-				'gender',
 				'lastCheckedAt',
 			])
 			.default('articleNumber'),

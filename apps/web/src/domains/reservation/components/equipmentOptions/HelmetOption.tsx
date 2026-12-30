@@ -1,4 +1,4 @@
-import { Badge } from '@ski-blazek/ui/components/badge'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 import { colorLabel } from '~/domains/equipment/_shared/helpers/colorOptions'
 import type { HelmetDetail } from '~/domains/equipment/_shared/types'
 import { formatCircumference, helmetSizeLabel } from '~/domains/equipment/helmet/helmetOptions'
@@ -12,9 +12,9 @@ export const HelmetOption = ({ article, helmet }: { article: string; helmet: Hel
 	return (
 		<OptionRow
 			article={article}
-			flags={helmet.withIntegratedGoggles ? <Badge variant="outline">S brýlemi</Badge> : undefined}
+			flags={helmet.withIntegratedGoggles ? <PropertyTag>S brýlemi</PropertyTag> : undefined}
 		>
-			{helmet.size && <Badge variant="secondary">{helmetSizeLabel(helmet.size)}</Badge>}
+			{helmet.size && <PropertyTag>{helmetSizeLabel(helmet.size)}</PropertyTag>}
 			<OptionName brand={helmet.brand} model={helmet.model} />
 			<span className="text-muted-foreground">{colorLabel(helmet.color)}</span>
 			{hasCircumference && (

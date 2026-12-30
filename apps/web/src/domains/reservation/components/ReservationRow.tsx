@@ -1,8 +1,8 @@
-import { Badge } from '@ski-blazek/ui/components/badge'
 import { TableCell, TableRow } from '@ski-blazek/ui/components/table'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
+import { PropertyTag } from '~/components/ui/PropertyTag'
 import { formatDate } from '~/lib/format'
 import type { ReservationListItem } from '../reservation.types'
 import { FlagsOrStatus } from './FlagBadges'
@@ -51,9 +51,9 @@ export const ReservationRow = ({ reservation, onOpen, showCreatedAt }: Reservati
 					</Link>
 				)}
 				{reservation.seasonal && (
-					<Badge variant="outline" className="ml-2">
-						Sezónní
-					</Badge>
+					<span className="ml-2">
+						<PropertyTag>Sezónní</PropertyTag>
+					</span>
 				)}
 			</TableCell>
 			<TableCell>
