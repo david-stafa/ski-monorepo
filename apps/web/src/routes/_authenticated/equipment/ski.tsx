@@ -83,7 +83,6 @@ function RouteComponent() {
 			<EquipmentHeader
 				label="Lyže"
 				type={EquipmentItemType.SKI}
-				totalCount={data.totalCount}
 				addButton={<AddSkiButton />}
 				filters={filters}
 				defaultSearch={defaultSearch}

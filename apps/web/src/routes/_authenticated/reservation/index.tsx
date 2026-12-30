@@ -8,10 +8,10 @@ import {
 	TableHeadSortable,
 	TableRow,
 } from '@ski-blazek/ui/components/table'
-import { TypographyH1 } from '@ski-blazek/ui/components/typography'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { CustomItemPerPageSelect, CustomPagination } from '~/components/ui/CustomPagination'
+import { PageHeader } from '~/components/ui/PageHeader'
 import { ResetFiltersButton } from '~/components/ui/ResetFiltersButton'
 import { SearchField } from '~/components/ui/SearchField'
 import { ReservationFilters } from '~/domains/reservation/components/ReservationFilters'
@@ -97,11 +97,7 @@ function RouteComponent() {
 
 	return (
 		<div className="flex flex-col gap-4">
-			{/*  Title with total count  */}
-			<TypographyH1>
-				Rezervace
-				<span className="ml-1 align-super text-sm text-gray-500">({data.totalCount})</span>
-			</TypographyH1>
+			<PageHeader title="Rezervace" />
 
 			{/*  Create reservation, filters and reset  */}
 			<div className="flex items-center justify-between gap-2">

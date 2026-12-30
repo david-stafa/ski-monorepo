@@ -31,7 +31,7 @@ export const EquipmentDropdown = ({
 		<>
 			<DropdownMenu>
 				<DropdownMenuTrigger
-					render={<Button variant="outline" size="icon-lg" aria-label="Další akce" />}
+					render={<Button variant="outline" size="icon" aria-label="Další akce" />}
 				>
 					<EllipsisVerticalIcon />
 				</DropdownMenuTrigger>

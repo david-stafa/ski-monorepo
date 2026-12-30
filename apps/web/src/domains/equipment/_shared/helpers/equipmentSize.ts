@@ -2,7 +2,7 @@ import type { AvailableItem } from '~/domains/equipment/_shared/types'
 import { formatCircumference, helmetSizeLabel } from '~/domains/equipment/helmet/helmetOptions'
 
 /**
- * The measurement a piece is picked by, for the detail header's tile. Null
+ * The measurement a piece is picked by, for the detail header. Null
  * only for a helmet nobody has measured yet.
  */
 export const equipmentSize = (item: AvailableItem): { label: string; value: string } | null => {

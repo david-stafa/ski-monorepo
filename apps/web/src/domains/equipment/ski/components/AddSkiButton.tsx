@@ -19,7 +19,7 @@ export const AddSkiButton = () => {
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger
-				render={<Button size={isMobile ? 'icon-lg' : 'lg'} aria-label="Přidat lyže" />}
+				render={<Button size={isMobile ? 'icon' : 'default'} aria-label="Přidat lyže" />}
 			>
 				<PlusIcon />
 				{!isMobile && 'Přidat lyže'}

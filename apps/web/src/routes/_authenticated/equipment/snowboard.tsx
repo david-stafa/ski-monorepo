@@ -82,7 +82,6 @@ function RouteComponent() {
 			<EquipmentHeader
 				label="Snowboardy"
 				type={EquipmentItemType.SNOWBOARD}
-				totalCount={data.totalCount}
 				addButton={<AddSnowboardButton />}
 				filters={filters}
 				defaultSearch={defaultSearch}

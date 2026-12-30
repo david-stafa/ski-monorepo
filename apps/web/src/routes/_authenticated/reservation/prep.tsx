@@ -8,11 +8,11 @@ import {
 	TableHeadSortable,
 	TableRow,
 } from '@ski-blazek/ui/components/table'
-import { TypographyH1 } from '@ski-blazek/ui/components/typography'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { CustomItemPerPageSelect, CustomPagination } from '~/components/ui/CustomPagination'
+import { PageHeader } from '~/components/ui/PageHeader'
 import { ReservationListToolbar } from '~/domains/reservation/components/ReservationListToolbar'
 import { ReservationRow } from '~/domains/reservation/components/ReservationRow'
 import { ReservationStepDrawer } from '~/domains/reservation/components/ReservationStepDrawer'
@@ -47,11 +47,7 @@ function RouteComponent() {
 	return (
 		// one gap spaces the whole page: the components themselves carry no margins
 		<div className="flex flex-col gap-4">
-			{/*  Title with total count  */}
-			<TypographyH1>
-				Příprava
-				<span className="ml-1 align-super text-sm text-gray-500">({data.totalCount})</span>
-			</TypographyH1>
+			<PageHeader title="Příprava" />
 
 			<ReservationListToolbar
 				from={from}

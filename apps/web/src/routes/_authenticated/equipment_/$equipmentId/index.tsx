@@ -8,15 +8,15 @@ import {
 	TableHeader,
 	TableRow,
 } from '@ski-blazek/ui/components/table'
-import { TypographyH1 } from '@ski-blazek/ui/components/typography'
 import { cn } from '@ski-blazek/ui/lib/utils'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { startOfDay } from 'date-fns'
+import { PageHeader } from '~/components/ui/PageHeader'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import { EquipmentFlagBadges } from '~/domains/equipment/_shared/components/badges/EquipmentBadges'
 import { EquipmentDetailActions } from '~/domains/equipment/_shared/components/EquipmentDetailActions'
-import { EQUIPMENT_TYPE_LABELS } from '~/domains/equipment/_shared/helpers/equipmentLabels'
+import { EQUIPMENT_LISTS } from '~/domains/equipment/_shared/helpers/equipmentLists'
 import { equipmentSize } from '~/domains/equipment/_shared/helpers/equipmentSize'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import { ReservationStatusBadge } from '~/domains/reservation/components/ReservationStatusBadge'
@@ -57,43 +57,37 @@ function RouteComponent() {
 	const nextReservation = upcoming.at(-1)
 
 	const size = equipmentSize(equipmentItem)
+	const number = formatArticleNumber(equipmentItem)
+	// Skis and snowboards are looked for by length; boots and helmets by the
+	// number stickered on them
+	const leadsWithLength = Boolean(equipmentItem.ski ?? equipmentItem.snowboard)
 
 	return (
-		<div>
-			{/*  Type and actions, the name across the full width, then what it is  */}
-			<section className="mb-6 flex flex-col gap-3">
-				<div className="flex items-center justify-between gap-3">
-					<div className="flex flex-wrap items-center gap-2">
-						<span className="text-sm font-medium tracking-wider text-muted-foreground uppercase">
-							{EQUIPMENT_TYPE_LABELS[equipmentItem.type]}
-						</span>
+		<div className="flex flex-col gap-4">
+			<PageHeader
+				back={EQUIPMENT_LISTS[equipmentItem.type]}
+				title={
+					<span className={cn(equipmentItem.retiredAt && 'text-muted-foreground')}>
+						<span className="mr-1 rounded-md bg-muted px-2 py-0.5 text-lg font-medium whitespace-nowrap tabular-nums">
+							{leadsWithLength ? size?.value : number}
+						</span>{' '}
+						{detail?.brand} <span className="text-muted-foreground">{detail?.model}</span>
+					</span>
+				}
+				badges={
+					<>
+						<EquipmentFlagBadges item={equipmentItem} />
 						{equipmentItem.retiredAt && (
 							<Badge variant="outline">Archivováno {formatDate(equipmentItem.retiredAt)}</Badge>
 						)}
-					</div>
-					<EquipmentDetailActions equipmentItem={equipmentItem} />
-				</div>
-
-				<TypographyH1 className={cn(equipmentItem.retiredAt && 'text-muted-foreground')}>
-					{detail?.brand}
-					{detail?.model && (
-						<span className="ml-3 font-semibold text-muted-foreground">{detail.model}</span>
-					)}
-				</TypographyH1>
-
-				{/*  Number and size are what staff look for, so they get tiles  */}
-				<div className="mt-1 flex flex-wrap items-center gap-2">
-					<HeaderTile label="Číslo" value={formatArticleNumber(equipmentItem)} />
-					{size && <HeaderTile label={size.label} value={size.value} />}
-					<EquipmentFlagBadges
-						item={equipmentItem}
-						className="ml-1 grid grid-flow-col grid-rows-[auto_auto] gap-1.5 *:h-6 *:w-full"
-					/>
-				</div>
-			</section>
+					</>
+				}
+				meta={leadsWithLength ? `Číslo ${number}` : size && `${size.label} ${size.value}`}
+				actions={<EquipmentDetailActions equipmentItem={equipmentItem} />}
+			/>
 
 			{/*  The three things asked at the counter: how busy, when next, seen this season  */}
-			<dl className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+			<dl className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
 				<Fact label="Rezervací celkem" value={reservations.length} />
 				<Fact
 					label="Nejbližší rezervace"
@@ -114,7 +108,7 @@ function RouteComponent() {
 				/>
 			</dl>
 
-			<h2 className="mb-3 text-xl font-semibold tracking-tight">Historie rezervací</h2>
+			<h2 className="text-xl font-semibold tracking-tight">Historie rezervací</h2>
 			<div className="overflow-hidden rounded-xl border">
 				<Table>
 					<TableHeader>
@@ -183,12 +177,5 @@ const Fact = ({ label, value, hint }: FactProps) => (
 		<dt className="text-xs text-muted-foreground">{label}</dt>
 		<dd className="mt-1 truncate text-lg font-semibold">{value}</dd>
 		{hint && <dd className="truncate text-sm text-muted-foreground">{hint}</dd>}
-	</div>
-)
-
-const HeaderTile = ({ label, value }: { label: string; value: string }) => (
-	<div className="flex flex-col gap-0.5 rounded-xl bg-muted px-4 py-2">
-		<span className="text-xs font-medium text-muted-foreground">{label}</span>
-		<span className="text-xl leading-tight font-bold tabular-nums sm:text-2xl">{value}</span>
 	</div>
 )

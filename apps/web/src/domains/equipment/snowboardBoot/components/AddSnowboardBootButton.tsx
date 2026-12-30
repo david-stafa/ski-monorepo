@@ -19,7 +19,7 @@ export const AddSnowboardBootButton = () => {
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger
-				render={<Button size={isMobile ? 'icon-lg' : 'lg'} aria-label="Přidat boty" />}
+				render={<Button size={isMobile ? 'icon' : 'default'} aria-label="Přidat boty" />}
 			>
 				<PlusIcon />
 				{!isMobile && 'Přidat boty'}

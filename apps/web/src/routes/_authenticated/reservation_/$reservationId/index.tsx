@@ -7,7 +7,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@ski-blazek/ui/components/dropdown-menu'
-import { TypographyH1 } from '@ski-blazek/ui/components/typography'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import {
@@ -18,6 +17,7 @@ import {
 	PlusCircleIcon,
 } from 'lucide-react'
 import { useState } from 'react'
+import { PageHeader } from '~/components/ui/PageHeader'
 import { PhoneNumber } from '~/components/ui/PhoneNumber'
 import { CancelReservationDialog } from '~/domains/reservation/components/CancelReservationDialog'
 import { FlagBadges } from '~/domains/reservation/components/FlagBadges'
@@ -66,80 +66,80 @@ function RouteComponent() {
 	])
 
 	return (
-		<div>
-			{/*  Title, the flags as the loud badges, the one primary action  */}
-			<section className="mb-6 flex flex-wrap items-start justify-between gap-4">
-				<div>
-					<div className="mb-2 flex flex-wrap items-center gap-2">
-						<TypographyH1>{reservation.name}</TypographyH1>
+		<div className="flex flex-col gap-4">
+			<PageHeader
+				back={{ to: '/reservation', label: 'Rezervace' }}
+				title={reservation.name}
+				badges={
+					<>
 						{reservation.seasonal && <Badge variant="outline">Sezónní</Badge>}
 						<FlagBadges flags={reservation} />
-					</div>
-					<p className="text-muted-foreground">
+					</>
+				}
+				meta={
+					<>
 						<PhoneNumber phone={reservation.phoneNumber} /> ·{' '}
 						{formatWeekdayRange(reservation.startDate, reservation.endDate)}
-					</p>
-				</div>
-
-				<div className="flex items-center gap-2">
-					{next && toMove.length > 0 && (
-						<Button
-							size="lg"
-							disabled={bulk.isPending}
-							onClick={() =>
-								bulk.run({
-									reservationId: reservation.id,
-									units: toMove,
-									direction: 'forward',
-									title: `${RESERVATION_STATUS_META[next].label}: ${toMove.length} ${itemsWord(toMove.length)}`,
-								})
-							}
-						>
-							{NEXT_STEP_ACTION_LABELS[next]} vše
-							<ArrowRightIcon data-icon="inline-end" />
-						</Button>
-					)}
-					{/* always there: prefilling works from any reservation, cancelled ones too */}
-					<DropdownMenu>
-						<DropdownMenuTrigger
-							render={<Button variant="outline" size="icon-lg" aria-label="Další akce" />}
-						>
-							<EllipsisVerticalIcon />
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" className="w-fit">
-							<DropdownMenuItem onClick={() => setPrefillOpen(true)}>
-								<PlusCircleIcon />
-								Vytvořit předvyplněnou rezervaci
-							</DropdownMenuItem>
-							{canEdit(reservation.status) && (
-								<DropdownMenuItem
-									render={
-										<Link
-											to="/reservation/$reservationId/edit"
-											params={{ reservationId: reservation.id }}
-										/>
-									}
-								>
-									<PencilIcon />
-									Upravit rezervaci
+					</>
+				}
+				actions={
+					<>
+						{next && toMove.length > 0 && (
+							<Button
+								disabled={bulk.isPending}
+								onClick={() =>
+									bulk.run({
+										reservationId: reservation.id,
+										units: toMove,
+										direction: 'forward',
+										title: `${RESERVATION_STATUS_META[next].label}: ${toMove.length} ${itemsWord(toMove.length)}`,
+									})
+								}
+							>
+								{NEXT_STEP_ACTION_LABELS[next]} vše
+								<ArrowRightIcon data-icon="inline-end" />
+							</Button>
+						)}
+						{/* always there: prefilling works from any reservation, cancelled ones too */}
+						<DropdownMenu>
+							<DropdownMenuTrigger
+								render={<Button variant="outline" size="icon" aria-label="Další akce" />}
+							>
+								<EllipsisVerticalIcon />
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end" className="w-fit">
+								<DropdownMenuItem onClick={() => setPrefillOpen(true)}>
+									<PlusCircleIcon />
+									Vytvořit předvyplněnou rezervaci
 								</DropdownMenuItem>
-							)}
-							{/* only while nothing on it has been picked up */}
-							{cancellable && (
-								<DropdownMenuItem variant="destructive" onClick={() => setCancelOpen(true)}>
-									<BanIcon />
-									Zrušit rezervaci
-								</DropdownMenuItem>
-							)}
-						</DropdownMenuContent>
-					</DropdownMenu>
-				</div>
-			</section>
+								{canEdit(reservation.status) && (
+									<DropdownMenuItem
+										render={
+											<Link
+												to="/reservation/$reservationId/edit"
+												params={{ reservationId: reservation.id }}
+											/>
+										}
+									>
+										<PencilIcon />
+										Upravit rezervaci
+									</DropdownMenuItem>
+								)}
+								{/* only while nothing on it has been picked up */}
+								{cancellable && (
+									<DropdownMenuItem variant="destructive" onClick={() => setCancelOpen(true)}>
+										<BanIcon />
+										Zrušit rezervaci
+									</DropdownMenuItem>
+								)}
+							</DropdownMenuContent>
+						</DropdownMenu>
+					</>
+				}
+			/>
 
 			{/*  Where the whole family is  */}
-			<div className="mb-6">
-				<ReservationStepper units={units} current={reservation.status} />
-			</div>
+			<ReservationStepper units={units} current={reservation.status} />
 
 			{/* mounted only while open, so each open starts from the default selection */}
 			{prefillOpen && (
@@ -160,7 +160,7 @@ function RouteComponent() {
 			/>
 
 			{reservation.note && (
-				<Note note={reservation.note} className="mb-4 rounded-2xl bg-input/50 px-3 py-2" />
+				<Note note={reservation.note} className="rounded-2xl bg-input/50 px-3 py-2" />
 			)}
 
 			{/*  People — the whole record, cancelled ones included  */}

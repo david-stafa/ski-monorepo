@@ -1,7 +1,7 @@
 import type { ArchivedFilter, CheckedFilter, PaginationInput } from '@ski-blazek/api/schemas'
 import type { EquipmentItemType } from '@ski-blazek/db/browser'
-import { TypographyH1 } from '@ski-blazek/ui/components/typography'
 import type { ReactNode } from 'react'
+import { PageHeader } from '~/components/ui/PageHeader'
 import { ResetFiltersButton } from '~/components/ui/ResetFiltersButton'
 import { SearchField } from '~/components/ui/SearchField'
 import { EquipmentDropdown } from './EquipmentDropdown'
@@ -20,7 +20,6 @@ type EquipmentListSearch = PaginationInput & {
 type EquipmentHeaderProps = {
 	label: string
 	type: EquipmentItemType
-	totalCount: number
 	addButton: ReactNode
 	filters: EquipmentListSearch & { inventory?: boolean }
 	defaultSearch: EquipmentListSearch
@@ -33,7 +32,6 @@ type EquipmentHeaderProps = {
 export const EquipmentHeader = ({
 	label,
 	type,
-	totalCount,
 	addButton,
 	filters,
 	defaultSearch,
@@ -46,29 +44,27 @@ export const EquipmentHeader = ({
 
 	return (
 		<>
-			{/*  Title  with total count */}
-			<div className="flex flex-wrap items-start justify-between gap-2">
-				<TypographyH1>
-					{label}
-					<span className="ml-1 align-super text-sm text-gray-500">({totalCount})</span>
-				</TypographyH1>
-				<div className="flex items-center gap-2">
-					<EquipmentDropdown
-						isInventory={isInventory}
-						onInventoryToggle={(next) =>
-							setFilters({
-								inventory: next || undefined,
-								checkedFilter: 'all',
-								page: 1,
-							})
-						}
-						type={type}
-					/>
-					{addButton}
-				</div>
-			</div>
+			<PageHeader
+				title={label}
+				actions={
+					<>
+						<EquipmentDropdown
+							isInventory={isInventory}
+							onInventoryToggle={(next) =>
+								setFilters({
+									inventory: next || undefined,
+									checkedFilter: 'all',
+									page: 1,
+								})
+							}
+							type={type}
+						/>
+						{addButton}
+					</>
+				}
+			/>
 
-			{/*  Add button, search and filters  */}
+			{/*  Search and filters  */}
 			<div className="flex items-center justify-between gap-2">
 				<SearchField searchValue={search} onSearch={(search) => setFilters({ search, page: 1 })} />
 

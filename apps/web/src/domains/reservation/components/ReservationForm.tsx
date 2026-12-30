@@ -6,12 +6,12 @@ import {
 	seasonReturnDeadline,
 } from '@ski-blazek/api/schemas'
 import { Button } from '@ski-blazek/ui/components/button'
-import { TypographyH1 } from '@ski-blazek/ui/components/typography'
 import { useNavigate } from '@tanstack/react-router'
 import { FileTextIcon, UserPlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { DateRangeField } from '~/components/form/DateRangeField'
 import { useAppForm, withForm } from '~/components/form/SharedFormFields'
+import { PageHeader } from '~/components/ui/PageHeader'
 import { createEmptyPerson } from '../helpers/createEmptyPerson'
 import { getPersonEditLocks } from '../helpers/getPersonEditLocks'
 import {
@@ -117,7 +117,18 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 
 	return (
 		<div className="flex flex-col gap-4">
-			<TypographyH1>{isEdit ? 'Upravit rezervaci' : 'Vytvořit rezervaci'}</TypographyH1>
+			<PageHeader
+				title={isEdit ? 'Upravit rezervaci' : 'Vytvořit rezervaci'}
+				back={
+					reservation
+						? {
+								to: '/reservation/$reservationId',
+								params: { reservationId: reservation.id },
+								label: reservation.name,
+							}
+						: { to: '/reservation', label: 'Rezervace' }
+				}
+			/>
 
 			<form
 				// one column on phones; from xl the reservation details stick to the

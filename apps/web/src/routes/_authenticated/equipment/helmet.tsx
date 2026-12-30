@@ -84,7 +84,6 @@ function RouteComponent() {
 			<EquipmentHeader
 				label="Helmy"
 				type={EquipmentItemType.HELMET}
-				totalCount={data.totalCount}
 				addButton={<AddHelmetButton />}
 				filters={filters}
 				defaultSearch={defaultSearch}

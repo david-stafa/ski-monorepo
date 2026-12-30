@@ -1,5 +1,4 @@
 import { Badge } from '@ski-blazek/ui/components/badge'
-import { cn } from '@ski-blazek/ui/lib/utils'
 import { formatArticleNumber } from '~/domains/equipment/_shared/helpers/formatArticleNumber'
 import type {
 	AvailableItem,
@@ -47,15 +46,11 @@ export const EquipmentItemBadges = ({ item }: { item: AvailableItem }) => {
 	}
 }
 
-/** Set where the size already stands on its own, like the detail header's tile. */
+/** Set where the size already stands on its own, like in the detail header. */
 type HideSizeProp = { hideSize?: boolean }
 
-export const SkiBadges = ({
-	ski,
-	className,
-	hideSize,
-}: { ski: SkiDetail; className?: string } & HideSizeProp) => (
-	<div className={cn('flex flex-row gap-1', className)}>
+export const SkiBadges = ({ ski, hideSize }: { ski: SkiDetail } & HideSizeProp) => (
+	<div className="flex flex-row gap-1">
 		{!hideSize && <LengthBadge length={ski.length} />}
 		{ski.isKids && ski.length >= 140 && <KidsBadge />}
 		{ski.gender === 'FEMALE' && (
@@ -68,24 +63,18 @@ export const SkiBadges = ({
 
 export const SnowboardBadges = ({
 	snowboard,
-	className,
 	hideSize,
 }: {
 	snowboard: SnowboardDetail
-	className?: string
 } & HideSizeProp) => (
-	<div className={cn('flex flex-row gap-1', className)}>
+	<div className="flex flex-row gap-1">
 		{!hideSize && <LengthBadge length={snowboard.length} />}
 		{snowboard.gender === 'FEMALE' && <GenderBadge gender="FEMALE" />}
 	</div>
 )
 
-export const SkiBootBadges = ({
-	boot,
-	className,
-	hideSize,
-}: { boot: SkiBootDetail; className?: string } & HideSizeProp) => (
-	<div className={cn('flex flex-row gap-1', className)}>
+export const SkiBootBadges = ({ boot, hideSize }: { boot: SkiBootDetail } & HideSizeProp) => (
+	<div className="flex flex-row gap-1">
 		{!hideSize && <LengthBadge length={boot.length} unit="mp" />}
 		{boot.isKids && <KidsBadge />}
 		{boot.gender === 'FEMALE' && <GenderBadge gender="FEMALE" isKid={boot.isKids} />}
@@ -94,13 +83,11 @@ export const SkiBootBadges = ({
 
 export const SnowboardBootBadges = ({
 	boot,
-	className,
 	hideSize,
 }: {
 	boot: SnowboardBootDetail
-	className?: string
 } & HideSizeProp) => (
-	<div className={cn('flex flex-row gap-1', className)}>
+	<div className="flex flex-row gap-1">
 		{!hideSize && <LengthBadge length={boot.length} unit="mp" />}
 		{boot.isBoa && <Badge variant="outline">BOA</Badge>}
 		{boot.isKids && boot.length > 22 && <KidsBadge />}
@@ -110,11 +97,9 @@ export const SnowboardBootBadges = ({
 
 export const HelmetBadges = ({
 	helmet,
-	className,
 	hideSize,
 }: {
 	helmet: HelmetDetail
-	className?: string
 } & HideSizeProp) => {
 	// Both are optional until stocktaking fills them in, so the badge only
 	// appears once the whole range is known.
@@ -123,7 +108,7 @@ export const HelmetBadges = ({
 	const circumferenceIsTheSize = hasCircumference && !helmet.size
 
 	return (
-		<div className={cn('flex flex-row gap-1', className)}>
+		<div className="flex flex-row gap-1">
 			{helmet.size && !hideSize && <Badge variant="outline">{helmetSizeLabel(helmet.size)}</Badge>}
 			{hasCircumference && !(hideSize && circumferenceIsTheSize) && (
 				<Badge variant="outline">
@@ -137,21 +122,15 @@ export const HelmetBadges = ({
 }
 
 /** Everything but the size, which `equipmentSize` shows on its own. */
-export const EquipmentFlagBadges = ({
-	item,
-	className,
-}: {
-	item: AvailableItem
-	className?: string
-}) => {
-	if (item.ski) return <SkiBadges ski={item.ski} className={className} hideSize />
+export const EquipmentFlagBadges = ({ item }: { item: AvailableItem }) => {
+	if (item.ski) return <SkiBadges ski={item.ski} hideSize />
 	if (item.snowboard) {
-		return <SnowboardBadges snowboard={item.snowboard} className={className} hideSize />
+		return <SnowboardBadges snowboard={item.snowboard} hideSize />
 	}
-	if (item.skiBoot) return <SkiBootBadges boot={item.skiBoot} className={className} hideSize />
+	if (item.skiBoot) return <SkiBootBadges boot={item.skiBoot} hideSize />
 	if (item.snowboardBoot) {
-		return <SnowboardBootBadges boot={item.snowboardBoot} className={className} hideSize />
+		return <SnowboardBootBadges boot={item.snowboardBoot} hideSize />
 	}
-	if (item.helmet) return <HelmetBadges helmet={item.helmet} className={className} hideSize />
+	if (item.helmet) return <HelmetBadges helmet={item.helmet} hideSize />
 	return null
 }

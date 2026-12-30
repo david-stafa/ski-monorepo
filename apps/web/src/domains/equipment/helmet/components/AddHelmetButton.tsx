@@ -19,7 +19,7 @@ export const AddHelmetButton = () => {
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger
-				render={<Button size={isMobile ? 'icon-lg' : 'lg'} aria-label="Přidat helmu" />}
+				render={<Button size={isMobile ? 'icon' : 'default'} aria-label="Přidat helmu" />}
 			>
 				<PlusIcon />
 				{!isMobile && 'Přidat helmu'}

@@ -89,7 +89,6 @@ function RouteComponent() {
 			<EquipmentHeader
 				label={isMobile ? 'Snowb. boty' : 'Snowboardové boty'}
 				type={EquipmentItemType.SNOWBOARD_BOOT}
-				totalCount={data.totalCount}
 				addButton={<AddSnowboardBootButton />}
 				filters={filters}
 				defaultSearch={defaultSearch}
