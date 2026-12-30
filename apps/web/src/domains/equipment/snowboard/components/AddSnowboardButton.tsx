@@ -17,7 +17,7 @@ export const AddSnowboardButton = () => {
 	const isMobile = useIsMobile()
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
+		<Dialog open={open} onOpenChange={setOpen} disablePointerDismissal>
 			<DialogTrigger
 				render={<Button size={isMobile ? 'icon' : 'default'} aria-label="Přidat snowboard" />}
 			>

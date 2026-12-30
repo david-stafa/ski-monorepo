@@ -40,6 +40,7 @@ function TextField({ label, ...props }: { label: string } & React.ComponentProps
 			<Input
 				id={field.name}
 				value={field.state.value ?? ''}
+				aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
 				onBlur={field.handleBlur}
 				onChange={(e) => field.handleChange(e.target.value === '' ? null : e.target.value)}
 				{...props}
@@ -60,6 +61,7 @@ function TextAreaField({
 			<Textarea
 				id={field.name}
 				value={field.state.value ?? ''}
+				aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
 				onBlur={field.handleBlur}
 				onChange={(e) => field.handleChange(e.target.value)}
 				{...props}
@@ -78,6 +80,7 @@ function NumberField({ label, ...props }: { label: string } & React.ComponentPro
 				type="number"
 				id={field.name}
 				value={field.state.value ?? ''}
+				aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
 				onBlur={field.handleBlur}
 				onChange={(e) => field.handleChange(e.target.value === '' ? null : e.target.valueAsNumber)}
 				{...props}
@@ -571,6 +574,7 @@ export function FormSection({
 
 function SubscribeButton({
 	label,
+	disabled = false,
 	...props
 }: { label: string } & React.ComponentProps<typeof Button>) {
 	const form = useFormContext()
@@ -579,7 +583,7 @@ function SubscribeButton({
 			{(isSubmitting) => (
 				// Base UI's Button defaults to type="button", so a submit button has
 				// to say so explicitly or the form never submits
-				<Button type="submit" disabled={isSubmitting} {...props}>
+				<Button type="submit" disabled={isSubmitting || disabled} {...props}>
 					{label}
 				</Button>
 			)}

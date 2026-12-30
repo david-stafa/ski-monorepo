@@ -1,3 +1,4 @@
+import { nextStatus } from '@ski-blazek/api/schemas'
 import { Button } from '@ski-blazek/ui/components/button'
 import {
 	DropdownMenu,
@@ -84,6 +85,9 @@ const DrawerBody = ({ reservationId, step }: { reservationId: string; step: Shee
 	const units = people.flatMap(getPersonUnits)
 	const remaining = units.filter((unit) => unit.status === step.from)
 	const waiting = units.filter((unit) => statusRank(unit.status) < statusRank(step.from))
+	// one step short, so this sheet can catch them up; further behind belongs on
+	// the detail page, as in StepItemRow
+	const oneStepShort = waiting.filter((unit) => nextStatus(unit.status) === step.from)
 	const anyDone = units.some((unit) => unit.status === step.to)
 	// done = reached this step's target or went past it (a returned item was also picked up)
 	const doneCount = units.filter((unit) => statusRank(unit.status) >= statusRank(step.to)).length
@@ -186,11 +190,30 @@ const DrawerBody = ({ reservationId, step }: { reservationId: string; step: Shee
 						{action} {anyDone ? 'zbývající' : 'vše'} ({remaining.length})
 						<ArrowRightIcon data-icon="inline-end" />
 					</Button>
-				) : (
-					<Button size="lg" variant="outline" className="h-12 w-full text-base" disabled>
-						<CheckIcon data-icon="inline-start" />
-						Hotovo
+				) : oneStepShort.length > 0 ? (
+					<Button
+						size="lg"
+						className="h-12 w-full text-base"
+						disabled={bulk.isPending}
+						onClick={() =>
+							bulk.run({
+								reservationId: reservation.id,
+								units: oneStepShort,
+								direction: 'forward',
+								title: `${RESERVATION_STATUS_META[step.from].label}: ${oneStepShort.length} ${itemsWord(oneStepShort.length)}`,
+							})
+						}
+					>
+						{NEXT_STEP_ACTION_LABELS[step.from]} vše ({oneStepShort.length})
+						<ArrowRightIcon data-icon="inline-end" />
 					</Button>
+				) : (
+					waiting.length === 0 && (
+						<Button size="lg" variant="outline" className="h-12 w-full text-base" disabled>
+							<CheckIcon data-icon="inline-start" />
+							Hotovo
+						</Button>
+					)
 				)}
 			</SheetFooter>
 		</>

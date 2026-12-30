@@ -13,31 +13,11 @@ import {
 import { useTheme } from '@ski-blazek/ui/components/theme-provider'
 import { useNavigate, useRouteContext } from '@tanstack/react-router'
 import { LogOut, Monitor, Moon, Sun, UserRound } from 'lucide-react'
-import { useState } from 'react'
-
-import { authClient } from '~/lib/auth'
 
 export function UserMenu() {
 	const navigate = useNavigate()
 	const { user } = useRouteContext({ from: '__root__' })
 	const { setTheme, theme } = useTheme()
-	const [isLoading, setIsLoading] = useState(false)
-
-	const handleSignOut = async () => {
-		await authClient.signOut({
-			fetchOptions: {
-				onRequest: () => setIsLoading(true),
-				onSuccess: () => {
-					setIsLoading(false)
-					navigate({ to: '/' })
-				},
-				onError: (ctx) => {
-					setIsLoading(false)
-					console.error(ctx.error.message)
-				},
-			},
-		})
-	}
 
 	const words = (user?.name || '').trim().split(/\s+/).filter(Boolean)
 	const initials = words
@@ -78,9 +58,9 @@ export function UserMenu() {
 					</DropdownMenuRadioItem>
 				</DropdownMenuRadioGroup>
 				<DropdownMenuSeparator />
-				<DropdownMenuItem onClick={handleSignOut} disabled={isLoading}>
+				<DropdownMenuItem onClick={() => navigate({ to: '/logout' })}>
 					<LogOut className="size-4" />
-					{isLoading ? 'Odhlašuji se…' : 'Odhlásit se'}
+					Odhlásit se
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
