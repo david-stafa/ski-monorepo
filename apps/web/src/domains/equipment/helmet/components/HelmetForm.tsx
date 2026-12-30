@@ -29,7 +29,7 @@ export const HelmetForm = ({ close, defaultValues }: HelmetFormProps) => {
 		circumferenceMin: defaultValues?.circumferenceMin ?? null,
 		circumferenceMax: defaultValues?.circumferenceMax ?? null,
 		color: defaultValues?.color ?? '',
-		description: defaultValues?.description ?? '',
+		description: defaultValues?.description ?? null,
 		withIntegratedGoggles: defaultValues?.withIntegratedGoggles ?? false,
 		gender: defaultValues?.gender ?? null,
 	}
