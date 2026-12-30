@@ -13,6 +13,8 @@ import {
 
 export type ReservationFormValues = Omit<ReservationInput, 'people'> & {
 	people: PersonFormValues[]
+	/** Only on an edit: the version of the reservation these values came from. */
+	updatedAt?: Date
 }
 
 export type InitialValuesProps = {

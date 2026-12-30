@@ -47,6 +47,7 @@ export const getReservationForEdit = async ({
 
 	return {
 		id: reservation.id,
+		updatedAt: reservation.updatedAt,
 		status: reservation.status,
 		name: reservation.name,
 		phoneNumber: reservation.phoneNumber,

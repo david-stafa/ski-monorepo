@@ -4,6 +4,7 @@ import {
 	reservationInputSchema,
 	seasonPickupDate,
 	seasonReturnDeadline,
+	updateReservationInputSchema,
 } from '@ski-blazek/api/schemas'
 import { Button } from '@ski-blazek/ui/components/button'
 import { TypographyH1 } from '@ski-blazek/ui/components/typography'
@@ -97,7 +98,11 @@ export const ReservationForm = ({ reservation, searchParams }: ReservationFormPr
 			// edit screen, so there is nothing to reset.
 			const input = reservationInputSchema.parse(value)
 			if (reservation) {
-				await updateReservation.mutateAsync({ ...input, id: reservation.id })
+				// updatedAt comes from the form's values, not from `reservation`: a
+				// refetch replaces that one while the user is still editing
+				await updateReservation.mutateAsync(
+					updateReservationInputSchema.parse({ ...value, id: reservation.id })
+				)
 				await navigate({
 					to: '/reservation/$reservationId',
 					params: { reservationId: reservation.id },
