@@ -20,7 +20,7 @@ export const AddEquipmentButton = ({ type }: { type: EquipmentItemType }) => {
 	const { addButton, addTitle } = EQUIPMENT_TEXTS[type]
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
+		<Dialog open={open} onOpenChange={setOpen} disablePointerDismissal>
 			<DialogTrigger
 				render={<Button size={isMobile ? 'icon' : 'default'} aria-label={addButton} />}
 			>

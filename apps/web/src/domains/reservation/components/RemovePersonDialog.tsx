@@ -23,7 +23,7 @@ export const RemovePersonDialog = ({
 		title={`Odebrat osobu ${name}?`}
 		description={
 			isSaved
-				? 'Po uložení rezervace se osoba zruší a její vybavení se uvolní pro ostatní. Pak to nejde vzít zpět.'
+				? 'Po uložení rezervace se osoba zruší a její vybavení se uvolní pro ostatní. Do té doby ji můžete vrátit zpět.'
 				: 'Vyplněné údaje této osoby z formuláře zmizí.'
 		}
 		confirmLabel="Odebrat osobu"

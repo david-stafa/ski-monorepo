@@ -39,7 +39,7 @@ export const EquipmentDialogs = ({
 
 	return (
 		<>
-			<Dialog open={openDialog === 'edit'} onOpenChange={close}>
+			<Dialog open={openDialog === 'edit'} onOpenChange={close} disablePointerDismissal>
 				<DialogContent className={equipmentDialogClassName}>
 					<DialogHeader>
 						<DialogTitle>{texts.editTitle}</DialogTitle>

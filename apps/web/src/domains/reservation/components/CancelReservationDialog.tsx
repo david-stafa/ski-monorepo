@@ -10,12 +10,17 @@ type CancelReservationDialogProps = {
 	onOpenChange: (open: boolean) => void
 	// the list row as it is, or the detail page's reservation counted the same way
 	reservation: Pick<ReservationListItem, 'id' | 'name' | 'startDate' | 'endDate' | '_count'>
+	// an extra sentence under the description
+	note?: string
+	onSuccess?: () => void
 }
 
 export const CancelReservationDialog = ({
 	open,
 	onOpenChange,
 	reservation,
+	note,
+	onSuccess,
 }: CancelReservationDialogProps) => {
 	const cancelReservation = useCancelReservation()
 
@@ -24,11 +29,11 @@ export const CancelReservationDialog = ({
 			open={open}
 			onOpenChange={onOpenChange}
 			title="Zrušit tuto rezervaci?"
-			description="Vybavení se uvolní pro ostatní. Nejde to vzít zpět."
+			description={`Vybavení se uvolní pro ostatní. Nejde to vzít zpět.${note ? ` ${note}` : ''}`}
 			confirmLabel="Zrušit rezervaci"
 			confirmIcon={<BanIcon />}
 			destructive
-			onConfirm={() => cancelReservation.mutate({ id: reservation.id })}
+			onConfirm={() => cancelReservation.mutate({ id: reservation.id }, { onSuccess })}
 		>
 			<Panel className="bg-transparent px-3.5 py-3">
 				<p className="font-medium wrap-break-word">{reservation.name}</p>
