@@ -1115,4 +1115,28 @@ describe('update rules', () => {
 
 		expect(form.people[0]?.slotStatuses).toEqual({ SKI: 'PICKED_UP', SKI_BOOT: 'BOOKED' })
 	})
+
+	it('the edit form lists people by name, also after a save', async () => {
+		const id = await createTestReservation([{}, {}])
+		const created = await caller.reservation.getForEdit({ id })
+		// Z before A, so the order the rows are stored in can't pass for sorted
+		const names = ['Zuzana', 'Adam']
+		await caller.reservation.update({
+			...created,
+			people: created.people.map((person, index) => ({ ...person, name: names[index] ?? '' })),
+		})
+
+		const form = await caller.reservation.getForEdit({ id })
+		expect(form.people.map((person) => person.name)).toEqual(['Adam', 'Zuzana'])
+
+		await caller.reservation.update({
+			...form,
+			people: form.people.map((person) =>
+				person.name === 'Adam' ? { ...person, weight: 80 } : person
+			),
+		})
+
+		const reopened = await caller.reservation.getForEdit({ id })
+		expect(reopened.people.map((person) => person.name)).toEqual(['Adam', 'Zuzana'])
+	})
 })
