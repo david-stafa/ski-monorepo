@@ -3,7 +3,6 @@ import type { Prisma } from '@ski-blazek/db/browser'
 import type { GetSkiInput } from '../../../../schemas/ski'
 import {
 	archivedWhere,
-	articleNumberSearchFilter,
 	checkedWhere,
 	genderWhere,
 	lastCheckedOrderBy,
@@ -30,7 +29,6 @@ export const listSkis = async ({
 					{ brand: { contains: search, mode: 'insensitive' } },
 					{ model: { contains: search, mode: 'insensitive' } },
 					{ length: { equals: wholeNumberSearch(search) } },
-					...articleNumberSearchFilter(search),
 				],
 			}
 		: {}
