@@ -38,7 +38,8 @@ export const initSentry = (router: AnyRouter) => {
 		// Failed tRPC calls are reported by the API
 		beforeSend: (event, hint) => (hint.originalException instanceof TRPCClientError ? null : event),
 		// Query strings hold tRPC input and list search text, which can be customer
-		// names (ADR-0002). Breadcrumb URLs aren't covered by `urlQueryParams`.
+		// names (ADR-0002). `urlQueryParams` already removes them;
+		// this is a second guard, since data once sent can't be taken back.
 		beforeBreadcrumb: (breadcrumb) => {
 			const data = breadcrumb.data
 			if (typeof data?.url === 'string') data.url = withoutQuery(data.url)
